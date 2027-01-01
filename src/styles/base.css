@@ -62,6 +62,8 @@ img, svg, canvas { display: block; }
 html, body, #app { height: 100%; }
 body { font: 400 1.0625rem/1.45 'Sofia Sans', system-ui, sans-serif; color: var(--night); background: #fff; -webkit-font-smoothing: antialiased; }
 [hidden] { display: none !important; }
+/* Read out, and not seen. */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; touch-action: manipulation; }
 :focus-visible { outline: 3px solid #0b6ef5; outline-offset: 3px; }
 b, dd, time, .timing, .board { font-variant-numeric: tabular-nums; }

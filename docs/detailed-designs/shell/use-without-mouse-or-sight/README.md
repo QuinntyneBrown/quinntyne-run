@@ -16,7 +16,9 @@ Quinntyne Run is used while running, with touch, a keyboard or assistive technol
 - The `keys` handler of `raceScreen` ignores the arrow keys and 1, 2 and 3 while the Sound dialog is open. The dialog is a native `dialog`, so Esc closes it.
 - `YouTubePlayer` sets `tabIndex = -1` on the video frame.
 
-Open points: `raceScreen` replaces each live region with a filled copy to restart its animation, and screen readers may not announce a region added that way. A refused goal weight or date marks the field but does not move the focus.
+`raceScreen` keeps one live region for its calls and one for its news. It changes their words in place, so that they are announced.
+
+Open point: a refused goal weight or date marks the field but does not move the focus.
 
 ### Mocks
 

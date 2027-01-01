@@ -24,7 +24,7 @@ All of it is in `FitProBand` ([fitpro-band.ts](../../../../src/band/fitpro-band.
 
 ### Differences from the built app
 
-- The messages match. The scene and styling around them differ as described in [connect-band](../connect-band/README.md) and [watch-race](../../world/watch-race/README.md).
+- None.
 
 ## Requirements
 

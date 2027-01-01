@@ -21,8 +21,7 @@ Music is an extra. A song that cannot load or play is mentioned, and the race go
 
 ### Differences from the built app
 
-- The mock dialog draws each choice as a full-width row, with the chosen row filled dark, and a red “Done”. `.sound` in `styles.css` styles them otherwise.
-- The mock uses the Sofia Sans typefaces.
+- None.
 
 ## Requirements
 

@@ -24,7 +24,7 @@ News other than the lost band is held back while the signal is lost. The gap to 
 
 ### Differences from the built app
 
-- The running order, gaps and numbers have the same content as the mocks. The typefaces and colours differ.
+- Below 1280 px wide the gaps to the runners beside you stand above your numbers, where the mock lets them run into the map. Nothing else differs.
 
 ## Requirements
 

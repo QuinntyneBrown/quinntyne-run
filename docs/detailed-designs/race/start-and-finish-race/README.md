@@ -22,8 +22,7 @@ This feature covers the start line, the countdown, the running of the racer to t
 
 ### Differences from the built app
 
-- The mock pictures show the golden-hour course and modelled runners, covered by [watch the race](../../world/watch-race/README.md).
-- The panels use the Sofia Sans typefaces and a navy and red palette; `styles.css` uses other colours.
+- The picture is of the app's own place, which [watch the race](../../world/watch-race/README.md) describes. Nothing else differs.
 
 ## Requirements
 

@@ -50,6 +50,7 @@ export function raceScreen(
   addEventListener('pagehide', logDistance);
   const element = html(`
     <main class="race" data-phase="line">
+      <h1 class="visually-hidden" data-id="title" hidden>Race</h1>
       <div class="race__view" data-id="view"></div>
 
       <section class="place" aria-label="Your place"><b data-id="rank">–</b><span>of ${race.runners.length}</span></section>
@@ -64,8 +65,8 @@ export function raceScreen(
           ${VIEWS.map((v, i) => `<button data-view="${v}" title="Key ${i + 1}">${v}</button>`).join('')}
         </div>
         <div class="corner__row">
-          <button class="leave" data-id="sound" aria-label="Sound" aria-haspopup="dialog">♫<span>&nbsp;Sound</span></button>
-          <button class="leave" data-id="quit" aria-label="Leave race">Leave<span>&nbsp;race</span></button>
+          <button class="leave leave--sound" data-id="sound" aria-label="Sound" aria-haspopup="dialog">♫<span>&nbsp;Sound</span></button>
+          <button class="leave leave--quit" data-id="quit" aria-label="Leave race">Leave<span>&nbsp;race</span></button>
         </div>
       </div>
       <ol class="board" data-id="board" aria-label="Running order"></ol>
@@ -128,7 +129,7 @@ export function raceScreen(
   // --- the running order ---
   const rows = new Map(
     race.runners.map((r) => {
-      const row = html(`<li><i style="background:${r.color}"></i><span>${r.name}</span><b></b></li>`);
+      const row = html(`<li><em></em><i style="background:${r.color}"></i><span>${r.name}</span><b></b></li>`);
       if (r.you) row.classList.add('is-you');
       $('board').append(row);
       return [r, row];
@@ -155,21 +156,20 @@ export function raceScreen(
   let wake: WakeLockSentinel | null = null;
   let timer = 0;
 
+  /** Shows words in a place that is read out. The place itself stays, or a screen reader would not hear of them. */
+  const announce = (at: HTMLElement, look: string, words: string) => {
+    at.className = '';
+    void at.offsetWidth; // the animation plays again
+    at.className = look;
+    at.textContent = words;
+  };
   const call = (word: string, kind = '') => {
-    const old = $('call');
-    const fresh = old.cloneNode(false) as HTMLElement; // a new element plays its animation again
-    fresh.className = `call ${kind}`;
-    fresh.textContent = word;
-    old.replaceWith(fresh);
+    announce($('call'), `call is-on ${kind}`, word);
   };
   let lost = false;
   const news = (words: string, kind: 'is-good' | 'is-bad' | 'is-lap' | 'is-lost' | '') => {
     if (lost && kind !== 'is-lost' && kind) return; // a lost band is the only news that matters
-    const old = $('news');
-    const fresh = old.cloneNode(false) as HTMLElement;
-    fresh.className = `news ${kind}`;
-    fresh.textContent = words;
-    old.replaceWith(fresh);
+    announce($('news'), words ? `news is-on ${kind}` : 'news', words);
   };
 
   // --- the music: from GO until the race is left ---
@@ -246,7 +246,10 @@ export function raceScreen(
     }
     if (was === 'countdown' && race.phase !== 'countdown') go();
     if (was !== 'over' && race.phase === 'over') finish();
-    if (element.dataset.phase !== race.phase) element.dataset.phase = race.phase;
+    if (element.dataset.phase !== race.phase) {
+      element.dataset.phase = race.phase;
+      $('title').hidden = race.phase === 'line';
+    }
   };
 
   const metres = (gap: number) => `${Math.max(gap, 0).toFixed(gap < 10 ? 1 : 0)} m`;
@@ -295,14 +298,13 @@ export function raceScreen(
 
     order.forEach((runner, i) => {
       const row = rows.get(runner)!;
-      row.style.order = String(i);
+      row.style.top = `${i * 2.25}rem`;
       const gap = runner.distance - you.distance;
       const words = runner.time !== null ? clock(runner.time, true) : runner.you ? 'You' : `${gap < 0 ? '−' : '+'}${Math.abs(gap).toFixed(0)} m`;
       const at = row.lastElementChild!;
       if (at.textContent !== words) at.textContent = words;
-      const label = row.children[1];
-      const title = `${i + 1}  ${runner.name}`;
-      if (label.textContent !== title) label.textContent = title;
+      const number = row.firstElementChild!;
+      if (number.textContent !== String(i + 1)) number.textContent = String(i + 1);
     });
 
     const ahead = order[place - 2];
