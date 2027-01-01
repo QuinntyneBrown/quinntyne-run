@@ -25,8 +25,7 @@ Races on the real band and on the simulated band are separate kinds, with separa
 
 ### Differences from the built app
 
-- The mock rows (`ol.rows`) have a different layout and typeface from the app's `.table` rows.
-- The mocks set Sofia Sans. The app uses the system font.
+- None.
 
 ## Requirements
 

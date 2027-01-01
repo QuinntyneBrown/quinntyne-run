@@ -1,0 +1,25 @@
+/* --- medals, and the badges beside them --- */
+.medal { flex: none; width: 5.5rem; height: 5.5rem; }
+.medal text { font-family: var(--face); font-weight: 900; fill: #5b5883; }
+.medal__rim { fill: #cdd9e4; }
+.medal__face { fill: #eef4f7; }
+.medal__shade { fill: #e2ebf0; }
+.next .medal__rim { fill: var(--night); }
+.next .medal__face { fill: #fff; }
+.next .medal__shade { fill: #e9f5f6; }
+.next .medal text { fill: var(--night); }
+.is-bronze .medal__rim { fill: #9a5526; }
+.is-bronze .medal__face { fill: #e9a66f; }
+.is-bronze .medal__shade { fill: #db9158; }
+.medal.is-bronze text { fill: #401d06; }
+.is-silver .medal__rim { fill: #6d7c93; }
+.is-silver .medal__face { fill: #dfe6ef; }
+.is-silver .medal__shade { fill: #c7d1de; }
+.medal.is-silver text { fill: #1c2536; }
+.is-gold .medal__rim { fill: #cf8a06; }
+.is-gold .medal__face { fill: #ffd968; }
+.is-gold .medal__shade { fill: #fdc42f; }
+.medal.is-gold text { fill: #4a2d00; }
+.badges li, .won li { display: flex; gap: 1rem; align-items: center; min-width: 0; line-height: 1.3; }
+.badges div, .won li div { min-width: 0; flex: 1; }
+.badges strong, .won strong { font: 900 1.625rem/1 var(--face); letter-spacing: 0.005em; }

@@ -20,7 +20,7 @@ It is never chosen for the racer, and everything it produces is labelled, so a m
 
 ### Differences from the built app
 
-- The labels, the band screen and the simulator panel match. The result screen differs as described in [review-result](../../results/review-result/README.md).
+- None.
 
 ## Requirements
 

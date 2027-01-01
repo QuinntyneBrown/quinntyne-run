@@ -29,10 +29,7 @@ The gap to the best at each 100 m (the fourth criterion of `L2-025`) shows durin
 
 ### Differences from the built app
 
-- The mocks head the screen with a picture of the scene beside the place and time, and a column for the badges and the goal. The app stacks plain blocks.
-- The mock cards flow in newspaper columns. The app uses an equal-width grid (`.columns`).
-- Today's distance shows as a running-lane bar in the mocks and a plain bar in the app.
-- The mocks set Sofia Sans. The app uses the system font.
+- None in layout, words or states. The picture is of the app's own place, which [watch the race](../../world/watch-race/README.md) describes.
 
 ## Requirements
 
