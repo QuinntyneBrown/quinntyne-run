@@ -14,6 +14,6 @@ export function leaderboard(course: Course, laps: number, simulated: boolean, da
     <section class="card leaderboard">
       <h2>Leaderboard</h2>
       <p>${course.name}, ${lapsWords(laps)}${simulated ? ', simulated band' : ''}</p>
-      ${rows.length ? `<ol class="table">${rows.join('')}</ol>` : '<p>No times yet. Yours will be the first.</p>'}
+      ${rows.length ? `<ol class="rows">${rows.join('')}</ol>` : '<p>No times yet. Yours will be the first.</p>'}
     </section>`);
 }

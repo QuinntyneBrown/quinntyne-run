@@ -30,6 +30,7 @@ Frontend only: TypeScript, Vite and Three.js, with no backend. The flow is band 
 | `src/race/` | The race itself: countdown, movement, ranking, finish, rivals and difficulty. Knows nothing of screens, 3D or the band |
 | `src/world/` | The 3D view, its three cameras and the map. Reads the race and never changes it |
 | `src/screens/` | One file per screen |
+| `src/styles/`, `src/fonts/` | `base.css` holds the colours, type and shared parts, then one file per screen. The app carries its own fonts |
 | `src/sound/` | What plays during a race: a YouTube song, with or without its picture, ported from Ride One. `choice.ts` lists the songs |
 | `src/progress/` | What is kept in the browser: results, daily distance and goal, weight and height. `stats.ts` makes streaks and records from them, and `badges.ts` lists the badges |
 | `prototype/` | What the Tutti workflow Prototype Development starts a new game from. `create.mjs` makes the repository, `starter/` is what goes in it, `build-workflow.mjs` holds the prompts |

@@ -16,9 +16,9 @@ export function goalCard(set: () => void): HTMLElement {
   const streak = s.run.now ? `${daysWords(s.run.now)} run streak.${ranToday ? '' : ' Run 1 km today to keep it.'}` : 'Run 1 km today to start a streak.';
   const left = goal ? goal * 1000 - metres : 0;
   const element = html(`
-    <section class="card goal ${met(day) ? 'is-met' : ''}">
+    <section class="card goal">
       <div class="goal__head"><h2>Today</h2><b>${km(metres)}${goal ? ` of ${goal}` : ''} km</b></div>
-      ${goal ? `<div class="goal__bar" role="progressbar" aria-label="Daily goal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(Math.floor((metres / goal) / 10), 100)}"><i style="width:${Math.min(metres / goal / 10, 100)}%"></i></div>` : ''}
+      ${goal ? `<span class="lane ${met(day) ? 'is-met' : ''}" role="progressbar" aria-label="Daily goal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(Math.floor((metres / goal) / 10), 100)}"><i style="width:${Math.min(metres / goal / 10, 100)}%"></i></span>` : ''}
       <p>${goal ? (left > 0 ? `${(Math.ceil(left / 100) / 10).toFixed(1)} km to go. ` : 'Goal met. Well done! ') : ''}${streak}</p>
       ${goal ? '' : '<button class="quiet">Set a daily goal</button>'}
     </section>`);

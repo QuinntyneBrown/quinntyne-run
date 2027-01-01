@@ -48,7 +48,7 @@ export function resultScreen(
         ${awards.badges.length ? `<ul class="badges">${awards.badges.map((b) => `<li class="is-won">${medal(b, true)}<div><strong>${b.name}</strong><p>${b.how}</p></div></li>`).join('')}</ul>` : ''}</section>` : ''}
       ${awards ? '<div data-id="goal"></div>' : '<p class="private">Races with the simulated band do not count towards your goal and badges.</p>'}
       <div class="columns">
-        <section class="card"><h2>Result</h2><ol class="table">${standings
+        <section class="card"><h2>Result</h2><ol class="rows">${standings
           .map((r, i) => `<li class="${r.you ? 'is-you' : ''}"><span>${i + 1}</span><i style="background:${r.color}"></i><span>${r.name}</span><b>${clock(r.time!, true)}</b><small>${r.you ? '' : signed(r.time! - result.time)}</small></li>`)
           .join('')}</ol></section>
         <section class="card"><h2>Your run</h2><dl class="numbers">
@@ -60,10 +60,10 @@ export function resultScreen(
           <div><dt>Steps</dt><dd><b>${result.steps}</b></dd></div>
           <div><dt>Calories</dt><dd><b>${result.calories}</b> kcal</dd></div>
         </dl></section>
-        ${each.length ? `<section class="card"><h2>Your laps</h2><ol class="table">${each
+        ${each.length ? `<section class="card"><h2>Your laps</h2><ol class="rows">${each
           .map((time, i) => `<li class="${time === quickest ? 'is-you' : ''}"><span>${i + 1}</span><span>${time === quickest ? 'Fastest' : ''}</span><b>${clock(time, true)}</b></li>`)
           .join('')}</ol></section>` : ''}
-        <section class="card"><h2>Your last races</h2><ol class="table">${past
+        <section class="card"><h2>Your last races</h2><ol class="rows">${past
           .map((r, i) => `<li class="${i ? '' : 'is-you'}"><span>${ordinal(r.rank)}</span><span>${i ? new Date(r.date).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : 'This race'}</span><b>${clock(r.time, true)}</b></li>`)
           .join('')}</ol></section>
       </div>

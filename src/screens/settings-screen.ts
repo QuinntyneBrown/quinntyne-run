@@ -71,7 +71,7 @@ export function settingsScreen(back: () => void): Screen {
         <h2>Weight lost</h2>
         <p class="lost" data-id="lost"></p>
         <p class="lost__since" data-id="since"></p>
-        <ol class="table weights" data-id="weights"></ol>
+        <ol class="rows weights" data-id="weights"></ol>
       </section>
       <section class="card">
         <h2>Goal weight</h2>
@@ -80,7 +80,7 @@ export function settingsScreen(back: () => void): Screen {
             <label class="field"><span>Goal, <span data-id="target-unit"></span></span><input data-id="target" inputmode="decimal" autocomplete="off"></label>
             <label class="field"><span>By</span><input type="date" data-id="by"></label>
           </div>
-          <div data-id="target-progress"><div class="goal__bar" role="progressbar" aria-label="Goal weight" aria-valuemin="0" aria-valuemax="100" data-id="target-bar"><i data-id="target-fill"></i></div><p data-id="target-words"></p></div>
+          <div data-id="target-progress"><div class="lane" role="progressbar" aria-label="Goal weight" aria-valuemin="0" aria-valuemax="100" data-id="target-bar"><i data-id="target-fill"></i></div><p data-id="target-words"></p></div>
           <div class="actions"><button class="main" type="submit">Save goal weight</button><button class="quiet" type="button" data-id="no-target">Remove</button></div>
           <p class="problem" data-id="target-problem" role="alert"></p>
           <p class="saved" data-id="target-saved" role="status"></p>

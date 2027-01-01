@@ -34,7 +34,7 @@ export function trophyScreen(back: () => void, settings: () => void): Screen {
   const has = (b: Badge) => b.id in won;
   const part01 = (b: Badge) => Math.min(Math.max(b.value(s) / b.need, 0), 1);
   const progress = (b: Badge) => (b.words ? `${b.words(b.value(s))} of ${b.words(b.need)}` : '');
-  const bar = (b: Badge) => (b.words ? `<span class="goal__bar"><i style="width:${part01(b) * 100}%"></i></span><small>${progress(b)}</small>` : '');
+  const bar = (b: Badge) => (b.words ? `<span class="lane"><i style="width:${part01(b) * 100}%"></i></span><small>${progress(b)}</small>` : '');
   // One of each kind, so that the list is not three steps of the same ladder.
   const kinds = new Set<Badge['value']>();
   const next = BADGES.filter((b) => !has(b) && !reached(b, s) && part01(b) > 0)
