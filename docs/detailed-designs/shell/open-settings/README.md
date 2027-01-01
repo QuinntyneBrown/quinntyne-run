@@ -14,7 +14,7 @@ A **screen** is one full view of the app, an object with an `element` and a `lea
 - `show` hides the Settings button on the settings screen itself.
 - `toSettings` keeps the current factory as `back` and shows `settingsScreen`. “Done” runs `show(back)`, which builds the earlier screen again from the kept data.
 - The goal card (`goalCard`) and the trophy case (`trophyScreen`) also call `toSettings`.
-- The `.tools` rule in [`styles.css`](../../../../src/styles.css) fixes the buttons to the top right corner, so they stay while a page scrolls.
+- The `.tools` rule in [`base.css`](../../../../src/styles/base.css) fixes the buttons to the top right corner, so they stay while a page scrolls.
 
 ### Mocks
 
@@ -24,7 +24,7 @@ A **screen** is one full view of the app, an object with an `element` and a `lea
 
 ### Differences from the built app
 
-None known in how the settings are reached. The layout of the settings screen itself differs, as [Fit every screen](../fit-every-screen/README.md) records.
+- None.
 
 ## Requirements
 

@@ -9,12 +9,12 @@
 | J05 | Choose the race | Pick a course and the number of laps. | 4 | 100% |
 | J06 | Review the result | See your place, time and gap to your best. | 3 | 100% |
 | J07 | Climb the leaderboard | Compare past times for each course and lap count. | 2 | 100% |
-| J08 | Set the difficulty | Choose how fast the rivals run. | 1 | 80% |
-| J09 | Meet the daily goal | Set a daily distance and follow your progress. | 3 | 90% |
+| J08 | Set the difficulty | Choose how fast the rivals run. | 1 | 100% |
+| J09 | Meet the daily goal | Set a daily distance and follow your progress. | 3 | 100% |
 | J10 | Race to music | Play a YouTube song, with or without video. | 3 | 100% |
 | J11 | Earn badges | Collect badges, streaks and records in a trophy case. | 5 | 100% |
-| J12 | Track weight | Record weight and height, and see weight lost. | 2 | 75% |
-| J13 | Reach a goal weight | Set a target weight and date, and track progress. | 3 | 75% |
+| J12 | Track weight | Record weight and height, and see weight lost. | 2 | 100% |
+| J13 | Reach a goal weight | Set a target weight and date, and track progress. | 3 | 100% |
 | J14 | Race without a band | Use a simulated band, steered by keys or buttons. | 1 | 100% |
 | J15 | Open the app | Visit run.local and get the latest version automatically. | 4 | 100% |
 | J16 | Start a prototype | Turn a game idea into a playable prototype quickly. | 4 | 100% |

@@ -31,7 +31,7 @@ Each kind of data has its own key and its own read and write functions, which ca
 
 ### Differences from the built app
 
-- The design behind the mocks loads Sofia Sans from Google Fonts. L2-041 forbids that, so the app would have to carry the font files itself, as the mocks do (SIL Open Font License). The app uses the system font today.
+- None.
 
 ## Requirements
 

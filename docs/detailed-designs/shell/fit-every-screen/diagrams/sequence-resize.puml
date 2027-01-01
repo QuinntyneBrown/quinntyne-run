@@ -8,7 +8,7 @@ title Resize — Fit every screen
 
 participant "Browser" as browser
 box "Frontend — Screens" #E0F2FE
-  participant "styles.css" as css
+  participant "styles/" as css
 end box
 box "Frontend — World" #F4EBFF
   participant "World" as world

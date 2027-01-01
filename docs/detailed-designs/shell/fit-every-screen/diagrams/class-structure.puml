@@ -14,7 +14,7 @@ class "main.ts" as Main <<module>> {
 class fullscreenButton <<function>> {
   +fullscreenButton(): HTMLElement | null
 }
-class "styles.css" as Css <<stylesheet>> {
+class "styles/" as Css <<stylesheet>> {
   root text size
   media queries
 }

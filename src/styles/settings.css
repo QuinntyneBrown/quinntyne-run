@@ -1,0 +1,83 @@
+.target__progress p { margin-top: 0.5rem; color: var(--muted); text-wrap: pretty; }
+/* --- settings --- */
+.settings { background: var(--mist); min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; align-content: start; gap: 1.25rem; padding: 0 max(1.25rem, calc(50vw - 36rem)) 1.5rem; }
+.settings__top { position: relative; grid-column: 1 / -1; height: 19rem; margin: 0 calc(-1 * max(1.25rem, 50vw - 36rem)) -3.5rem; }
+.settings__top h1 { position: absolute; z-index: 1; left: max(1.25rem, calc(50vw - 36rem)); bottom: 4.5rem; color: var(--night); font-size: 8rem; }
+.settings__side { display: grid; gap: 1.25rem; align-content: start; min-width: 0; }
+.settings .card { position: relative; }
+.difficulty { display: flex; gap: 2.5rem; align-items: center; background: var(--night); color: #fff; padding: 2rem 2.25rem; align-self: stretch; justify-content: center; }
+.difficulty__text { display: grid; gap: 1rem; min-width: 0; }
+.difficulty__text > p { color: #cfcdec; }
+.difficulty__level b { display: block; color: #fff; font: 900 7rem/0.8 var(--face); letter-spacing: -0.02em; white-space: nowrap; margin-bottom: 0.625rem; }
+.key { width: 4.5rem; height: 3.5rem; border-radius: 1rem; background: #fff; color: var(--night); font: 900 2.5rem/1 var(--face); }
+.key:hover { background: var(--shallow); }
+.key:disabled { background: var(--night-2); color: #8d89c9; cursor: default; }
+/* The tube is 16 rem from 0 to 10, above a bulb. The slider lies over it, unseen, and its thumb is 2 rem. */
+.thermometer { position: relative; flex: none; width: 5.5rem; height: 20.5rem; }
+.thermometer__tube { position: absolute; left: 0.875rem; top: 1rem; width: 1.75rem; height: 17.75rem; padding-bottom: 1.75rem; display: flex; align-items: flex-end; background: var(--night-2); border-radius: 999px 999px 0 0; box-shadow: 0 0 0 0.3125rem #fff; }
+.thermometer__tube i { display: block; width: 100%; background: linear-gradient(to top, #ff5a3c, #ffc63d 16rem) bottom / 100% 16rem no-repeat; border-radius: 999px 999px 0 0; transition: height 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+.thermometer__tube::after { content: ''; position: absolute; left: 50%; top: 16.125rem; translate: -50% 0; width: 3.25rem; height: 3.25rem; border-radius: 50%; background: #ff5a3c; box-shadow: 0 0 0 0.3125rem #fff; }
+.thermometer__tube::before { content: ''; position: absolute; z-index: 1; left: 0; top: 15.75rem; width: 100%; height: 1.5rem; background: #ff5a3c; }
+.thermometer ol { position: absolute; left: 3.375rem; top: 0.2rem; height: 17.6rem; display: flex; flex-direction: column; justify-content: space-between; font-size: 0.9375rem; font-weight: 700; line-height: 1.6rem; white-space: nowrap; color: #cfcdec; font-variant-numeric: tabular-nums; }
+.thermometer li::before { content: ''; display: inline-block; vertical-align: middle; width: 0.5rem; height: 2px; margin-right: 0.5rem; background: #7d78c4; }
+.thermometer li.is-now { color: #fff; }
+.thermometer li.is-now::before { background: var(--sun); height: 4px; }
+.thermometer input { position: absolute; left: 0; top: 0; width: 100%; height: 18rem; margin: 0; opacity: 0; cursor: pointer; writing-mode: vertical-lr; direction: rtl; appearance: none; touch-action: none; }
+.thermometer input::-webkit-slider-thumb { appearance: none; width: 5.5rem; height: 2rem; }
+.thermometer:focus-within { outline: 3px solid #fff; outline-offset: 5px; border-radius: 1rem; }
+.body { display: grid; gap: 1.125rem; margin-top: 1rem; grid-template-columns: 1fr 1fr; }
+.body > * { grid-column: 1 / -1; }
+.body > .field { grid-column: auto; }
+.units { border: 0; padding: 0; min-width: 0; }
+.units legend { padding: 0 0 0.375rem; font-weight: 700; }
+.units > div { display: grid; grid-template-columns: 1fr 1fr; background: var(--mist); border-radius: 0.875rem; padding: 0.25rem; }
+.units label { position: relative; cursor: pointer; text-align: center; font-weight: 700; }
+.units input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
+.units span { display: grid; place-items: center; min-height: 2.75rem; border-radius: 0.6875rem; transition: background 0.18s, color 0.18s; }
+.units input:checked + span { background: var(--night); color: #fff; }
+.units input:focus-visible + span { outline: 3px solid #0b6ef5; outline-offset: 2px; }
+.field { display: grid; gap: 0.3125rem; font-weight: 700; min-width: 0; align-content: end; }
+.field input { font: 900 2.25rem/1 var(--face); width: 100%; min-height: 3.75rem; padding: 0.25rem 1rem 0.375rem; border: 2px solid #7f7ca6; border-radius: 0.875rem; background: #fff; color: var(--night); font-variant-numeric: tabular-nums; }
+.field input:focus { border-color: var(--night); outline: 3px solid #0b6ef5; outline-offset: 2px; }
+.field input[type='date'] { min-width: 0; appearance: none; font-size: 1.75rem; }
+.field input::placeholder { color: #8f8cb3; }
+.field input[aria-invalid='true'] { border-color: var(--bad); background: #fff3f6; }
+.field__pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; align-items: end; }
+.body > .field__pair { grid-column: auto; }
+.problem { color: var(--bad); font-weight: 700; }
+.difficulty .problem { color: #ffb3c4; }
+.saved { color: var(--good); font-weight: 700; }
+.problem:empty, .saved:empty { display: none; }
+.lost { font: 900 4.5rem/0.9 var(--face); letter-spacing: -0.015em; margin-top: 0.75rem; }
+.lost + .lost__since { margin-top: 0.75rem; }
+.lost__since { color: var(--muted); text-wrap: pretty; }
+.weights { margin: 0.875rem -0.75rem -0.5rem; max-height: 20rem; overflow: auto; }
+.weights li > span:first-child { font: inherit; }
+.weights .quiet { padding: 0.5rem; }
+.ending { grid-column: 1 / -1; }
+/* Upright tablets and below: the place sits above the page, which slides up over it. */
+@media (max-width: 900px), (max-aspect-ratio: 4/5) {
+  .settings { grid-template-columns: minmax(0, 1fr); }
+  .settings__side { display: contents; }
+  .daily { order: 1; }
+  .weighing { order: 2; }
+  .progress { order: 3; }
+  .target { order: 4; }
+  .ending { order: 5; }
+}
+/* Phones, upright: numbers at the top and bottom edges, so that the middle is free for the race. */
+@media (max-width: 760px) and (min-height: 561px), (max-width: 760px) and (orientation: portrait) {
+  .settings { gap: 0.75rem; padding-inline: 0.75rem; }
+  .target .body > .field { grid-column: 1 / -1; }
+  .settings__top { height: 13rem; margin-inline: -0.75rem; margin-bottom: -2.5rem; }
+  .settings__top h1 { left: 1.25rem; bottom: 3.25rem; font-size: 5.5rem; }
+  .difficulty { padding: 1.5rem 1.25rem; gap: 1.5rem; }
+  .difficulty__level b { font-size: 4.5rem; }
+}
+@media (max-width: 359px) {
+  .difficulty { padding-inline: 1rem; gap: 1.125rem; }
+  .difficulty__level b { font-size: 3.5rem; }
+  .weights b { font-size: 1.5rem; white-space: nowrap; }
+  .weights li { font-size: 0.9375rem; }
+  .body > .field, .body > .field__pair { grid-column: 1 / -1; }
+}

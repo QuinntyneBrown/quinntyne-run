@@ -33,9 +33,7 @@ A **run streak** is the number of days in a row with at least 1 km run. It stand
 
 ### Differences from the built app
 
-- The mock card draws progress as a running lane. The app draws a plain bar (`.goal__bar`).
-- The mock settings screen places the goal card in a second column beside the difficulty. The app stacks the cards in one column.
-- The mocks set Sofia Sans. The app uses the system font.
+- None.
 
 ## Requirements
 

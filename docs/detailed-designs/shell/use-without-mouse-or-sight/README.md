@@ -8,17 +8,15 @@ Quinntyne Run is used while running, with touch, a keyboard or assistive technol
 
 ## Description
 
-- [`styles.css`](../../../../src/styles.css) outlines the focused control with `:focus-visible`, including the lap choices and the difficulty thermometer. Under `prefers-reduced-motion` the band light does not pulse.
+- [`base.css`](../../../../src/styles/base.css) outlines the focused control with `:focus-visible`, including the lap choices and the difficulty thermometer. Under `prefers-reduced-motion` transitions stop, and the band light, the pictures and the band readings stand still.
 - [`main.ts`](../../../../src/main.ts) names the Settings button and names the Trophy case button with the count of new badges. `fullscreenButton` names its button.
-- `CourseMap` gives its canvas the image role and a name. `goalCard` and `settingsScreen` give progress bars `aria-valuenow`, and the slider `aria-valuetext` of the form “Level 3 out of 10”.
+- `CourseMap` and the picture on a course card are named images. `CourseMap` gives its canvas the image role and a name. `goalCard` and `settingsScreen` give progress bars `aria-valuenow`, and the slider `aria-valuetext` of the form “Level 3 out of 10”.
 - `raceScreen` announces the countdown, GO and the finish in an `aria-live="assertive"` region, and places, laps and band news in a `role="status"` region. `bandScreen` does the same for the band state.
-- `settingsScreen` shows refusals with `role="alert"` and sets `aria-invalid` on the wrong field, which gets the focus for weight, height and daily goal.
+- `settingsScreen` shows refusals with `role="alert"` and sets `aria-invalid` on the wrong field, which gets the focus.
 - The `keys` handler of `raceScreen` ignores the arrow keys and 1, 2 and 3 while the Sound dialog is open. The dialog is a native `dialog`, so Esc closes it.
 - `YouTubePlayer` sets `tabIndex = -1` on the video frame.
 
 `raceScreen` keeps one live region for its calls and one for its news. It changes their words in place, so that they are announced.
-
-Open point: a refused goal weight or date marks the field but does not move the focus.
 
 ### Mocks
 
@@ -27,8 +25,7 @@ Open point: a refused goal weight or date marks the field but does not move the 
 
 ### Differences from the built app
 
-- The mocks use another blue for the focus outline.
-- Under reduced motion the mocks also stop transitions and the movement of pictures and band readings. The app stops only the band light.
+- None.
 
 ## Requirements
 

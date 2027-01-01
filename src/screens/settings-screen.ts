@@ -9,6 +9,7 @@ import { GOAL_KM, keepGoal, keptGoal } from '../progress/days';
 import { bmi, dayNumber, isUnderweight, towardsGoal } from '../progress/stats';
 import { boost, keepLevel, keptLevel, TOP_LEVEL } from '../race/difficulty';
 import { WINNER_SECONDS } from '../race/rivals';
+import { backdrop } from './backdrop';
 import { html, part, type Screen } from './screen';
 
 /** The most that health services commonly advise losing. */
@@ -20,74 +21,77 @@ const dayName = (day: string) => new Date(`${day}T12:00`).toLocaleDateString(und
 export function settingsScreen(back: () => void): Screen {
   const levels = Array.from({ length: TOP_LEVEL + 1 }, (_, i) => TOP_LEVEL - i);
   const element = html(`
-    <main class="page settings">
-      <h1>Settings</h1>
-      <section class="card difficulty">
-        <div class="thermometer">
-          <div class="thermometer__tube"><i data-id="mercury"></i></div>
-          <ol aria-hidden="true">${levels.map((l) => `<li>${l}</li>`).join('')}</ol>
-          <input type="range" min="0" max="${TOP_LEVEL}" step="1" data-id="level" aria-label="Difficulty">
-        </div>
-        <div class="difficulty__text">
-          <h2>Difficulty</h2>
-          <p class="difficulty__level"><b data-id="number"></b> out of ${TOP_LEVEL}</p>
-          <p data-id="effect"></p>
-          <div class="actions">
-            <button class="key" data-id="down" aria-label="Easier">−</button>
-            <button class="key" data-id="up" aria-label="Harder">+</button>
+    <main class="settings">
+      <div class="settings__top">${backdrop('shore')}<h1>Settings</h1></div>
+      <div class="settings__side">
+        <section class="card difficulty">
+          <div class="thermometer">
+            <div class="thermometer__tube"><i data-id="mercury"></i></div>
+            <ol aria-hidden="true">${levels.map((l) => `<li>${l}</li>`).join('')}</ol>
+            <input type="range" min="0" max="${TOP_LEVEL}" step="1" data-id="level" aria-label="Difficulty">
           </div>
-          <p class="problem" data-id="level-problem" role="status"></p>
-        </div>
-      </section>
-      <section class="card">
-        <h2>Daily goal</h2>
-        <form class="body" data-id="goal-form" novalidate>
-          <label class="field"><span>Kilometres a day</span><input data-id="goal" inputmode="decimal" autocomplete="off" placeholder="10"></label>
-          <div class="actions"><button class="main" type="submit">Save goal</button><button class="quiet" type="button" data-id="no-goal">Remove goal</button></div>
-          <p class="problem" data-id="goal-problem" role="alert"></p>
-          <p class="saved" data-id="goal-saved" role="status"></p>
-        </form>
-      </section>
-      <section class="card">
-        <h2>Weight and height</h2>
-        <form class="body" data-id="form" novalidate>
-          <fieldset class="units"><legend>Units</legend>
-            <label><input type="radio" name="units" value="metric">kg and cm</label>
-            <label><input type="radio" name="units" value="imperial">lb, ft and in</label>
-          </fieldset>
-          <label class="field"><span>Weight today, <span data-id="weight-unit"></span></span><input data-id="weight" inputmode="decimal" autocomplete="off"></label>
-          <label class="field" data-id="cm-field"><span>Height, cm</span><input data-id="cm" inputmode="decimal" autocomplete="off"></label>
-          <div class="field__pair" data-id="feet-field">
-            <label class="field"><span>Height, ft</span><input data-id="feet" inputmode="numeric" autocomplete="off"></label>
-            <label class="field"><span>in</span><input data-id="inches" inputmode="decimal" autocomplete="off"></label>
+          <div class="difficulty__text">
+            <h2>Difficulty</h2>
+            <p class="difficulty__level"><b data-id="number"></b> out of ${TOP_LEVEL}</p>
+            <p data-id="effect"></p>
+            <div class="actions">
+              <button class="key" data-id="down" aria-label="Easier">−</button>
+              <button class="key" data-id="up" aria-label="Harder">+</button>
+            </div>
+            <p class="problem" data-id="level-problem" role="status"></p>
           </div>
-          <p class="lost__since" data-id="stride"></p>
-          <button class="main" type="submit">Save</button>
-          <p class="problem" data-id="problem" role="alert"></p>
-          <p class="saved" data-id="saved" role="status"></p>
-        </form>
-      </section>
-      <section class="card" data-id="progress">
-        <h2>Weight lost</h2>
-        <p class="lost" data-id="lost"></p>
-        <p class="lost__since" data-id="since"></p>
-        <ol class="rows weights" data-id="weights"></ol>
-      </section>
-      <section class="card">
-        <h2>Goal weight</h2>
-        <form class="body" data-id="target-form" novalidate>
-          <div class="field__pair field__pair--wide">
+        </section>
+        <section class="card daily">
+          <h2>Daily goal</h2>
+          <form class="body" data-id="goal-form" novalidate>
+            <label class="field"><span>Kilometres a day</span><input data-id="goal" inputmode="decimal" autocomplete="off" placeholder="10"></label>
+            <div class="actions"><button class="main" type="submit">Save goal</button><button class="quiet" type="button" data-id="no-goal">Remove goal</button></div>
+            <p class="problem" data-id="goal-problem" role="alert"></p>
+            <p class="saved" data-id="goal-saved" role="status"></p>
+          </form>
+        </section>
+        <section class="card target">
+          <h2>Goal weight</h2>
+          <form class="body" data-id="target-form" novalidate>
             <label class="field"><span>Goal, <span data-id="target-unit"></span></span><input data-id="target" inputmode="decimal" autocomplete="off"></label>
             <label class="field"><span>By</span><input type="date" data-id="by"></label>
-          </div>
-          <div data-id="target-progress"><div class="lane" role="progressbar" aria-label="Goal weight" aria-valuemin="0" aria-valuemax="100" data-id="target-bar"><i data-id="target-fill"></i></div><p data-id="target-words"></p></div>
-          <div class="actions"><button class="main" type="submit">Save goal weight</button><button class="quiet" type="button" data-id="no-target">Remove</button></div>
-          <p class="problem" data-id="target-problem" role="alert"></p>
-          <p class="saved" data-id="target-saved" role="status"></p>
-        </form>
-      </section>
-      <p class="private">Your weight and height stay in this browser.</p>
-      <button class="quiet" data-id="back">Done</button>
+            <div class="target__progress" data-id="target-progress"><div class="lane" role="progressbar" aria-label="Goal weight" aria-valuemin="0" aria-valuemax="100" data-id="target-bar"><i data-id="target-fill"></i></div><p data-id="target-words"></p></div>
+            <div class="actions"><button class="main" type="submit">Save goal weight</button><button class="quiet" type="button" data-id="no-target">Remove</button></div>
+            <p class="problem" data-id="target-problem" role="alert"></p>
+            <p class="saved" data-id="target-saved" role="status"></p>
+          </form>
+        </section>
+      </div>
+      <div class="settings__side">
+        <section class="card weighing">
+          <h2>Weight and height</h2>
+          <form class="body" data-id="form" novalidate>
+            <fieldset class="units"><legend>Units</legend>
+              <div>
+                <label><input type="radio" name="units" value="metric"><span>kg and cm</span></label>
+                <label><input type="radio" name="units" value="imperial"><span>lb, ft and in</span></label>
+              </div>
+            </fieldset>
+            <label class="field"><span>Weight today, <span data-id="weight-unit"></span></span><input data-id="weight" inputmode="decimal" autocomplete="off"></label>
+            <label class="field" data-id="cm-field"><span>Height, cm</span><input data-id="cm" inputmode="decimal" autocomplete="off"></label>
+            <div class="field__pair" data-id="feet-field">
+              <label class="field"><span>Height, ft</span><input data-id="feet" inputmode="numeric" autocomplete="off"></label>
+              <label class="field"><span>in</span><input data-id="inches" inputmode="decimal" autocomplete="off"></label>
+            </div>
+            <p class="lost__since" data-id="stride"></p>
+            <button class="main" type="submit">Save</button>
+            <p class="problem" data-id="problem" role="alert"></p>
+            <p class="saved" data-id="saved" role="status"></p>
+          </form>
+        </section>
+        <section class="card progress" data-id="progress">
+          <h2>Weight lost</h2>
+          <p class="lost" data-id="lost"></p>
+          <p class="lost__since" data-id="since"></p>
+          <ol class="rows weights" data-id="weights"></ol>
+        </section>
+      </div>
+      <div class="ending"><p class="private">Your weight and height stay in this browser.</p><button class="quiet" data-id="back">Done</button></div>
     </main>`);
   const $ = <T extends HTMLElement = HTMLInputElement>(id: string) => part<T>(element, id);
 
@@ -97,6 +101,7 @@ export function settingsScreen(back: () => void): Screen {
     $('level').value = String(level);
     $('level').setAttribute('aria-valuetext', `Level ${level} out of ${TOP_LEVEL}`);
     $('mercury').style.height = `${(level / TOP_LEVEL) * 100}%`;
+    element.querySelectorAll('.thermometer li').forEach((li, i) => li.classList.toggle('is-now', levels[i] === level));
     $('number').textContent = `Level ${level}`;
     $('effect').textContent = `${faster ? `The other runners are ${faster}% faster than at level 0.` : 'The other runners at their usual speed.'} The fastest takes about ${clock(WINNER_SECONDS / boost(level))} for a lap of Meadow Loop.`;
     $<HTMLButtonElement>('down').disabled = level === 0;
@@ -165,6 +170,7 @@ export function settingsScreen(back: () => void): Screen {
     const part = Math.floor(towardsGoal(goal, now) * 100 + 1e-6);
     $('target-bar').setAttribute('aria-valuenow', String(part));
     $('target-fill').style.width = `${part}%`;
+    $('target-bar').classList.toggle('is-met', part >= 100);
     const left = now - goal.kg;
     const days = dayNumber(goal.by) - dayNumber(today());
     const weekly = left / Math.max(days / 7, 1);
@@ -193,7 +199,7 @@ export function settingsScreen(back: () => void): Screen {
     $('by').setAttribute('aria-invalid', String(problem.startsWith('Pick')));
     $('target-problem').textContent = problem;
     $('target-saved').textContent = '';
-    if (problem || !now || kg === null) return;
+    if (problem || !now || kg === null) return $(!now ? 'weight' : problem.startsWith('Pick') ? 'by' : 'target').focus();
     // A new date for the same weight keeps the progress so far.
     const same = body.goal && Math.abs(body.goal.kg - kg) < 0.05 ? body.goal : null;
     const kept = keep({ ...body, goal: { kg: same?.kg ?? kg, by, fromKg: same?.fromKg ?? now.kg, fromDay: same?.fromDay ?? now.day } });

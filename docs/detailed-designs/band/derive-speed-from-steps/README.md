@@ -21,7 +21,7 @@ The estimate lags a few seconds behind the runner's legs, so during a race the s
 
 ### Differences from the built app
 
-- The sentence about step lengths matches. The rest of the Settings page is compared in [track-weight](../../body/track-weight/README.md).
+- None.
 
 ## Requirements
 

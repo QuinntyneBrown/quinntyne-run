@@ -29,9 +29,7 @@ The goal advises and does not push. It warns when the pace is above 1 kg a week,
 
 ### Differences from the built app
 
-- The mocks draw progress as a running lane. The app draws a plain bar (`.goal__bar`).
-- The mocks put “Goal weight” in the second column above “Weight and height”. The app puts it last.
-- The mocks set Sofia Sans. The app uses the system font.
+- None.
 
 ## Requirements
 

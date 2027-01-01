@@ -9,7 +9,7 @@ Container_Boundary(web, "Web app") {
   Component(race, "raceScreen", "Screen", "Live regions and keys")
   Component(map, "CourseMap", "Canvas", "Named image")
   Component(video, "YouTubePlayer", "Frame", "Kept out of tab order")
-  Component(css, "styles.css", "CSS", "Focus outline, reduced motion")
+  Component(css, "styles/", "CSS", "Focus outline, reduced motion")
 }
 Rel(at, screens, "Reads")
 Rel(at, race, "Hears news from")

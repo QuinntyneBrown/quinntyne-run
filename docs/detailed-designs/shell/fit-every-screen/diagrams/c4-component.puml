@@ -6,7 +6,7 @@ title Components — Fit every screen
 Person(racer, "Racer", "Runs with the band")
 System_Ext(browser, "Browser", "Fullscreen API, media queries")
 Container_Boundary(web, "Web app") {
-  Component(css, "styles.css", "CSS", "Root text size and layouts")
+  Component(css, "styles/", "CSS", "Root text size and layouts")
   Component(main, "main.ts", "TypeScript", "Places the button on each screen")
   Component(full, "fullscreenButton", "UI part", "Enter and exit")
   Component(world, "World, CourseMap", "Canvas", "Redraw at the new size")

@@ -22,8 +22,7 @@ If the level cannot be stored, the settings say so (see [keep data in the browse
 
 ### Differences from the built app
 
-- The mock puts the thermometer on a dark card with a large “Level 1”, in the left column over a picture of the course. The built screen has a light card in a single column.
-- The mock uses the Sofia Sans typefaces.
+- None.
 
 ## Requirements
 

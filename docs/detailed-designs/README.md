@@ -42,13 +42,7 @@ These are undecided. The designs state them and do not settle them.
 - `L2-032` calls the section for one weigh-in “the starting weight”. The app and the mocks keep the heading “Weight lost”.
 - `L2-045` deploys exactly a commit. The source comes from the commit, but the dependencies come from the working folder's `node_modules`.
 
-### Needed before the app can take the mocks' look
-
-- The mocks have split panes, a two-column course screen, a multi-column settings screen and extra breakpoints. The app has none of these.
-- The mocks' reduced-motion rule and focus colour differ from the app's.
-
 ### Found in the code while designing
 
-- A refused goal weight or date does not move the focus to the field.
 - `prototype/create.mjs` checks Mac paths only, although this app also installs on Windows.
 - The [issues viewer](../../tools/issues-viewer/index.html) shows an image as its label, so the diagrams do not appear there. GitHub and a Markdown preview show them.

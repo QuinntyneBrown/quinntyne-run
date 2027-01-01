@@ -31,8 +31,7 @@ A **weigh-in** is the weight of one day. The **weight lost** is the first weigh-
 
 ### Differences from the built app
 
-- The mocks lay the settings out in two columns over a scene picture, with “Goal weight” above “Weight and height”. The app stacks one column, with “Goal weight” last.
-- The mocks set Sofia Sans. The app uses the system font.
+- None.
 
 ## Requirements
 
