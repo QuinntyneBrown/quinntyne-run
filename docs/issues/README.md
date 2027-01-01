@@ -43,3 +43,4 @@ The first line containing `**Status:**`, with fields separated by `·`:
 - [008 — Race to music, with YouTube audio only](008-race-to-music-with-youtube-audio-only.md): Completed
 - [009 — YouTube is the music](009-youtube-is-the-music.md): Completed
 - [010 — Full screen button](010-full-screen-button.md): Completed
+- [011 — Install at https://run.local on Windows](011-install-at-run-local-on-windows.md): Completed
