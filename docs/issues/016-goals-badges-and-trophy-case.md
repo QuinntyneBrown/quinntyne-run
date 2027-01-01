@@ -9,8 +9,9 @@ The racer sets a daily distance and a goal weight, and is encouraged every day: 
 ## Requirements
 
 - [L2-052](../specs/L2.md) — Daily goal
-- [L2-053](../specs/L2.md) — Badges and trophies
+- [L2-053](../specs/L2.md) — Trophy case
 - [L2-054](../specs/L2.md) — Goal weight
+- [L2-055](../specs/L2.md) — Badges
 
 ## Design
 
