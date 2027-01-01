@@ -6,10 +6,10 @@
 | Course: depth | Buildings, palms and lamps frame the track | 10 | 40 | 4.0 |
 | Course: life | Cheering crowds, confetti | 8 | 10 | 0.8 |
 | Course: start/finish | Glowing landmark arch | 5 | 50 | 2.5 |
-| Runner: body | Natural proportions and posture | 14 | 30 | 4.2 |
-| Runner: kit | Patterned race kit, number, proper shoes | 8 | 20 | 1.6 |
-| Runner: light | Sun and shadow shape the body | 6 | 30 | 1.8 |
-| Runner: detail | Fine detail holds up close | 5 | 20 | 1.0 |
-| Runner: movement | Natural stride, planted feet | 11 | 30 | 3.3 |
-| Runner: size | 45% of screen height (now 22%; S = 100 × 22 ÷ 45) | 10 | 49 | 4.9 |
-| **Total** | | **100** | | **32.5 / 100** |
+| Runner: body | Natural proportions and posture | 14 | 80 | 11.2 |
+| Runner: kit | Patterned race kit, number, proper shoes | 8 | 90 | 7.2 |
+| Runner: light | Sun and shadow shape the body | 6 | 70 | 4.2 |
+| Runner: detail | Fine detail holds up close | 5 | 80 | 4.0 |
+| Runner: movement | Natural stride, planted feet | 11 | 85 | 9.35 |
+| Runner: size | 45% of screen height (now 44%; S = 100 × 44 ÷ 45) | 10 | 98 | 9.8 |
+| **Total** | | **100** | | **61.5 / 100** |
