@@ -10,13 +10,13 @@ The **root text size** is the font size of the `html` element. Nearly every leng
 
 - [`base.css`](../../../../src/styles/base.css) sets the root text size with `clamp(100%, min(1.17vw, 1.95vh), 600%)`, and `clamp(100%, min(2.08vw, 1.56vh), 600%)` for an upright screen. It stays at 100% on smaller screens and stops at 600%.
 - Each screen has its own stylesheet beside it, with its layouts as media queries. The band, result, settings and trophy pages put their columns under each other up to 900 px wide and on upright screens. Upright phones (up to 760 px wide) move place, time and map to the top and the racer's numbers to the bottom, and drop the running order. Short landscape screens (up to 560 px high) keep the panels at the edges and drop the running order. Everything larger shows the running order, and upright tablets stretch the numbers across.
-- Rules at 1100 px, 430 px and 359 px shorten button labels so that the corner buttons fit.
+- Rules at 1100 px, 430 px, 359 px and 319 px shorten button labels and spacing so that the corner buttons fit.
 - `.main`, `.quiet`, `.leave`, `.tool` and the camera and simulator buttons give targets of at least 44 CSS pixels.
 - [`fullscreen-button.ts`](../../../../src/screens/fullscreen-button.ts) exports `fullscreenButton`. It returns null when `document.fullscreenEnabled` is false. It follows the `fullscreenchange` event, so Esc also updates the label.
 - [`main.ts`](../../../../src/main.ts) makes one button and moves it to each screen. Full screen covers the whole document, so a change of screen keeps it.
 - `World` and `CourseMap`, which the race shows, redraw their canvases when their size changes.
 
-L2-034 records known limits at 800 × 600, 653 × 280 and with the longest values.
+L2-034 records known limits at 653 × 280 and, with the longest values, at 568 × 320.
 
 ### Mocks
 

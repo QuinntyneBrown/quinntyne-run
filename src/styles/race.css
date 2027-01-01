@@ -174,6 +174,24 @@
   .cameras button { padding-inline: 0.3125rem; font-size: 0.875rem; }
   .video { width: 7rem; }
 }
+/* The narrowest folded phones. */
+@media (max-width: 319px) {
+  .race .place { padding-inline: 0.5rem; }
+  .place b { font-size: 2.75rem; }
+  .race .timing { min-width: 9rem; padding-inline: 0.5rem; }
+  .timing b { font-size: 1.75rem; }
+  .corner { left: 0.375rem; right: 0.375rem; }
+  .cameras { padding: 0.125rem; }
+  .cameras button { padding-inline: 0.1875rem; min-width: 2.25rem; }
+  .gaps { font-size: 0.8125rem; }
+  .gaps span { padding-inline: 0.5rem; }
+  .map { width: 6rem; }
+  .race .effort { padding-inline: 0.625rem; }
+  .effort__speed b { font-size: 3rem; }
+  .effort dl { gap: 0.625rem; }
+  .effort dt { font-size: 0.8125rem; }
+  .effort dd b { font-size: 1.5rem; }
+}
 /* Phones on their side, and any very short window. */
 @media (max-height: 560px) and (orientation: landscape) {
   .race .board { display: none; }

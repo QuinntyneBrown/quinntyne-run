@@ -49,7 +49,7 @@ The first line containing `**Status:**`, with fields separated by `·`:
 - [014 — Stride from height](014-stride-from-height.md): Completed
 - [015 — Choose the laps, with a leaderboard for each](015-choose-the-laps.md): Completed
 - [016 — Goals, badges and a trophy case](016-goals-badges-and-trophy-case.md): Completed
-- [017 — Every journey in the new look](017-every-journey-in-the-new-look.md): Open
+- [017 — Every journey in the new look](017-every-journey-in-the-new-look.md): Completed
 - [018 — New look: fonts, colours and shared parts](018-new-look-foundation.md): Completed
 - [019 — The course in 3D: the strip at sunset](019-the-strip-at-sunset.md): Completed
 - [020 — Race screen and Sound in the new look](020-race-screen.md): Completed

@@ -1,6 +1,6 @@
 # 017 — Every journey in the new look
 
-**Status:** Open · **Type:** Epic · **Journey:** n/a · **Effort:** 13 days
+**Status:** Completed · **Type:** Epic · **Journey:** n/a · **Effort:** 13 days
 
 ## Goal
 
@@ -19,9 +19,9 @@ Every [journey](../journeys.md) is complete, in the golden-hour design of the [m
 
 ## Definition of done
 
-- [ ] Every slice is completed
-- [ ] Every screen matches its mock in every state
-- [ ] `docs/journeys.md` is at 100%, apart from what is deferred below
+- [x] Every slice is completed
+- [x] Every screen matches its mock in every state
+- [x] `docs/journeys.md` is at 100%, apart from what is deferred below
 
 ## Deferred
 
