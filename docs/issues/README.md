@@ -35,3 +35,4 @@ The first line containing `**Status:**`, with fields separated by `·`:
 
 - [001 — Race from start line to finish](001-race-from-start-line-to-finish.md): Completed
 - [002 — Fit every screen size](002-fit-every-screen-size.md): Completed
+- [003 — Responsive from extra small to extra large](003-responsive-from-extra-small-to-extra-large.md): Completed

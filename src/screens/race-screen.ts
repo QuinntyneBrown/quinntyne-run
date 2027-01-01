@@ -3,7 +3,7 @@ import { SimulatedBand } from '../band/simulated-band';
 import type { Course } from '../course/course';
 import { clock, kmh, ordinal, pace, signed } from '../format';
 import { best, save, type Result } from '../progress/history';
-import { Race, SPLIT_METRES, type Runner } from '../race/race';
+import { Race, type Runner } from '../race/race';
 import { beep, wakeSound } from '../race/sounds';
 import { VIEWS, type View } from '../world/cameras';
 import { CourseMap } from '../world/course-map';
@@ -39,19 +39,19 @@ export function raceScreen(
         <div class="cameras" role="group" aria-label="Camera">
           ${VIEWS.map((v, i) => `<button data-view="${v}" title="Key ${i + 1}">${v}</button>`).join('')}
         </div>
-        <button class="leave" data-id="quit">Leave race</button>
+        <button class="leave" data-id="quit" aria-label="Leave race">Leave<span>&nbsp;race</span></button>
       </div>
       <ol class="board" data-id="board" aria-label="Running order"></ol>
 
       <section class="effort">
         <div class="effort__speed"><b data-id="speed">0.0</b><span>km/h</span></div>
         <dl>
-          <div><dt>Pace</dt><dd><b data-id="pace">–</b> /km</dd></div>
-          <div><dt>Heart</dt><dd><b data-id="heart">–</b> bpm</dd></div>
-          <div><dt>Steps</dt><dd><b data-id="cadence">0</b> /min</dd></div>
+          <div><dt>Pace</dt><dd><b data-id="pace">–</b> <small>/km</small></dd></div>
+          <div><dt>Heart</dt><dd><b data-id="heart">–</b> <small>bpm</small></dd></div>
+          <div><dt>Steps</dt><dd><b data-id="cadence">0</b> <small>/min</small></dd></div>
         </dl>
       </section>
-      <p class="gaps" data-id="gaps"></p>
+      <p class="gaps" data-id="gaps"><span data-id="ahead"></span><span data-id="behind"></span></p>
       <div class="map" data-id="map"></div>
       <div class="simulator" data-id="simulator" hidden>
         <span>Simulated band</span>
@@ -233,15 +233,14 @@ export function raceScreen(
 
     const ahead = order[place - 2];
     const behind = order[place];
-    text('gaps', race.phase === 'over' ? '' : [
-      ahead ? (ahead.time === null ? `${ahead.name} ${metres(ahead.distance - you.distance)} ahead` : `${ahead.name} has finished`) : 'You lead the race',
-      behind ? `${behind.name} ${metres(you.distance - behind.distance)} behind` : 'You are last. Push!',
-    ].join('   ·   '));
+    $('gaps').hidden = race.phase === 'over';
+    text('ahead', !ahead ? 'You lead the race' : ahead.time !== null ? `${ahead.name} has finished` : `${ahead.name} ${metres(ahead.distance - you.distance)} ahead`);
+    text('behind', behind ? `${behind.name} ${metres(you.distance - behind.distance)} behind` : 'You are last. Push!');
 
     if (before && race.splits.length !== splits) {
       splits = race.splits.length;
       const gap = race.splits[splits - 1] - before.splits[splits - 1];
-      text('best', `${signed(gap)} against your best at ${splits * SPLIT_METRES} m`);
+      text('best', `${signed(gap)} vs your best`);
       $('best').dataset.good = String(gap < 0);
     }
   };
