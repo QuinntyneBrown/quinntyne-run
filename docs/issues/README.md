@@ -1,0 +1,36 @@
+# Issues
+
+Work is tracked as numbered Markdown files in this folder, not in GitHub Issues.
+
+## Browse
+
+Run `npm run issues` and open <http://127.0.0.1:4321> (set `PORT` to use another port). It needs only Node, with nothing to install. The page refreshes when a file under `docs/` changes.
+
+Without the server, open `tools/issues-viewer/index.html` from disk and choose the repository folder.
+
+## Conventions
+
+- **File name:** `NNN-short-slug.md`, numbered from `001` without gaps. Never reuse a number.
+- **Start from** [TEMPLATE.md](TEMPLATE.md). The viewer's issue list leaves out the template and doesn't count this README as an issue.
+- **Title:** the first heading, `# NNN — Title`.
+- **Checklists:** `- [ ]` and `- [x]` items are counted per issue.
+- **Links:** relative links to `.md` files under `docs/` open inside the viewer.
+
+### Meta line
+
+The first line containing `**Status:**`, with fields separated by `·`:
+
+```markdown
+**Status:** Open · **Type:** Slice · **Journey:** J01 · **Effort:** 2 days
+```
+
+| Field | Values |
+| --- | --- |
+| Status | `Open` or `Completed` (`Done` and `Closed` also count as complete) |
+| Type | `Slice` or `Epic` (epics are left out of the slice metrics) |
+| Journey | a code from `docs/journeys.md`, or `n/a` |
+| Effort | a number of days |
+
+## Index
+
+No issues yet. Add a line here for each new one.
