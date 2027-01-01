@@ -1,0 +1,159 @@
+#!/usr/bin/env bash
+# Build the last commit and install it on this Mac at https://run.local, as Tutti is at https://tutti.local.
+#   scripts/deploy-local            install or update. Does nothing when this commit is already deployed
+#   scripts/deploy-local --force    deploy again anyway
+#   scripts/deploy-local --remove   take run.local off this Mac
+# It shares Tutti's certificate authority and the HTTPS gateway on port 443. The gateway restarts only when
+# its route changes. If a neighbouring site stops answering after that, the gateway is put back as it was.
+set -euo pipefail
+
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+cd "$repo"
+
+host=run.local
+support="$HOME/Library/Application Support"
+dest="$support/Quinntyne Run"
+tls="$support/Tutti/tls"
+ca="$support/Tutti/gateway/local-ca.sh"
+gateway="$support/Baton/gateway.mjs"
+label=local.quinntyne-run.mdns
+plist="$HOME/Library/LaunchAgents/$label.plist"
+domain="gui/$(id -u)"
+
+say() { echo "deploy-local: $*"; }
+[ -f "$gateway" ] && [ -f "$ca" ] || { say "Tutti's local gateway is not installed on this Mac" >&2; exit 1; }
+
+mkdir -p "$dest"
+# One deploy at a time. A second one waits, then finds its commit deployed or deploys it.
+exec 9>>"$dest/deploy.flock"
+/usr/bin/python3 -c 'import fcntl; fcntl.flock(9, fcntl.LOCK_EX)'
+
+# The sites on the gateway that answer now, one on each line.
+answering() {
+  local name
+  for name in $(grep -o "addContext('[^']*'" "$gateway" | cut -d"'" -f2 | grep -vx "$host") tutti.local; do
+    curl -fsS -m 5 -o /dev/null "https://$name/" 2>/dev/null && echo "$name"
+  done
+  return 0
+}
+restart_gateway() {
+  local old
+  old="$(pgrep -f '^[^ ]*node .*/Baton/gateway\.mjs' | head -1 || true)"
+  [ -n "$old" ] || { say "the gateway is not running" >&2; return 1; }
+  kill -TERM "$old" # launchd starts it again
+  for _ in $(seq 1 60); do
+    sleep 0.5
+    curl -fsS -m 2 -o /dev/null https://tutti.local/ 2>/dev/null && return 0
+  done
+  return 1
+}
+# change_gateway add|remove
+change_gateway() {
+  local before site backup="$dest/gateway.before.mjs"
+  cp -p "$gateway" "$backup"
+  before="$(answering)"
+  local result ok=1
+  result="$(node scripts/lib/gateway-route.mjs "$1" "$gateway")" || return 1
+  [ "$result" = changed ] || [ "${2:-}" = restart ] || return 0
+  node --check "$gateway" && say "restarting the shared gateway" && restart_gateway || ok=0
+  if [ "$ok" = 1 ]; then
+    for site in $before; do
+      curl -fsS -m 10 --retry 3 --retry-all-errors -o /dev/null "https://$site/" || { say "$site stopped answering" >&2; ok=0; }
+    done
+  fi
+  if [ "$ok" = 0 ]; then
+    say "putting the gateway back as it was" >&2
+    cp -p "$backup" "$gateway"
+    restart_gateway || true
+    return 1
+  fi
+}
+
+if [ "${1:-}" = --remove ]; then
+  change_gateway remove
+  launchctl bootout "$domain/$label" 2>/dev/null || true
+  rm -f "$plist" "$tls/$host.pem" "$tls/$host-key.pem"
+  rm -rf "$dest"
+  say "https://$host is removed"
+  exit 0
+fi
+
+commit="$(git rev-parse HEAD)"
+if [ "${1:-}" != --force ] && [ "$(curl -fsS -m 5 "https://$host/version.txt" 2>/dev/null || true)" = "$commit" ]; then
+  say "$commit is already deployed"
+  exit 0
+fi
+
+# Build exactly what is committed, away from the working tree.
+stage="$dest/build"
+rm -rf "$stage"
+mkdir -p "$stage/src"
+trap 'rm -rf "$stage"' EXIT
+git archive "$commit" | tar -x -C "$stage/src"
+npm ls --silent >/dev/null 2>&1 || npm ci --no-audit --no-fund
+ln -s "$repo/node_modules" "$stage/src/node_modules"
+say "building $commit"
+(cd "$stage/src" && npm run --silent build -- --logLevel warn)
+printf '%s' "$commit" > "$stage/src/dist/version.txt"
+
+rm -rf "$dest/wwwroot.old"
+[ -d "$dest/wwwroot" ] && mv "$dest/wwwroot" "$dest/wwwroot.old"
+mv "$stage/src/dist" "$dest/wwwroot"
+rm -rf "$dest/wwwroot.old"
+
+route=same
+cmp -s "$stage/src/scripts/lib/route.mjs" "$dest/route.mjs" || { cp "$stage/src/scripts/lib/route.mjs" "$dest/route.mjs"; route=restart; }
+
+# The certificate, signed by the authority that this Mac already trusts for Tutti.
+[ -f "$tls/$host.pem" ] && openssl x509 -checkend 2592000 -noout -in "$tls/$host.pem" >/dev/null \
+  || { rm -f "$tls/$host.pem" "$tls/$host-key.pem"; route=restart; }
+( source "$ca"; ensure_local_cert "$tls" "$host" )
+
+# The name: run.local is this computer, and only this computer.
+cat > "$dest/$label.plist" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>$label</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/dns-sd</string>
+    <string>-P</string>
+    <string>Quinntyne Run</string>
+    <string>_https._tcp</string>
+    <string>local</string>
+    <string>443</string>
+    <string>$host</string>
+    <string>127.0.0.1</string>
+  </array>
+  <key>LimitLoadToSessionType</key>
+  <string>Aqua</string>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+</dict>
+</plist>
+EOF
+cmp -s "$dest/$label.plist" "$plist" || { launchctl bootout "$domain/$label" 2>/dev/null || true; cp "$dest/$label.plist" "$plist"; }
+launchctl print "$domain/$label" >/dev/null 2>&1 || launchctl bootstrap "$domain" "$plist"
+
+change_gateway add "$route"
+
+# From now on each commit on main deploys itself.
+git config core.hooksPath .githooks
+
+for _ in $(seq 1 30); do
+  if [ "$(curl -fsS -m 5 "https://$host/version.txt" 2>/dev/null || true)" = "$commit" ]; then
+    say "https://$host is up ($commit)"
+    exit 0
+  fi
+  sleep 1
+done
+say "https://$host did not answer with $commit" >&2
+exit 1

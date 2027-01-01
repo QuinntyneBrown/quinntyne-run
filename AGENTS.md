@@ -15,6 +15,7 @@
 ## Running and building
 
 - `npm install`, then `npm start` serves the app at <http://localhost:5173>.
+- `npm run deploy:local` installs the last commit at <https://run.local>. After that, every commit on `main` deploys itself in the background. See [local hosting](docs/local-hosting.md).
 - `npm run build` checks the types and writes the static site to `dist/`. There are no automated tests.
 
 ## Structure
@@ -30,3 +31,4 @@ Frontend only: TypeScript, Vite and Three.js, with no backend. The flow is band 
 | `src/world/` | The 3D view, its three cameras and the map. Reads the race and never changes it |
 | `src/screens/` | One file per screen |
 | `src/progress/` | Past results, kept in the browser |
+| `scripts/`, `.githooks/` | The install at https://run.local and its automatic redeploy |

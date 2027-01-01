@@ -6,7 +6,9 @@
     "issues": "node tools/issues-viewer/server.mjs",
     "start": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "deploy:local": "scripts/deploy-local",
+    "remove:local": "scripts/deploy-local --remove"
   },
   "type": "module",
   "dependencies": {
