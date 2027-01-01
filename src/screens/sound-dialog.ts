@@ -11,12 +11,12 @@ export function soundDialog(choice: Choice, changed: (choice: Choice) => void): 
       <h2 id="sound-title">Sound</h2>
       <p>Starts on GO and repeats.</p>
       <fieldset><legend>Play</legend>${SOUNDS.map((s) => option('sound', s.sound, s.name, s.hint, s.sound === choice.sound)).join('')}</fieldset>
-      <fieldset data-id="songs"><legend>YouTube song</legend>${SONGS.map((s) => option('song', s.id, s.title, s.by, s.id === choice.song)).join('')}</fieldset>
+      <fieldset data-id="songs"><legend>Song</legend>${SONGS.map((s) => option('song', s.id, s.title, s.by, s.id === choice.song)).join('')}</fieldset>
       <p class="sound__problem" data-id="problem" role="status"></p>
       <button class="main" data-id="done">Done</button>
     </dialog>`) as HTMLDialogElement;
   const picked = (name: string) => element.querySelector<HTMLInputElement>(`[name="${name}"]:checked`)!.value;
-  const showSongs = (sound: string) => (part(element, 'songs').hidden = !sound.startsWith('youtube'));
+  const showSongs = (sound: string) => (part(element, 'songs').hidden = sound === 'none');
   showSongs(choice.sound);
 
   element.onchange = () => {
