@@ -29,9 +29,7 @@ The **trophy case** is the screen that holds the records and every badge, earned
 
 ### Differences from the built app
 
-- The mock trophy case has a header block and sets each trophy on a plate. The app has a plain title and shelf (`.shelf`).
-- The mock goal card draws a running lane where the app draws a bar.
-- The mocks set Sofia Sans. The app uses the system font.
+- None.
 
 ## Requirements
 

@@ -57,4 +57,4 @@ The first line containing `**Status:**`, with fields separated by `·`:
 - [022 — Course screen in the new look](022-course-screen.md): Completed
 - [023 — Race over in the new look](023-race-over-screen.md): Completed
 - [024 — Settings in the new look](024-settings-screen.md): Open
-- [025 — Trophy case in the new look](025-trophy-case.md): Open
+- [025 — Trophy case in the new look](025-trophy-case.md): Completed

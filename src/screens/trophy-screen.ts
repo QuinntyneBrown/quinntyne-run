@@ -7,7 +7,17 @@ import { daysWords, goalCard, km } from './goal-card';
 import { medal } from './medal';
 import { html, part, type Screen } from './screen';
 
-const CUP = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h20v12a10 10 0 0 1-20 0z"/><path d="M14 10H7c0 8 3 12 9 12M34 10h7c0 8-3 12-9 12" fill="none" stroke="currentColor" stroke-width="3"/><path d="M21 27h6v7h-6zM15 34h18v6H15z"/></svg>';
+const CUP = `
+  <svg class="cup" viewBox="0 0 120 120" aria-hidden="true">
+    <path class="cup__handle" d="M34 22H14c0 24 9 36 27 38M86 22h20c0 24-9 36-27 38"/>
+    <path class="cup__bowl" d="M30 10h60v28c0 24-13 36-30 36S30 62 30 38z"/>
+    <path class="cup__shade" d="M66 10h24v28c0 24-13 36-30 36c10-10 6-40 6-64z"/>
+    <path class="cup__shine" d="M38 18h7v20c0 10 2 17 5 23c-8-6-12-14-12-25z"/>
+    <path class="cup__bowl" d="M54 72h12l3 20H51z"/>
+    <path class="cup__shade" d="M62 72h4l3 20h-6z"/>
+    <path class="cup__base" d="M38 90h44v9H38zM30 99h60v15H30z"/>
+    <path class="cup__lip" d="M26 7h68v7H26z"/>
+  </svg>`;
 const date = (day: string, options: Intl.DateTimeFormatOptions) => new Date(`${day}T12:00`).toLocaleDateString(undefined, options);
 const full = (day: string) => date(day, { day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -45,24 +55,27 @@ export function trophyScreen(back: () => void, settings: () => void): Screen {
   const count = BADGES.filter(has).length;
 
   const element = html(`
-    <main class="page page--wide trophies">
-      <h1>Trophy case</h1>
-      <p class="lead">${count ? `${count} of ${BADGES.length} badges earned. Keep going!` : `${BADGES.length} badges to earn. Your first race wins the first one.`}</p>
-      <div data-id="goal"></div>
-      <section class="case"><h2>Trophies</h2><ul class="shelf">${trophies(s)
-        .map((t) => `<li class="${t.value ? 'is-won' : ''}">${CUP}<span>${t.name}</span><b>${t.value ?? 'Not yet'}</b><small>${t.note}</small></li>`)
+    <main class="trophies">
+      <header class="trophies__top">
+        <h1>Trophy case</h1>
+        <p class="lead">${count ? `${count} of ${BADGES.length} badges earned. Keep going!` : `${BADGES.length} badges to earn. Your first race wins the first one.`}</p>
+        <div data-id="goal"></div>
+      </header>
+      <section class="case"><h2>Trophies</h2><ul>${trophies(s)
+        .map((t) => `<li class="${t.value ? 'is-won' : ''}">${CUP}<div class="case__plate"><b>${t.value ?? 'Not yet'}</b><span>${t.name}</span><small>${t.note}</small></div></li>`)
         .join('')}</ul></section>
-      ${next.length ? `<section class="card"><h2>Almost there</h2><ul class="badges">${next.map((b) => `<li>${medal(b, false)}<div><strong>${b.name}</strong><p>${b.how}</p>${bar(b)}</div></li>`).join('')}</ul></section>` : ''}
-      ${groups
-        .map((group) => {
-          const list = BADGES.filter((b) => b.group === group);
-          return `<section class="card"><h2>${group} <small>${list.filter(has).length} of ${list.length}</small></h2><ul class="badges">${list
-            .map((b) => `<li class="${has(b) ? 'is-won' : ''}">${medal(b, has(b))}<div><strong>${b.name}${won[b.id]?.seen === false ? ' <em>New</em>' : ''}</strong><p>${b.how}</p>${has(b) ? `<small>Earned ${full(won[b.id].day)}</small>` : bar(b)}</div></li>`)
-            .join('')}</ul></section>`;
-        })
-        .join('')}
-      <p class="private">Races with the simulated band do not count. A badge, once earned, is yours for good.</p>
-      <button class="quiet" data-id="back">Done</button>
+      <div class="trophies__badges">
+        ${next.length ? `<section class="next"><h2>Almost there</h2><ul class="badges">${next.map((b) => `<li>${medal(b, false)}<div><strong>${b.name}</strong><p>${b.how}</p>${bar(b)}</div></li>`).join('')}</ul></section>` : ''}
+        ${groups
+          .map((group) => {
+            const list = BADGES.filter((b) => b.group === group);
+            return `<section><h2>${group} <small>${list.filter(has).length} of ${list.length}</small></h2><ul class="badges">${list
+              .map((b) => `<li class="${has(b) ? 'is-won' : ''}">${medal(b, has(b))}<div><strong>${b.name}${won[b.id]?.seen === false ? ' <em>New</em>' : ''}</strong><p>${b.how}</p>${has(b) ? `<small>Earned ${full(won[b.id].day)}</small>` : bar(b)}</div></li>`)
+              .join('')}</ul></section>`;
+          })
+          .join('')}
+        <div class="ending"><p class="private">Races with the simulated band do not count. A badge, once earned, is yours for good.</p><button class="quiet" data-id="back">Done</button></div>
+      </div>
     </main>`);
   markSeen();
   part(element, 'goal').replaceWith(goalCard(settings));

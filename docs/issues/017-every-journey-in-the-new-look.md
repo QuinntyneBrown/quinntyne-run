@@ -15,7 +15,7 @@ Every [journey](../journeys.md) is complete, in the golden-hour design of the [m
 - [x] [022 — Course screen in the new look](022-course-screen.md)
 - [x] [023 — Race over in the new look](023-race-over-screen.md)
 - [ ] [024 — Settings in the new look](024-settings-screen.md)
-- [ ] [025 — Trophy case in the new look](025-trophy-case.md)
+- [x] [025 — Trophy case in the new look](025-trophy-case.md)
 
 ## Definition of done
 
