@@ -9,7 +9,7 @@ Every [journey](../journeys.md) is complete, in the golden-hour design of the [m
 ## Slices
 
 - [x] [018 — New look: fonts, colours and shared parts](018-new-look-foundation.md)
-- [ ] [019 — The course in 3D: the strip at sunset](019-the-strip-at-sunset.md)
+- [x] [019 — The course in 3D: the strip at sunset](019-the-strip-at-sunset.md)
 - [ ] [020 — Race screen and Sound in the new look](020-race-screen.md)
 - [ ] [021 — Band screen in the new look](021-band-screen.md)
 - [ ] [022 — Course screen in the new look](022-course-screen.md)

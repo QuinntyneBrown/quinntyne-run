@@ -35,4 +35,5 @@ Frontend only: TypeScript, Vite and Three.js, with no backend. The flow is band 
 | `src/progress/` | What is kept in the browser: results, daily distance and goal, weight and height. `stats.ts` makes streaks and records from them, and `badges.ts` lists the badges |
 | `prototype/` | What the Tutti workflow Prototype Development starts a new game from. `create.mjs` makes the repository, `starter/` is what goes in it, `build-workflow.mjs` holds the prompts |
 | `tools/blender/` | Builds the island, the crowd, the runner and the sky in Blender. Change these scripts, not the files they make |
+| `tools/backdrops/` | A page that takes the still pictures behind the other screens. Run `npm start` and open <http://localhost:5173/tools/backdrops/index.html> after a change to the world |
 | `scripts/`, `.githooks/` | The install at https://run.local and its automatic redeploy |

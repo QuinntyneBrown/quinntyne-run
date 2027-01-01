@@ -17,6 +17,8 @@ The view reads the race and never changes it, so a change of camera or a slow pi
 - [`CourseMap`](../../../../src/world/course-map.ts) draws the island once for its size, then the dots, with the racer's larger dot on top, at up to 3 pixels for each CSS pixel.
 - [`raceScreen`](../../../../src/screens/race-screen.ts) opens on Chase, switches on a button or the 1, 2 or 3 key, and draws on every frame that the browser gives.
 
+- **The pictures behind the other screens** are stills of this world, taken by the page [`tools/backdrops`](../../../../tools/backdrops/main.ts) and kept in `src/world/assets/`, so that those screens need no 3D.
+
 ### Keeping it smooth
 
 The picture has at most 2 pixels for each CSS pixel and 3840 × 2160 in all. Everything is compiled and drawn once before it is shown. Then, whenever more than half of 60 pictures take over 24 ms, the picture goes down one of four steps: fewer pixels, then no reflections of things in the track, then no glow.

@@ -1,4 +1,4 @@
-import { ACESFilmicToneMapping, DirectionalLight, Fog, HemisphereLight, Mesh, PCFShadowMap, PMREMGenerator, type RenderTarget, RenderPipeline, Scene, SphereGeometry, WebGPURenderer, type Object3D, type PerspectiveCamera, type Material } from 'three/webgpu';
+import { ACESFilmicToneMapping, DirectionalLight, Fog, HemisphereLight, Mesh, PCFShadowMap, PMREMGenerator, type RenderTarget, RenderPipeline, Scene, SphereGeometry, type Vector3, WebGPURenderer, type Object3D, type PerspectiveCamera, type Material } from 'three/webgpu';
 import { pass, renderOutput, saturation, vec4 } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import type { Race } from '../race/race';
@@ -158,6 +158,28 @@ export class World {
     (LEVELS[this.level].glow ? this.pipeline : this.plain).render();
   }
 
+  /** One still picture, from a place of its own. The tool in tools/backdrops takes the pictures behind the other screens with it. */
+  still(aim: (camera: PerspectiveCamera) => Vector3, wide: number): HTMLCanvasElement {
+    this.place(0.001);
+    this.tags.element.hidden = true;
+    const at = aim(this.camera);
+    this.camera.updateProjectionMatrix();
+    this.camera.updateMatrixWorld();
+    this.light(at.x, at.z);
+    // From high over the island, the haze would lie on all of it alike.
+    if (this.camera.position.y > 100) this.scene.fog = null;
+    Object.assign(this.sun.shadow.camera, { left: -wide, right: wide, top: wide, bottom: -wide }).updateProjectionMatrix();
+    this.scenery.group.traverse((object) => (object.visible = true));
+    for (const figure of this.figures) figure.near(0);
+    this.pipeline.render();
+    return this.renderer.domElement;
+  }
+
+  private light(x: number, z: number): void {
+    this.sun.target.position.set(x, 0, z);
+    this.sun.position.set(x, 0, z).addScaledVector(SUN, 320);
+  }
+
   private place(seconds: number): void {
     const { course, runners, you } = this.race;
     runners.forEach((runner, i) => {
@@ -171,8 +193,7 @@ export class World {
     this.rig.follow(course, you.distance, at, seconds);
     const { dx, dz } = course.at(you.distance);
     const [x, z] = [at.x + dx * 14, at.z + dz * 14];
-    this.sun.target.position.set(x, 0, z);
-    this.sun.position.set(x, 0, z).addScaledVector(SUN, 320);
+    this.light(x, z);
     this.scenery.around(x, z);
     this.scenery.tick(seconds, this.rig.camera);
     this.rig.camera.updateMatrixWorld();

@@ -51,7 +51,7 @@ The first line containing `**Status:**`, with fields separated by `·`:
 - [016 — Goals, badges and a trophy case](016-goals-badges-and-trophy-case.md): Completed
 - [017 — Every journey in the new look](017-every-journey-in-the-new-look.md): Open
 - [018 — New look: fonts, colours and shared parts](018-new-look-foundation.md): Completed
-- [019 — The course in 3D: the strip at sunset](019-the-strip-at-sunset.md): Open
+- [019 — The course in 3D: the strip at sunset](019-the-strip-at-sunset.md): Completed
 - [020 — Race screen and Sound in the new look](020-race-screen.md): Open
 - [021 — Band screen in the new look](021-band-screen.md): Open
 - [022 — Course screen in the new look](022-course-screen.md): Open

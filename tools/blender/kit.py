@@ -421,8 +421,8 @@ def gate(road):
 
     for z in (-0.95, 0.95):
         k = math.copysign(1, z)
-        s.tube(bow(7.3, 9.6, z), 0.27, violet, 12)
-        g.tube(bow(7.3, 9.6, z + k * 0.27), 0.075, coral, 7)
+        g.tube(bow(7.3, 9.6, z), 0.27, hexa((0.8, 0.13, 0.14)), 12)
+        g.tube(bow(7.3, 9.6, z + k * 0.27), 0.075, hexa((2.6, 0.85, 0.5)), 7)
         g.tube(bow(6.85, 9.15, z + k * 0.1), 0.05, gold, 6)
     a, b = bow(7.3, 9.6, 0.95, 72), bow(7.3, 9.6, -0.95, 72)
     for i in range(3, 70, 3):

@@ -126,7 +126,9 @@ class Shape:
         p = np.array(self.points)
         mesh.from_pydata(np.stack((p[:, 0], -p[:, 2], p[:, 1]), 1).tolist(), [], self.faces)
         colour = mesh.color_attributes.new("Color", "FLOAT_COLOR", "CORNER")
-        colour.data.foreach_set("color", np.concatenate((np.array(self.colours), np.ones((len(p), 1))), 1).ravel())
+        # Lights are brighter than white. They are kept as a third of what they are, and the app's material puts it back.
+        bright = 1 / 3 if name.endswith(".glow") else 1
+        colour.data.foreach_set("color", np.concatenate((np.array(self.colours) * bright, np.ones((len(p), 1))), 1).ravel())
         layer = mesh.uv_layers.new(name="UVMap")
         # Blender counts a picture from its foot, and so does everything here. glTF counts from the top.
         layer.data.foreach_set("uv", np.array(self.uvs, float).ravel())

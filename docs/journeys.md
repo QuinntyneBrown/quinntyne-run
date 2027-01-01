@@ -4,7 +4,7 @@
 | --- | --- | --- | --- | --- |
 | J01 | Run a race | Start, count down, race seven rivals, and finish timed. | 8 | 90% |
 | J02 | Connect the band | Pair the band and run at your real speed. | 8 | 90% |
-| J03 | Watch the race | See runners and course in 3D, with cameras and map. | 15 | 85% |
+| J03 | Watch the race | See runners and course in 3D, with cameras and map. | 15 | 95% |
 | J04 | Recover a lost band | Keep racing and reconnect when the band's signal drops. | 3 | 90% |
 | J05 | Choose the race | Pick a course and the number of laps. | 4 | 75% |
 | J06 | Review the result | See your place, time and gap to your best. | 3 | 70% |

@@ -45,7 +45,9 @@ function lit(color: string, roughness: number, { map, rim = 1, loose }: { map?: 
   // The open sky behind them lights the edge that the sun misses.
   const cool = smoothstep(0.1, 1, normalWorld.dot(vec3(0.79, 0.61, -0.02)));
   const warm = vec3(1, 0.66, 0.36).mul(own.mul(1.3).add(0.1)).mul(smoothstep(-0.35, 0.75, toSun)).mul(2.4);
-  material.emissiveNode = warm.add(vec3(0.3, 0.26, 0.62).mul(own.add(0.25)).mul(cool).mul(0.8)).mul(edge).mul(open).mul(rim);
+  // The bright track throws some light back up at them, so that a face against the sun is still a face.
+  const fill = own.mul(shut).mul(blend(vec3(0.34, 0.24, 0.3), vec3(0.05), smoothstep(-0.5, 0.6, toSun)));
+  material.emissiveNode = warm.add(vec3(0.3, 0.26, 0.62).mul(own.add(0.25)).mul(cool).mul(0.8)).mul(edge).mul(open).mul(rim).add(fill);
   if (loose) {
     // The stride shakes cloth, more the lower it hangs.
     const { from, hem, by, beat } = loose;

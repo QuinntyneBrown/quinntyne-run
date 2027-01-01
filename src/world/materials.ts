@@ -1,4 +1,4 @@
-import { AdditiveBlending, type Blending, Color, DataTexture, DoubleSide, FrontSide, HalfFloatType, LinearFilter, type Material, MeshBasicNodeMaterial, MeshLambertNodeMaterial, MeshStandardNodeMaterial, type Node, type Object3D, RedFormat, type Texture, DataUtils, Vector2 } from 'three/webgpu';
+import { AdditiveBlending, type Blending, Color, DataTexture, DoubleSide, FrontSide, HalfFloatType, LinearFilter, type Material, MeshBasicNodeMaterial, MeshLambertNodeMaterial, type Node, type Object3D, RedFormat, type Texture, DataUtils, Vector2 } from 'three/webgpu';
 import {
   abs, attribute, cameraPosition, cos, float, fract, mix, normalWorld, positionGeometry, positionLocal, positionViewDirection, normalView,
   positionWorld, reflect, reflector, sin, smoothstep, step, texture, uv, vec2, vec3, vertexColor,
@@ -36,7 +36,10 @@ function leaves(): MeshLambertNodeMaterial {
 }
 
 function glowing(): MeshBasicNodeMaterial {
-  return new MeshBasicNodeMaterial({ vertexColors: true });
+  const material = new MeshBasicNodeMaterial();
+  // The file keeps a third of each light, so that those brighter than white fit in it.
+  material.colorNode = vertexColor().rgb.mul(3);
+  return material;
 }
 
 function printed(map: Texture, light: number): MeshLambertNodeMaterial {
@@ -68,8 +71,9 @@ function land(detail: Texture): MeshLambertNodeMaterial {
  * The track after rain: dry and worn where feet have been, dark where the water has soaked in, and pools that give
  * back the sky, the lamps and the runners. Without the mirror, only the sky is in them.
  */
-function road({ sky, detail }: Pictures, mirror: ReturnType<typeof reflector> | null): MeshStandardNodeMaterial {
-  const material = new MeshStandardNodeMaterial({ side: DoubleSide });
+function road({ sky, detail }: Pictures, mirror: ReturnType<typeof reflector> | null): MeshLambertNodeMaterial {
+  // Its shine is worked out below, so the material has none of its own.
+  const material = new MeshLambertNodeMaterial({ side: DoubleSide });
   const at = positionWorld.xz;
   const across = uv().x.sub(0.5).mul(11.2);
   const along = uv().y.mul(20);
@@ -91,7 +95,6 @@ function road({ sky, detail }: Pictures, mirror: ReturnType<typeof reflector> | 
   color = mix(color, vec3(0.9, 0.88, 0.92), thin.max(edge).mul(smoothstep(0.22, 0.45, worn).mul(0.3).add(0.62))) as Node<'vec3'>;
   color = color.mul(rub.mul(0.36).add(0.78)).mul(grain.sub(0.5).mul(near).mul(0.9).add(1));
   material.colorNode = color.mul(mix(1, 0.5, damp));
-  material.roughnessNode = mix(grain.mul(0.25).add(0.62), rub.mul(0.08).add(0.1), damp);
 
   const ripple = texture(detail, at.mul(0.29)).rg.sub(0.5);
   const bump = vec2(grain.sub(0.5), texture(detail, at.mul(1.3).add(0.5)).b.sub(0.5)).mul(near).mul(float(1).sub(damp));
@@ -111,7 +114,6 @@ function road({ sky, detail }: Pictures, mirror: ReturnType<typeof reflector> | 
   const glint = mirrored.dot(sun).max(0);
   const path = vec3(1, 0.6, 0.26).mul(glint.pow(220).mul(3.2).mul(damp).add(glint.pow(24).mul(0.3).mul(damp.mul(0.7).add(0.3))));
   material.emissiveNode = seen.mul(sheen).add(path);
-  material.envMapIntensity = 0.25;
   return material;
 }
 
@@ -215,8 +217,8 @@ export function makeMaterials(pictures: Pictures): Materials {
     leaf: leaves(),
     glow: glowing(),
     beams: beams(),
-    board: printed(pictures.boards, 0.14),
-    print: printed(pictures.sheet, 0.3),
+    board: printed(pictures.boards, 0.2),
+    print: printed(pictures.sheet, 0.5),
     land: land(pictures.detail),
     road: road(pictures, mirror),
     'dry-road': road(pictures, null),
