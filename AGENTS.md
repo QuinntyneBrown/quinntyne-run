@@ -24,8 +24,8 @@ Frontend only: TypeScript, Vite and Three.js, with no backend. The flow is band 
 
 | Path | Role |
 | --- | --- |
-| `src/main.ts` | The flow between screens, and the one line that chooses the band |
-| `src/band/` | `Band`, which derives speed from steps, and the simulated band |
+| `src/main.ts` | The flow between screens, and which band is in use |
+| `src/band/` | `Band`, which derives speed from steps (`step-tracker.ts`), the real FitPro band over Web Bluetooth, and the simulated one. Ported from Telo Run |
 | `src/course/` | Route geometry and the list of courses |
 | `src/race/` | The race itself: countdown, movement, ranking, finish and rivals. Knows nothing of screens, 3D or the band |
 | `src/world/` | The 3D view, its three cameras and the map. Reads the race and never changes it |

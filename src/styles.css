@@ -27,8 +27,9 @@ button.main:hover, .course:hover .main { background: #e22c11; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.625rem; }
 
 .band__head { display: flex; align-items: center; gap: 0.875rem; }
-.band__light { width: 1rem; height: 1rem; border-radius: 50%; background: #cbd5e1; }
+.band__light { flex: none; width: 1rem; height: 1rem; border-radius: 50%; background: #cbd5e1; }
 .is-connected .band__light { background: #16a34a; animation: pulse 1s infinite alternate; }
+.band__head div { min-width: 0; overflow-wrap: anywhere; }
 .band__battery { margin-left: auto; color: var(--muted); }
 .numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.8125rem, 1fr)); gap: 1.125rem; }
 .band .numbers { margin-top: 1.375rem; }
@@ -101,6 +102,7 @@ button.main:hover, .course:hover .main { background: #e22c11; }
 .news:not(:empty) { animation: news 2.6s; }
 .news.is-good { background: #16a34a; }
 .news.is-bad { background: #b91c1c; }
+.news.is-lost { background: #b91c1c; opacity: 1; animation: none; }
 
 .race .line { left: 50%; top: 1rem; translate: -50% 0; width: min(32.5rem, calc(100% - 2rem)); padding: 1.25rem 1.625rem; text-align: center; display: none; gap: 0.75rem; justify-items: center; }
 [data-phase='line'] .line { display: grid; }

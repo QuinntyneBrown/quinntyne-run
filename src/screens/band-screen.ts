@@ -1,9 +1,14 @@
 import type { Band } from '../band/band';
+import type { FitProBand } from '../band/fitpro-band';
+import type { SimulatedBand } from '../band/simulated-band';
+import { whyNoBluetooth } from '../band/web-bluetooth';
 import { kmh } from '../format';
 import { html, part, type Screen } from './screen';
 
+const PHONE_APP = 'Disconnect it from the FitPro2 phone app first: a band talks to one device at a time.';
+
 /** Step 1: connect the band, and see it working before you race. */
-export function bandScreen(band: Band, next: () => void): Screen {
+export function bandScreen(real: FitProBand, simulated: SimulatedBand, next: (band: Band) => void): Screen {
   const element = html(`
     <main class="page">
       <p class="step">1 of 3</p>
@@ -11,8 +16,8 @@ export function bandScreen(band: Band, next: () => void): Screen {
       <p class="lead">Your band is how you race. The app works out your speed from your steps, and your runner moves at that speed.</p>
       <section class="card band">
         <div class="band__head">
-          <span class="band__light" data-id="light"></span>
-          <div><strong>${band.name}</strong><p data-id="state" role="status"></p></div>
+          <span class="band__light"></span>
+          <div><strong data-id="name"></strong><p data-id="state" role="status"></p></div>
           <span class="band__battery" data-id="battery"></span>
         </div>
         <dl class="numbers" data-id="numbers" hidden>
@@ -23,39 +28,64 @@ export function bandScreen(band: Band, next: () => void): Screen {
         </dl>
       </section>
       <button class="main" data-id="go"></button>
+      <div class="actions">
+        <button class="quiet" data-id="all" hidden>Search every nearby device</button>
+        <button class="quiet" data-id="simulate">Use a simulated band</button>
+        <button class="quiet" data-id="off">Disconnect</button>
+      </div>
     </main>`);
-  const go = part<HTMLButtonElement>(element, 'go');
-  const state = part(element, 'state');
+  const $ = (id: string) => part<HTMLButtonElement>(element, id);
+  let band: Band = simulated.connected ? simulated : real;
+  let message = `${PHONE_APP} The browser may list it as BROOKSTONE or “Unknown or Unsupported Device”.`;
+  let searchAll = false;
 
   const show = () => {
     const now = band.read();
+    const { state } = band;
+    const idle = state === 'off' || state === 'failed';
     element.classList.toggle('is-connected', band.connected);
-    state.textContent = band.connected ? 'Connected' : 'Not connected';
-    go.textContent = band.connected ? 'Choose a course' : 'Connect band';
-    part(element, 'numbers').hidden = !band.connected;
-    part(element, 'battery').textContent = band.connected && now.battery !== null ? `${now.battery}% battery` : '';
-    part(element, 'speed').textContent = kmh(now.speed);
-    part(element, 'heart').textContent = String(now.heartRate ?? '–');
-    part(element, 'cadence').textContent = now.cadence.toFixed(0);
-    part(element, 'steps').textContent = now.steps.toLocaleString('en');
+    $('name').textContent = band.name;
+    const status = { off: message, failed: message, connecting: 'Connecting… This can take up to 45 seconds.', connected: 'Connected', reconnecting: 'Signal lost. Trying again…' }[state];
+    if ($('state').textContent !== status) $('state').textContent = status;
+    $('go').textContent = idle ? 'Connect band' : band.connected ? 'Choose a course' : 'Connecting…';
+    $('go').disabled = !idle && !band.connected;
+    $('all').hidden = !idle || !searchAll;
+    $('simulate').hidden = !idle;
+    $('off').hidden = idle;
+    $('off').textContent = state === 'connecting' ? 'Cancel' : 'Disconnect';
+    $('numbers').hidden = !band.connected;
+    $('battery').textContent = band.connected && now.battery !== null ? `${now.battery}% battery` : '';
+    $('speed').textContent = kmh(now.speed);
+    $('heart').textContent = String(now.heartRate ?? '–');
+    $('cadence').textContent = now.cadence.toFixed(0);
+    $('steps').textContent = now.steps.toLocaleString('en');
   };
-  const stop = band.onMessage(show);
+  const stops = [real, simulated].map((b) => b.onMessage(show));
   show();
 
-  go.onclick = async () => {
-    if (band.connected) return next();
-    go.disabled = true;
-    go.textContent = 'Connecting…';
-    state.textContent = 'Looking for your band…';
-    try {
-      await band.connect();
-      show();
-    } catch {
-      show();
-      state.textContent = 'The band did not answer. Try again.';
+  const connect = async (chosen: Band, all = false) => {
+    band = chosen;
+    real.searchAll = all;
+    // Nothing is awaited before this, so that the browser still counts the racer's press.
+    const result = navigator.bluetooth || chosen === simulated ? await chosen.connect() : 'cancelled';
+    if (result !== 'connected' && chosen === real) {
+      const cannot = await whyNoBluetooth();
+      searchAll = !cannot;
+      message =
+        cannot ??
+        (result === 'noAnswer'
+          ? `The band did not answer. ${PHONE_APP}`
+          : 'No band was chosen. It may be asleep, out of range or connected elsewhere.');
     }
-    go.disabled = false;
-    go.focus();
+    show();
   };
-  return { element, leave: stop };
+  $('go').onclick = () => (band.connected ? next(band) : connect(real));
+  $('all').onclick = () => connect(real, true);
+  $('simulate').onclick = () => connect(simulated);
+  $('off').onclick = () => {
+    band.disconnect();
+    band = real;
+    show();
+  };
+  return { element, leave: () => stops.forEach((stop) => stop()) };
 }

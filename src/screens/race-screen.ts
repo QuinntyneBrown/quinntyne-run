@@ -1,5 +1,6 @@
 import type { Band } from '../band/band';
 import { SimulatedBand } from '../band/simulated-band';
+import { StepFollower } from '../band/step-follower';
 import type { Course } from '../course/course';
 import { clock, kmh, ordinal, pace, signed } from '../format';
 import { best, save, type Result } from '../progress/history';
@@ -23,6 +24,8 @@ export function raceScreen(
   finished: (result: Result, standings: Runner[], before: Result | null) => void,
 ): Screen {
   const race = new Race(course);
+  const follower = new StepFollower();
+  band.racing = true;
   const before = best(course.id, band.simulated);
   const element = html(`
     <main class="race" data-phase="line">
@@ -123,10 +126,12 @@ export function raceScreen(
     fresh.textContent = word;
     old.replaceWith(fresh);
   };
-  const news = (words: string, good: boolean) => {
+  let lost = false;
+  const news = (words: string, kind: 'is-good' | 'is-bad' | 'is-lost' | '') => {
+    if (lost && kind !== 'is-lost' && kind) return; // a lost band is the only news that matters
     const old = $('news');
     const fresh = old.cloneNode(false) as HTMLElement;
-    fresh.className = `news ${good ? 'is-good' : 'is-bad'}`;
+    fresh.className = `news ${kind}`;
     fresh.textContent = words;
     old.replaceWith(fresh);
   };
@@ -177,7 +182,7 @@ export function raceScreen(
   /** Moves the race to now and reacts to what happened. Runs on every frame and every band message. */
   const advance = (now: number) => {
     const was = race.phase;
-    race.advance(now, band.read(now).speed);
+    race.advance(now, follower.speed(band.read(now), race.phase === 'racing' ? race.you.distance : null));
     if (race.phase === 'countdown' && race.count(now) !== count) {
       count = race.count(now);
       call(String(count));
@@ -189,7 +194,19 @@ export function raceScreen(
   };
 
   const metres = (gap: number) => `${Math.max(gap, 0).toFixed(gap < 10 ? 1 : 0)} m`;
+  /** Says so while the band's signal is lost. Nobody starts a race without it. */
+  const showSignal = () => {
+    const start = $<HTMLButtonElement>('start');
+    start.disabled = !band.connected;
+    text('start', band.connected ? 'I’m ready' : 'Looking for your band…');
+    const gone = !band.connected && race.phase !== 'line' && race.phase !== 'over';
+    if (gone === lost) return;
+    lost = gone;
+    news(lost ? 'Band lost. Reconnecting…' : '', lost ? 'is-lost' : '');
+  };
+
   const paint = (now: number) => {
+    showSignal();
     const { speed, cadence, heartRate } = band.read(now);
     const { you } = race;
     const order = race.standings();
@@ -214,7 +231,7 @@ export function raceScreen(
     const clear = [order[place - 2], order[place]].every((r) => !r || Math.abs(r.distance - you.distance) > CLEAR_METRES);
     if (race.phase === 'racing' && clear && rank && place !== rank) {
       const other = order[place < rank ? place : place - 2];
-      news(place < rank ? `You passed ${other.name}. Up to ${ordinal(place)}!` : `${other.name} passed you. Down to ${ordinal(place)}.`, place < rank);
+      news(place < rank ? `You passed ${other.name}. Up to ${ordinal(place)}!` : `${other.name} passed you. Down to ${ordinal(place)}.`, place < rank ? 'is-good' : 'is-bad');
       $('rank').animate([{ transform: 'scale(1.35)' }, { transform: 'scale(1)' }], 450);
     }
     if (clear || !rank) rank = place;
@@ -278,6 +295,7 @@ export function raceScreen(
     element,
     leave() {
       gone = true;
+      band.racing = false;
       cancelAnimationFrame(frame);
       clearTimeout(timer);
       removeEventListener('keydown', keys);

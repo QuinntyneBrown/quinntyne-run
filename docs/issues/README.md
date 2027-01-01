@@ -39,3 +39,4 @@ The first line containing `**Status:**`, with fields separated by `·`:
 - [004 — Install at https://run.local](004-install-at-run-local.md): Completed
 - [005 — Make every course a closed loop](005-make-every-course-a-closed-loop.md): Completed
 - [006 — Prototype Development workflow](006-prototype-development-workflow.md): Open
+- [007 — Race on the real band](007-race-on-the-real-band.md): Completed

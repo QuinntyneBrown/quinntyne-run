@@ -1,5 +1,4 @@
-import { Band } from './band';
-import { speedForCadence } from './gait';
+import { Band, type ConnectResult } from './band';
 
 const TOP_CADENCE = 205;
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
@@ -16,6 +15,8 @@ export class SimulatedBand extends Band {
   effort = 0;
 
   private timer = 0;
+  /** Changes on each connect or disconnect, so that a cancelled one stays cancelled. */
+  private attempt = 0;
   private last = 0;
   private actual = 0;
   private counted = 4_210;
@@ -23,19 +24,24 @@ export class SimulatedBand extends Band {
   private heart = 72;
   private charge = 84;
 
-  async connect(): Promise<void> {
-    await wait(900); // searching
-    await wait(700); // pairing
-    this.connected = true;
+  async connect(): Promise<ConnectResult> {
+    this.disconnect();
+    this.reset();
+    this.become('connecting');
+    const attempt = ++this.attempt;
+    await wait(900);
+    if (attempt !== this.attempt) return 'cancelled';
+    this.become('connected');
     this.last = performance.now();
     this.timer = window.setInterval(() => this.send(), 1000);
     this.send();
+    return 'connected';
   }
 
   disconnect(): void {
+    this.attempt++;
     clearInterval(this.timer);
-    this.connected = false;
-    this.announce();
+    this.become('off');
   }
 
   harder(): void {
@@ -57,7 +63,7 @@ export class SimulatedBand extends Band {
     this.actual += (target - before) * (1 - Math.exp(-seconds / 0.5));
     this.counted += ((before + this.actual) / 2 / 60) * seconds;
 
-    const speed = speedForCadence(this.actual);
+    const { speed } = this.read(now);
     const goal = 72 + 118 * (1 - Math.exp(-speed / 2.6));
     this.heart += (goal - this.heart) * (1 - Math.exp(-seconds / (goal > this.heart ? 30 : 60)));
     this.burned += (speed * 72 * seconds) / 1000; // about 1 kcal for each kg and km
