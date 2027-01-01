@@ -9,13 +9,11 @@ export class CourseMap {
   private readonly to: (x: number, z: number) => [number, number];
 
   constructor(private readonly course: Course, private readonly width: number, private readonly height: number) {
-    const ratio = Math.min(devicePixelRatio, 2);
-    this.canvas.width = width * ratio;
-    this.canvas.height = height * ratio;
+    this.canvas.width = width;
+    this.canvas.height = height;
     this.canvas.style.aspectRatio = `${width} / ${height}`;
     this.canvas.setAttribute('role', 'img');
     this.canvas.setAttribute('aria-label', `Map of ${course.name} with every runner`);
-    this.g.scale(ratio, ratio);
 
     const points = Array.from({ length: Math.floor(course.length / 5) + 1 }, (_, i) => course.at(i * 5));
     const xs = points.map((p) => p.x);
@@ -33,6 +31,7 @@ export class CourseMap {
   /** Draws the last runner in the list first, so pass them from first to last. */
   draw(runners: Runner[] = []): void {
     const { g } = this;
+    this.sharpen();
     g.clearRect(0, 0, this.width, this.height);
     g.lineJoin = g.lineCap = 'round';
     g.strokeStyle = '#ffffff';
@@ -56,6 +55,18 @@ export class CourseMap {
       g.strokeStyle = '#ffffff';
       g.stroke();
     }
+  }
+
+  /** Gives the canvas as many pixels as it covers on screen, at any size of map. */
+  private sharpen(): void {
+    const shown = this.canvas.clientWidth || this.width;
+    const pixels = Math.round(shown * Math.min(devicePixelRatio, 3));
+    if (this.canvas.width !== pixels) {
+      this.canvas.width = pixels;
+      this.canvas.height = Math.round((pixels * this.height) / this.width);
+    }
+    const scale = pixels / this.width;
+    this.g.setTransform(scale, 0, 0, scale, 0, 0);
   }
 
   private mark(distance: number, color: string, text: string): void {

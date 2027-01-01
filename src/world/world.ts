@@ -4,6 +4,8 @@ import { CameraRig, type View } from './cameras';
 import { Figure } from './figure';
 import { buildScenery } from './scenery';
 
+const MOST_PIXELS = 3840 * 2160;
+
 /** Draws a race in 3D. It reads the race and never changes it. */
 export class World {
   private readonly renderer: THREE.WebGLRenderer;
@@ -14,7 +16,6 @@ export class World {
 
   constructor(private readonly host: HTMLElement, private readonly race: Race) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     host.append(this.renderer.domElement);
 
     this.scene.background = new THREE.Color('#bfe3f7');
@@ -66,8 +67,9 @@ export class World {
   private fit(): void {
     const { clientWidth: w, clientHeight: h } = this.host;
     if (!w || !h) return;
+    // Sharp on any screen, but never more than a 4K picture, so that big displays stay smooth.
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(MOST_PIXELS / (w * h))));
     this.renderer.setSize(w, h);
-    this.rig.camera.aspect = w / h;
-    this.rig.camera.updateProjectionMatrix();
+    this.rig.fit(w / h);
   }
 }

@@ -11,12 +11,24 @@ const SHOTS: Record<View, { back: number; right: number; up: number; ahead: numb
   Sky: { back: 30, right: 0, up: 48, ahead: 14, aim: 0 },
 };
 
+/** The least that the camera sees from left to right, where the screen allows it. */
+const SIDEWAYS_DEGREES = 62;
+
 /** Three ways to watch the same race. Changing view never touches the race itself. */
 export class CameraRig {
   readonly camera = new THREE.PerspectiveCamera(55, 1, 0.1, 1600);
   private view: View = 'Chase';
   private readonly heading = new THREE.Vector2(0, 1);
   private fresh = true;
+
+  /** On an upright screen the camera opens up, so that the runners beside you stay in the picture. */
+  fit(aspect: number): void {
+    const widest = Math.tan(THREE.MathUtils.degToRad(SIDEWAYS_DEGREES / 2));
+    const needed = THREE.MathUtils.radToDeg(2 * Math.atan(widest / aspect));
+    this.camera.fov = THREE.MathUtils.clamp(needed, 55, 78);
+    this.camera.aspect = aspect;
+    this.camera.updateProjectionMatrix();
+  }
 
   show(view: View): void {
     this.view = view;
