@@ -13,6 +13,8 @@ export interface Result {
   calories: number;
   /** Simulated and real races are never compared with each other. */
   simulated: boolean;
+  /** The difficulty. Missing in results from before there was one, which is level 0. */
+  level?: number;
 }
 
 const KEY = 'quinntyne-run.results';

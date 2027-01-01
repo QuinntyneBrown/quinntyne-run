@@ -7,7 +7,7 @@ const EXIT = '<path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2
 export function fullscreenButton(): HTMLElement | null {
   if (!document.fullscreenEnabled) return null;
   const button = html(
-    '<button class="fullscreen" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"></svg></button>',
+    '<button class="tool fullscreen" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"></svg></button>',
   );
   // Follows the browser, which can also leave full screen by itself, as with Esc.
   const show = () => {

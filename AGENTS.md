@@ -27,10 +27,10 @@ Frontend only: TypeScript, Vite and Three.js, with no backend. The flow is band 
 | `src/main.ts` | The flow between screens, and which band is in use |
 | `src/band/` | `Band`, which derives speed from steps (`step-tracker.ts`), the real FitPro band over Web Bluetooth, and the simulated one. Ported from Telo Run |
 | `src/course/` | Route geometry and the list of courses |
-| `src/race/` | The race itself: countdown, movement, ranking, finish and rivals. Knows nothing of screens, 3D or the band |
+| `src/race/` | The race itself: countdown, movement, ranking, finish, rivals and difficulty. Knows nothing of screens, 3D or the band |
 | `src/world/` | The 3D view, its three cameras and the map. Reads the race and never changes it |
 | `src/screens/` | One file per screen |
 | `src/sound/` | What plays during a race: a YouTube song, with or without its picture, ported from Ride One. `choice.ts` lists the songs |
-| `src/progress/` | Past results, kept in the browser |
+| `src/progress/` | Past results, and the racer's weight and height, kept in the browser |
 | `prototype/` | What the Tutti workflow Prototype Development starts a new game from. `create.mjs` makes the repository, `starter/` is what goes in it, `build-workflow.mjs` holds the prompts |
 | `scripts/`, `.githooks/` | The install at https://run.local and its automatic redeploy |

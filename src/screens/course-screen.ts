@@ -2,6 +2,7 @@ import type { Course } from '../course/course';
 import { COURSES } from '../course/courses';
 import { clock } from '../format';
 import { best } from '../progress/history';
+import { keptLevel } from '../race/difficulty';
 import { RIVALS } from '../race/rivals';
 import { CourseMap } from '../world/course-map';
 import { html, part, type Screen } from './screen';
@@ -24,7 +25,7 @@ export function courseScreen(simulated: boolean, back: () => void, pick: (course
         <span class="course__text">
           <strong>${course.name}</strong>
           <span>${course.blurb}</span>
-          <span class="course__facts"><b>${course.length / 1000} km</b><b>${RIVALS.length + 1} runners</b><b>${
+          <span class="course__facts"><b>${course.length / 1000} km</b><b>${RIVALS.length + 1} runners</b><b>Level ${keptLevel()}</b><b>${
             top ? `Your best ${clock(top.time, true)}` : 'Not raced yet'
           }</b></span>
           <span class="main">Race this course</span>

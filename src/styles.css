@@ -14,7 +14,7 @@ ol { list-style: none; padding: 0; }
 /* --- pages: band, course, result --- */
 .page { max-width: 40rem; margin: 0 auto; padding: clamp(1.5rem, 7vh, 4.5rem) 1.25rem 3rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
 .page--wide { max-width: 67.5rem; }
-.step { color: var(--muted); font-weight: 600; padding-right: 2.75rem; }
+.step { color: var(--muted); font-weight: 600; padding-right: 5.75rem; }
 h1 { font-size: clamp(2.125rem, 7vw, 3.375rem); line-height: 1.05; letter-spacing: -0.03em; }
 h2 { font-size: 1.125rem; margin-bottom: 0.75rem; }
 .lead { font-size: 1.1875rem; color: var(--muted); }
@@ -27,10 +27,11 @@ button.main:hover, .course:hover .main { background: #e22c11; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.625rem; }
 
 /* Always in reach: it stays in the corner while a page scrolls. */
-.fullscreen { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border-radius: 50%; }
-.fullscreen svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.page .fullscreen { position: fixed; top: 0.625rem; right: 0.625rem; z-index: 1; background: #fff; color: var(--muted); box-shadow: 0 2px 0.875rem rgb(15 23 42 / 0.12); }
-.fullscreen:hover, .page .fullscreen:hover { color: var(--ink); background: #e2e8f0; }
+.tool { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border-radius: 50%; }
+.tool svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tools { position: fixed; top: 0.625rem; right: 0.625rem; z-index: 1; display: flex; gap: 0.5rem; }
+.tools .tool { background: #fff; color: var(--muted); box-shadow: 0 2px 0.875rem rgb(15 23 42 / 0.12); }
+.tools .tool:hover { color: var(--ink); background: #e2e8f0; }
 
 .band__head { display: flex; align-items: center; gap: 0.875rem; }
 .band__light { flex: none; width: 1rem; height: 1rem; border-radius: 50%; background: #cbd5e1; }
@@ -48,6 +49,41 @@ button.main:hover, .course:hover .main { background: #e22c11; }
 .course__text { display: grid; gap: 0.625rem; }
 .course__text strong { font-size: 1.625rem; line-height: 1.1; }
 .course__facts { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+
+/* --- settings --- */
+.settings h1 { padding-right: 3rem; }
+.difficulty { display: flex; gap: 1.75rem; align-items: center; }
+.difficulty__text { display: grid; gap: 0.5rem; min-width: 0; }
+.difficulty h2, .difficulty p { margin: 0; }
+.difficulty__level b { font-size: 2rem; letter-spacing: -0.02em; white-space: nowrap; }
+.key { width: 3.5rem; height: 3rem; border-radius: 0.875rem; background: #e2e8f0; font-size: 1.5rem; font-weight: 700; line-height: 1; }
+.key:hover { background: #cbd5e1; }
+.key:disabled { opacity: 0.4; cursor: default; }
+/* The tube is 16 rem from 0 to 10, above a bulb. The slider lies over it, unseen, and its thumb is 2 rem. */
+.thermometer { position: relative; flex: none; width: 4.5rem; height: 20rem; }
+.thermometer__tube { position: absolute; left: 0.75rem; top: 1rem; width: 1.25rem; height: 17.5rem; padding-bottom: 1.5rem; display: flex; align-items: flex-end; background: #e2e8f0; border-radius: 999px 999px 0 0; }
+.thermometer__tube i { display: block; width: 100%; background: var(--you); transition: height 0.2s; }
+.thermometer__tube::after { content: ''; position: absolute; left: 50%; top: 15.75rem; translate: -50% 0; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--you); }
+.thermometer ol { position: absolute; left: 2.625rem; top: 0.2rem; height: 17.6rem; display: flex; flex-direction: column; justify-content: space-between; font-size: 0.8125rem; line-height: 1.6rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.thermometer input { position: absolute; left: 0; top: 0; width: 100%; height: 18rem; margin: 0; opacity: 0; cursor: pointer; writing-mode: vertical-lr; direction: rtl; appearance: none; touch-action: none; }
+.thermometer input::-webkit-slider-thumb { appearance: none; width: 4.5rem; height: 2rem; }
+.thermometer:focus-within { outline: 3px solid #2563eb; outline-offset: 3px; border-radius: 1rem; }
+.body { display: grid; gap: 1rem; }
+.units { border: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+.units legend { padding: 0; font-weight: 600; }
+.units label { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; cursor: pointer; }
+.units input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--you); }
+.field { display: grid; gap: 0.25rem; font-weight: 600; min-width: 0; }
+.field input { font: inherit; font-weight: 400; font-size: 1.25rem; width: 100%; min-height: 3rem; padding: 0.5rem 0.875rem; border: 1px solid #64748b; border-radius: 0.75rem; background: #fff; color: var(--ink); }
+.field input[aria-invalid='true'] { border-color: #b91c1c; }
+.field__pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: end; }
+.problem { color: #b91c1c; font-weight: 600; }
+.saved { color: #15803d; font-weight: 600; }
+.problem:empty, .saved:empty { display: none; }
+.lost { font-size: 2rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+.lost__since, .private { color: var(--muted); }
+.weights { margin-top: 0.75rem; max-height: 20rem; overflow: auto; }
+.weights .quiet { padding: 0.5rem; min-height: 2.75rem; }
 
 .finish b { color: var(--you); }
 .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18.125rem), 1fr)); gap: 1.25rem; align-items: start; }

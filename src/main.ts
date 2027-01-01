@@ -7,7 +7,8 @@ import { courseScreen } from './screens/course-screen';
 import { fullscreenButton } from './screens/fullscreen-button';
 import { raceScreen } from './screens/race-screen';
 import { resultScreen } from './screens/result-screen';
-import type { Screen } from './screens/screen';
+import { html, type Screen } from './screens/screen';
+import { settingsScreen } from './screens/settings-screen';
 
 // The whole app: band → course → race → result → race again.
 // Every race gets its speed from the connected band: the real one, or a simulated one to try the app without it.
@@ -16,18 +17,37 @@ const simulated = new SimulatedBand();
 let band: Band = real;
 const app = document.getElementById('app')!;
 const fullscreen = fullscreenButton();
+const settings = html(
+  '<button class="tool" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg></button>',
+);
+const tools = html('<div class="tools"></div>');
 let current: Screen | null = null;
+/** Makes the screen that is showing again, for the way back from the settings. */
+let shown: () => Screen;
 
 function show(screen: () => Screen): void {
   current?.leave();
   current = screen();
-  // The race has a place for it among its own buttons. Elsewhere it stays in the top right corner.
-  if (fullscreen) (current.element.querySelector('.corner__row') ?? current.element).append(fullscreen);
+  shown = screen;
+  settings.hidden = false;
+  // The race has a place for Full screen among its own buttons, and no settings. Elsewhere both stay in the top right corner.
+  const row = current.element.querySelector('.corner__row');
+  if (!row) {
+    tools.replaceChildren(settings);
+    current.element.append(tools);
+  }
+  if (fullscreen) (row ?? tools).append(fullscreen);
   app.replaceChildren(current.element);
   scrollTo(0, 0);
 }
 
-const toBand = () => 
+settings.onclick = () => {
+  const back = shown;
+  show(() => settingsScreen(() => show(back)));
+  settings.hidden = true;
+};
+
+const toBand = () =>
   show(() =>
     bandScreen(real, simulated, (connected) => {
       band = connected;

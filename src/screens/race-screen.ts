@@ -4,6 +4,7 @@ import { StepFollower } from '../band/step-follower';
 import type { Course } from '../course/course';
 import { clock, kmh, ordinal, pace, signed } from '../format';
 import { best, save, type Result } from '../progress/history';
+import { keptLevel } from '../race/difficulty';
 import { Race, type Runner } from '../race/race';
 import { beep, wakeSound } from '../race/sounds';
 import { keptChoice } from '../sound/choice';
@@ -26,7 +27,7 @@ export function raceScreen(
   quit: () => void,
   finished: (result: Result, standings: Runner[], before: Result | null) => void,
 ): Screen {
-  const race = new Race(course);
+  const race = new Race(course, keptLevel());
   const follower = new StepFollower();
   band.racing = true;
   const before = best(course.id, band.simulated);
@@ -192,6 +193,7 @@ export function raceScreen(
       steps: Math.max(now.steps - firstSteps, 0),
       calories: Math.max(now.calories - firstCalories, 0),
       simulated: band.simulated,
+      level: race.level,
     };
     save(result);
     if (simulated) simulated.effort = 0;

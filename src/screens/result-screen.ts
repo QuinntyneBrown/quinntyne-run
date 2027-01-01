@@ -29,7 +29,7 @@ export function resultScreen(
 
   const element = html(`
     <main class="page page--wide">
-      <p class="step">Race over · ${course.name}${result.simulated ? ' · Simulated band' : ''}</p>
+      <p class="step">Race over · ${course.name} · Level ${result.level ?? 0}${result.simulated ? ' · Simulated band' : ''}</p>
       <h1 class="finish"><b>${ordinal(result.rank)}</b> ${clock(result.time, true)}</h1>
       <p class="lead ${gain === null || gain < 0 ? 'is-good' : ''}">${verdict}<br>${target}</p>
       <div class="actions"><button class="main" data-id="again">Race again</button><button class="quiet" data-id="courses">Choose a course</button></div>

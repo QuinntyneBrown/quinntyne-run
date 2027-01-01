@@ -8,7 +8,10 @@ export interface Rival {
   kick: number;
 }
 
-/** Set around the owner's 9:34 on Meadow Loop: about 8:00, 8:19, 8:42, 9:01, 9:17, 9:34 and 9:58. */
+/** What the fastest rival takes for Meadow Loop at level 0. */
+export const WINNER_SECONDS = 480;
+
+/** Level 0. Set around the owner's 9:34 on Meadow Loop: about 8:00, 8:19, 8:42, 9:01, 9:17, 9:34 and 9:58. */
 export const RIVALS: Rival[] = [
   { name: 'Zara', color: '#a855f7', pace: 2.064, kick: 0.05 },
   { name: 'Malik', color: '#2563eb', pace: 1.994, kick: 0.02 },

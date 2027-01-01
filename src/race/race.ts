@@ -1,4 +1,5 @@
 import type { Course } from '../course/course';
+import { boost } from './difficulty';
 import { RIVALS, YOU_COLOR, type Rival } from './rivals';
 
 export type Phase = 'line' | 'countdown' | 'racing' | 'over';
@@ -45,7 +46,8 @@ export class Race {
   /** Seconds since GO, which run on after you finish so that the others can come home. */
   private time = 0;
 
-  constructor(readonly course: Course) {
+  /** `level` is the difficulty, which makes every rival faster and never changes during a race. */
+  constructor(readonly course: Course, readonly level = 0) {
     const total = RIVALS.length + 1;
     const lanes = Array.from({ length: total }, (_, i) => (i - (total - 1) / 2) * LANE_WIDTH);
     const [yours] = lanes.splice(Math.floor(total / 2), 1);
@@ -147,6 +149,6 @@ export class Race {
     const start = 0.08 * Math.exp(-distance / 60);
     const spell = 0.04 * Math.sin(distance / 45 + wave);
     const kick = distance > this.course.length - 150 ? rival.kick : 0;
-    return rival.pace * form * (1 + start + spell + kick);
+    return rival.pace * boost(this.level) * form * (1 + start + spell + kick);
   }
 }
