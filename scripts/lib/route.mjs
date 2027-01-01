@@ -14,6 +14,7 @@ const TYPES = {
   '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.mp3': 'audio/mpeg',
   '.txt': 'text/plain; charset=utf-8',
 };
 
@@ -34,15 +35,23 @@ async function serve(req, res) {
   const type = TYPES[extname(file)];
   if (!type || path.includes('\0') || !file.startsWith(ROOT + sep)) return void res.writeHead(404).end();
   const body = await readFile(file);
-  res.writeHead(200, {
+  // A browser asks for music in parts, and cannot repeat it otherwise.
+  const part = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
+  const from = part ? Number(part[1]) : 0;
+  const to = part?.[2] ? Math.min(Number(part[2]), body.length - 1) : body.length - 1;
+  if (part && from > to) return void res.writeHead(416, { 'Content-Range': `bytes */${body.length}` }).end();
+  res.writeHead(part ? 206 : 200, {
     'Content-Type': type,
-    'Content-Length': body.length,
+    'Content-Length': to - from + 1,
+    'Accept-Ranges': 'bytes',
+    ...(part && { 'Content-Range': `bytes ${from}-${to}/${body.length}` }),
     // Built files have a hash in their name. The page itself is always asked for again.
     'Cache-Control': path.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
     'X-Content-Type-Options': 'nosniff',
-    'Referrer-Policy': 'no-referrer',
+    // YouTube refuses to play for a page that does not say its origin.
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
     'Content-Security-Policy':
-      "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'none'",
+      "default-src 'self'; script-src 'self' https://www.youtube.com; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'none'",
   });
-  res.end(req.method === 'HEAD' ? undefined : body);
+  res.end(req.method === 'HEAD' ? undefined : body.subarray(from, to + 1));
 }

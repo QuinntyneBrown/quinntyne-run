@@ -40,3 +40,4 @@ The first line containing `**Status:**`, with fields separated by `·`:
 - [005 — Make every course a closed loop](005-make-every-course-a-closed-loop.md): Completed
 - [006 — Prototype Development workflow](006-prototype-development-workflow.md): Completed
 - [007 — Race on the real band](007-race-on-the-real-band.md): Completed
+- [008 — Race to music, with YouTube audio only](008-race-to-music-with-youtube-audio-only.md): Completed

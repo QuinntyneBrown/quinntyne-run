@@ -6,10 +6,13 @@ import { clock, kmh, ordinal, pace, signed } from '../format';
 import { best, save, type Result } from '../progress/history';
 import { Race, type Runner } from '../race/race';
 import { beep, wakeSound } from '../race/sounds';
+import { keptChoice } from '../sound/choice';
+import { RaceMusic } from '../sound/race-music';
 import { VIEWS, type View } from '../world/cameras';
 import { CourseMap } from '../world/course-map';
 import { World } from '../world/world';
 import { html, part, type Screen } from './screen';
+import { soundDialog } from './sound-dialog';
 
 const SIMULATED_START = 166;
 const FINISH_MOMENT_MS = 4000;
@@ -42,7 +45,10 @@ export function raceScreen(
         <div class="cameras" role="group" aria-label="Camera">
           ${VIEWS.map((v, i) => `<button data-view="${v}" title="Key ${i + 1}">${v}</button>`).join('')}
         </div>
-        <button class="leave" data-id="quit" aria-label="Leave race">Leave<span>&nbsp;race</span></button>
+        <div class="corner__row">
+          <button class="leave" data-id="sound" aria-label="Sound" aria-haspopup="dialog">♫<span>&nbsp;Sound</span></button>
+          <button class="leave" data-id="quit" aria-label="Leave race">Leave<span>&nbsp;race</span></button>
+        </div>
       </div>
       <ol class="board" data-id="board" aria-label="Running order"></ol>
 
@@ -56,6 +62,7 @@ export function raceScreen(
       </section>
       <p class="gaps" data-id="gaps"><span data-id="ahead"></span><span data-id="behind"></span></p>
       <div class="map" data-id="map"></div>
+      <div class="video" data-id="video"></div>
       <div class="simulator" data-id="simulator" hidden>
         <span>Simulated band</span>
         <button data-id="easier" title="Down arrow">Ease off</button>
@@ -136,6 +143,17 @@ export function raceScreen(
     old.replaceWith(fresh);
   };
 
+  // --- the music: from GO until the race is left ---
+  const choice = keptChoice();
+  const music = new RaceMusic($('video'), (words) => {
+    sound.problem(words);
+    if (words && race.phase === 'racing') news(words, 'is-bad');
+  });
+  const sound = soundDialog(choice, (next) => music.choose(next));
+  element.append(sound.element);
+  music.choose(choice);
+  $('sound').onclick = () => sound.element.showModal();
+
   $('start').onclick = () => {
     wakeSound();
     if (simulated) simulated.effort = SIMULATED_START;
@@ -150,6 +168,7 @@ export function raceScreen(
   const go = () => {
     call('GO!', 'is-go');
     beep(1046, 0.7);
+    music.start();
     firstSteps = band.read().steps;
     firstCalories = band.read().calories;
   };
@@ -272,6 +291,7 @@ export function raceScreen(
   });
 
   const keys = (event: KeyboardEvent) => {
+    if (sound.element.open) return; // the arrow keys move between its choices
     const view = VIEWS[Number(event.key) - 1];
     if (view) look(view);
     else if (simulated && race.phase !== 'line' && event.key === 'ArrowUp') simulated.harder();
@@ -300,6 +320,7 @@ export function raceScreen(
       clearTimeout(timer);
       removeEventListener('keydown', keys);
       stopListening();
+      music.stop();
       if (simulated) simulated.effort = 0;
       void wake?.release();
       world.dispose();
