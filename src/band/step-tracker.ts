@@ -6,6 +6,13 @@ export interface Stride {
 
 /** Telo Run's default, for a runner of 175 cm. */
 export const DEFAULT_STRIDE: Stride = { walkCm: 75, runCm: 105 };
+export const DEFAULT_HEIGHT_CM = 175;
+
+/** Steps are as long as the runner is tall, in proportion. Without a height, the default. */
+export function strideFor(heightCm: number | null): Stride {
+  const scale = (heightCm ?? DEFAULT_HEIGHT_CM) / DEFAULT_HEIGHT_CM;
+  return { walkCm: DEFAULT_STRIDE.walkCm * scale, runCm: DEFAULT_STRIDE.runCm * scale };
+}
 
 interface Sample {
   at: number;
@@ -30,7 +37,7 @@ export class StepTracker {
   private samples: Sample[] = [];
   private movedAt = Number.NEGATIVE_INFINITY;
 
-  constructor(private readonly stride: Stride = DEFAULT_STRIDE) {}
+  constructor(public stride: Stride = DEFAULT_STRIDE) {}
 
   /** The band's count at this moment. It may be the same as the last one. */
   add(at: number, steps: number): void {

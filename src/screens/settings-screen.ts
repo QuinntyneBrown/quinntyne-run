@@ -1,3 +1,4 @@
+import { DEFAULT_HEIGHT_CM, strideFor } from '../band/step-tracker';
 import { clock } from '../format';
 import {
   CM_PER_INCH, HEIGHT_CM, KG_PER_LB, WEIGHT_KG,
@@ -46,6 +47,7 @@ export function settingsScreen(back: () => void): Screen {
             <label class="field"><span>Height, ft</span><input data-id="feet" inputmode="numeric" autocomplete="off"></label>
             <label class="field"><span>in</span><input data-id="inches" inputmode="decimal" autocomplete="off"></label>
           </div>
+          <p class="lost__since" data-id="stride"></p>
           <button class="main" type="submit">Save</button>
           <p class="problem" data-id="problem" role="alert"></p>
           <p class="saved" data-id="saved" role="status"></p>
@@ -110,6 +112,9 @@ export function settingsScreen(back: () => void): Screen {
   };
   const showProgress = () => {
     const { weights, heightCm } = body;
+    const { walkCm, runCm } = strideFor(heightCm);
+    const long = (cm: number) => (imperial() ? `${Math.round(cm / CM_PER_INCH)} in` : `${Math.round(cm)} cm`);
+    $('stride').textContent = `${heightCm ? 'Your height sets' : `Your height sets your speed. Until you enter it, the app uses ${imperial() ? '5 ft 9 in' : `${DEFAULT_HEIGHT_CM} cm`} for`} the length of your steps: ${long(walkCm)} walking, ${long(runCm)} running.`;
     const last = weights.at(-1);
     const lost = lostKg(weights);
     $('progress').hidden = !last;

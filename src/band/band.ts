@@ -1,4 +1,4 @@
-import { StepTracker } from './step-tracker';
+import { StepTracker, type Stride } from './step-tracker';
 
 /** What the band says right now. Speed is in metres a second. */
 export interface BandReading {
@@ -46,6 +46,11 @@ export abstract class Band {
     return this.now;
   }
 
+  /** The length of the wearer's steps. */
+  set stride(stride: Stride) {
+    this.tracker.stride = stride;
+  }
+
   get connected(): boolean {
     return this.now === 'connected';
   }
@@ -75,7 +80,7 @@ export abstract class Band {
 
   /** Forgets everything the last wearer did. */
   protected reset(): void {
-    this.tracker = new StepTracker();
+    this.tracker = new StepTracker(this.tracker.stride);
     this.pulse = { bpm: 0, at: Number.NEGATIVE_INFINITY };
     this.steps = this.calories = 0;
     this.battery = null;

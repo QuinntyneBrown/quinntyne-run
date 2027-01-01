@@ -1,7 +1,9 @@
 import type { Band } from './band/band';
 import { FitProBand } from './band/fitpro-band';
 import { SimulatedBand } from './band/simulated-band';
+import { strideFor } from './band/step-tracker';
 import type { Course } from './course/course';
+import { keptBody } from './progress/body';
 import { bandScreen } from './screens/band-screen';
 import { courseScreen } from './screens/course-screen';
 import { fullscreenButton } from './screens/fullscreen-button';
@@ -27,6 +29,7 @@ let shown: () => Screen;
 
 function show(screen: () => Screen): void {
   current?.leave();
+  real.stride = simulated.stride = strideFor(keptBody().heightCm); // the settings may have changed it
   current = screen();
   shown = screen;
   settings.hidden = false;
