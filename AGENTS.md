@@ -31,4 +31,5 @@ Frontend only: TypeScript, Vite and Three.js, with no backend. The flow is band 
 | `src/world/` | The 3D view, its three cameras and the map. Reads the race and never changes it |
 | `src/screens/` | One file per screen |
 | `src/progress/` | Past results, kept in the browser |
+| `prototype/` | What the Tutti workflow Prototype Development starts a new game from. `create.mjs` makes the repository, `starter/` is what goes in it, `build-workflow.mjs` holds the prompts |
 | `scripts/`, `.githooks/` | The install at https://run.local and its automatic redeploy |

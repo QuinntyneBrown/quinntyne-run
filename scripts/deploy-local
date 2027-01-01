@@ -51,6 +51,10 @@ restart_gateway() {
 # change_gateway add|remove
 change_gateway() {
   local before site backup="$dest/gateway.before.mjs"
+  # Other apps are installed by copies of this script. Only one of them changes the gateway at a time.
+  mkdir -p "$HOME/Library/Caches/local-gateway"
+  exec 8>>"$HOME/Library/Caches/local-gateway/change.flock"
+  /usr/bin/python3 -c 'import fcntl; fcntl.flock(8, fcntl.LOCK_EX)'
   cp -p "$gateway" "$backup"
   before="$(answering)"
   local result ok=1

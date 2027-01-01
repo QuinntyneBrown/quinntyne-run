@@ -1,0 +1,21 @@
+{
+  "name": "__NAME__",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "vite",
+    "build": "tsc --noEmit && vite build",
+    "check": "node scripts/check.mjs",
+    "play": "node scripts/play.mjs",
+    "clock": "node scripts/clock.mjs",
+    "issues": "node tools/issues-viewer/server.mjs",
+    "deploy:local": "scripts/deploy-local",
+    "remove:local": "scripts/deploy-local --remove"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1",
+    "typescript": "__TYPESCRIPT__",
+    "vite": "__VITE__"
+  }
+}

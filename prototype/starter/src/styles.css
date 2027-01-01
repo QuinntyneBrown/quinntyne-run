@@ -1,0 +1,25 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font: 400 1rem/1.5 system-ui, sans-serif;
+  color: #0f172a;
+  background: #eef2f7;
+  -webkit-text-size-adjust: 100%;
+}
+
+.title {
+  display: grid;
+  place-content: center;
+  min-height: 100%;
+  padding: 1.5rem;
+  text-align: center;
+}
