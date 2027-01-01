@@ -65,7 +65,9 @@ const FEEL = step(44, `YOUR STEP: get the game experience right. This is issue 0
 
 The game works. Now make it a pleasure. Play it first, in real Chrome with real input, from the title to the result, twice: once well and once badly. Take pictures every few seconds and look at them. Read what docs/idea.md says must feel exactly right. Check every line of the idea against the game.
 
-Then list the five things that most hurt the experience, in order, in the issue. Look for: not knowing what to do, input that lags or feels weak, dead time, rivals or difficulty that are unfair or too easy, a camera that hides what matters, events without sound or movement, a flat ending, jumps and stutters, unclear words. Fix them from the top. Play again after each one and keep only what made it better. Repair anything of the idea that is missing or wrong before you polish.`);
+Then list the five things that most hurt the experience, in order, in the issue. Look for: not knowing what to do, input that lags or feels weak, dead time, rivals or difficulty that are unfair or too easy, a camera that hides what matters, events without sound or movement, a flat ending, jumps and stutters, unclear words. Fix them from the top. Play again after each one and keep only what made it better. Repair anything of the idea that is missing or wrong before you polish.
+
+Your time is for this, so use it. If the five are fixed and the clock shows more than six minutes left, commit, play again and take the next worst thing.`);
 
 const SCREENS = step(55, `YOUR STEP: every screen size, and the final proof. This is issue 003.
 

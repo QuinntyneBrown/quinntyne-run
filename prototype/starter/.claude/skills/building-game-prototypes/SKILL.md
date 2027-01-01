@@ -40,7 +40,7 @@ Title → choices, if any → ready → countdown → play → finish → result
 - **Response:** input shows on screen in the next frame. Ease speed, camera and numbers; never let them jump.
 - **The goal is always visible:** where I am, how far to go, how I am doing against others or my best.
 - **Something changes every few seconds:** a pass, a near miss, a new stretch, a harder wave.
-- **Rivals are beatable and believable:** different characters, close enough to fight with, not tied to the player by a rubber band that makes effort pointless.
+- **Rivals are beatable and believable:** different characters, close enough to fight with. Keep the race close through their skill and their mistakes. Any help or hindrance tied to the player's position stays within 10% of their speed and ends before the last stretch, so that effort always counts.
 - **Every event is felt:** sound, movement and one clear sign. Sounds are made with Web Audio and start after the first press. There is a mute button.
 - **The camera serves the play:** the player is never hidden, and what comes next is in view.
 - **The world reads as a place:** ground, horizon, light and things passing by give speed and depth.
