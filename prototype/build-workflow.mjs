@@ -1,6 +1,6 @@
 // Writes the Tutti workflow "Prototype Development" to docs/workflows/. The prompts are kept here so that they can be read.
 //   node prototype/build-workflow.mjs             write the file
-//   node prototype/build-workflow.mjs --publish   also save it as a template at https://tutti.local
+//   npm run workflow:publish                     also save it as a template at https://tutti.local
 import { writeFileSync } from 'node:fs';
 
 const TITLE = 'Prototype Development';

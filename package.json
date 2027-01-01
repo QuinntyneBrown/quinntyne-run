@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "deploy:local": "scripts/deploy-local",
-    "remove:local": "scripts/deploy-local --remove"
+    "remove:local": "scripts/deploy-local --remove",
+    "workflow:publish": "node --use-system-ca prototype/build-workflow.mjs --publish"
   },
   "type": "module",
   "dependencies": {

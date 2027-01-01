@@ -15,4 +15,4 @@ A saved workflow at <https://tutti.local/workflows>. It repeats what made Quinnt
 
 **What it changes on this Mac:** a folder in `~/projects` and a [local address](local-hosting.md), which restarts the shared gateway for about a second. To undo, run `npm run remove:local` in the project, then delete the folder and the GitHub repository.
 
-**To change it:** edit the prompts in `prototype/build-workflow.mjs` or the files in `prototype/starter/`, run `node prototype/build-workflow.mjs --publish`, commit and push. Runs take the starter from `main` on GitHub.
+**To change it:** edit the prompts in `prototype/build-workflow.mjs` or the files in `prototype/starter/`, run `npm run workflow:publish`, commit and push. Runs take the starter from `main` on GitHub.
