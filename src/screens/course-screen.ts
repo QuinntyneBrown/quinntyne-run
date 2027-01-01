@@ -5,7 +5,7 @@ import { best } from '../progress/history';
 import { keptLevel } from '../race/difficulty';
 import { keepLaps, keptLaps, LAPS, lapsWords } from '../race/laps';
 import { RIVALS } from '../race/rivals';
-import { CourseMap } from '../world/course-map';
+import { backdrop } from './backdrop';
 import { goalCard } from './goal-card';
 import { leaderboard } from './leaderboard';
 import { html, part, type Screen } from './screen';
@@ -13,7 +13,7 @@ import { html, part, type Screen } from './screen';
 /** Step 2: pick the laps and the course. */
 export function courseScreen(simulated: boolean, back: () => void, pick: (course: Course) => void, settings: () => void): Screen {
   const element = html(`
-    <main class="page">
+    <main class="courses-page">
       <p class="step">2 of 3</p>
       <h1>Choose your course</h1>
       <div data-id="goal"></div>
@@ -23,15 +23,14 @@ export function courseScreen(simulated: boolean, back: () => void, pick: (course
       <div class="courses" data-id="list"></div>
       <button class="quiet" data-id="back">Back to your band</button>
     </main>`);
-  const watching: ResizeObserver[] = [];
   const updates: (() => void)[] = [];
   for (const course of COURSES) {
     const card = html(`
-      <button class="card course">
-        <span class="course__map"></span>
+      <button class="course">
+        <span class="course__map" role="img" aria-label="Map of ${course.name}">${backdrop('atoll')}</span>
         <span class="course__text">
           <strong>${course.name}</strong>
-          <span>${course.blurb}</span>
+          <span class="course__blurb">${course.blurb}</span>
           <span class="course__facts"><b data-id="distance"></b><b>${RIVALS.length + 1} runners</b><b>Level ${keptLevel()}</b><b data-id="best"></b></span>
           <span class="main">Race this course</span>
         </span>
@@ -47,12 +46,7 @@ export function courseScreen(simulated: boolean, back: () => void, pick: (course
       board = fresh;
     };
     updates.push(showLaps);
-    const map = new CourseMap(course);
-    card.firstElementChild!.append(map.canvas);
     card.onclick = () => pick(course);
-    const resize = new ResizeObserver(() => map.draw());
-    resize.observe(map.canvas);
-    watching.push(resize);
     part(element, 'list').append(card, board);
     showLaps();
   }
@@ -63,5 +57,5 @@ export function courseScreen(simulated: boolean, back: () => void, pick: (course
     };
   part(element, 'goal').replaceWith(goalCard(settings));
   part(element, 'back').onclick = back;
-  return { element, leave: () => watching.forEach((w) => w.disconnect()) };
+  return { element, leave: () => undefined };
 }

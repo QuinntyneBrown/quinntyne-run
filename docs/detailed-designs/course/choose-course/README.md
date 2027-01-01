@@ -12,7 +12,7 @@ The card shows what to expect before the race: the course's map, name and descri
 - [`COURSES`](../../../../src/course/courses.ts) lists the courses. It has one: Meadow Loop (`meadow-1k`), flat and 1,000 m long.
 - [`LAPS`](../../../../src/race/laps.ts) offers 1, 3, 5, 8 and 10. `keptLaps` returns the kept number, or 1 if none or another is kept. `keepLaps` stores it under `quinntyne-run.laps`. `lapsWords` words it.
 - [`courseScreen`](../../../../src/screens/course-screen.ts) builds one card for each course. A change of laps calls `keepLaps` and rewrites the distance, best time and leaderboard of every card. `best` supplies the best time for the course, laps and kind of band.
-- [`CourseMap`](../../../../src/world/course-map.ts) draws the card's map and redraws it on a `ResizeObserver` change.
+- [`backdrop`](../../../../src/screens/backdrop.ts) gives the card its map: a still picture of the island from above, taken of the 3D world. There is one course and one such picture. A second course needs its own.
 
 Pressing a card calls `toRace` in [`main.ts`](../../../../src/main.ts), which returns to the band screen if the band is off or failed. “Back to your band” leaves the band connected.
 
@@ -23,10 +23,7 @@ Pressing a card calls `toRace` in [`main.ts`](../../../../src/main.ts), which re
 
 ### Differences from the built app
 
-- The mock map is a picture of the island course seen from above; `CourseMap` draws a plain road on a canvas.
-- The mock places the goal, laps and leaderboard in one column and the course card in another on a wide screen. `.page` in `styles.css` is a single column.
-- The mock card has a dark panel under the picture and a red button, and uses the Sofia Sans typefaces.
-- The canvas map on a card is named “Map of Meadow Loop with every runner”, although it shows no runner. The mock names it “Map of Meadow Loop”.
+- The picture of the course is of the app's own island, which [watch the race](../../world/watch-race/README.md) describes. Nothing else differs.
 
 ## Requirements
 

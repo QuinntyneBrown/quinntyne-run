@@ -6,7 +6,7 @@ Container_Boundary(web, "Web app") {
   Component(screen, "courseScreen", "Screen", "Cards, laps, back")
   Component(courses, "COURSES", "Data", "Closed loops")
   Component(laps, "laps.ts", "Module", "Offered and kept laps")
-  Component(map, "CourseMap", "Canvas", "Course from above")
+  Component(map, "backdrop", "Function", "Picture of the course from above")
   Component(hist, "history.ts", "Module", "Best time")
   Component(level, "difficulty.ts", "Module", "Kept level")
 }

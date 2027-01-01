@@ -4,12 +4,6 @@
 .page h1 { font-size: 4.75rem; } .step { padding-right: 9rem; }
 .page { max-width: 40rem; margin: 0 auto; padding: clamp(1.5rem, 7vh, 4.5rem) 1.25rem 3rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
 
-.course { display: grid; grid-template-columns: 1fr 1fr; gap: 1.375rem; width: 100%; text-align: left; align-items: center; }
-.course__map { background: #7cb865; border-radius: 0.875rem; display: block; }
-.course__map canvas { width: 100%; display: block; }
-.course__text { display: grid; gap: 0.625rem; }
-.course__text strong { font-size: 1.625rem; line-height: 1.1; }
-.course__facts { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
 
 /* --- settings --- */
 .settings h1 { padding-right: 3rem; }
@@ -48,16 +42,7 @@
 .weights { margin-top: 0.75rem; max-height: 20rem; overflow: auto; }
 .weights .quiet { padding: 0.5rem; min-height: 2.75rem; }
 
-.laps { border: 0; padding: 0; min-width: 0; }
-.laps legend { padding: 0 0 0.5rem; font-weight: 700; }
-.laps div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.5rem; }
-.laps label { position: relative; cursor: pointer; }
-.laps input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.laps span { display: grid; place-items: center; min-height: 3rem; border-radius: 0.875rem; background: #fff; font-size: 1.25rem; font-weight: 700; box-shadow: 0 2px 0.875rem rgb(15 23 42 / 0.08); }
-.laps input:checked + span { background: var(--ink); color: #fff; }
-.laps input:focus-visible + span { outline: 3px solid #2563eb; outline-offset: 3px; }
 
-.courses { display: grid; gap: 1.25rem; }
 
 /* --- goals, badges and trophies --- */
 .trophies h1 { padding-right: 6rem; }
@@ -207,7 +192,6 @@
   /* The buttons in the corner get a row of their own. */
   .page { padding: 4rem 1rem 3rem; }
   .step, .settings h1, .trophies h1 { padding-right: 0; }
-  .course { grid-template-columns: 1fr; }
   .race .board { display: none; }
   .race .place { top: 0.625rem; left: 0.625rem; padding: 0.375rem 0.75rem 0.5rem; display: grid; justify-items: center; gap: 0; font-size: 0.875rem; line-height: 1.2; }
   .place b { font-size: 2.625rem; transform-origin: center; }

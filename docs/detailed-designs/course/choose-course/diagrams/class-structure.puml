@@ -26,13 +26,11 @@ class "laps.ts" as Laps <<module>> {
 class courseScreen <<function>> {
   (simulated, back, pick, settings): Screen
 }
-class CourseMap {
-  +canvas: HTMLCanvasElement
-  +draw(runners): void
+class backdrop <<function>> {
+  +backdrop(shot): string
 }
 Course ..> Spot
 courseScreen --> "1..*" Course : shows
 courseScreen ..> Laps
-courseScreen *-- CourseMap
-CourseMap --> Course
+courseScreen ..> backdrop
 @enduml

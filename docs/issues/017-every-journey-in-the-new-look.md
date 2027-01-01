@@ -12,7 +12,7 @@ Every [journey](../journeys.md) is complete, in the golden-hour design of the [m
 - [x] [019 — The course in 3D: the strip at sunset](019-the-strip-at-sunset.md)
 - [ ] [020 — Race screen and Sound in the new look](020-race-screen.md)
 - [x] [021 — Band screen in the new look](021-band-screen.md)
-- [ ] [022 — Course screen in the new look](022-course-screen.md)
+- [x] [022 — Course screen in the new look](022-course-screen.md)
 - [ ] [023 — Race over in the new look](023-race-over-screen.md)
 - [ ] [024 — Settings in the new look](024-settings-screen.md)
 - [ ] [025 — Trophy case in the new look](025-trophy-case.md)

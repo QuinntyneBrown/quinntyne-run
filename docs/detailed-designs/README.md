@@ -51,6 +51,5 @@ These are undecided. The designs state them and do not settle them.
 
 - A live region that is replaced by a filled copy may not be announced by assistive technology (`L2-037`).
 - A refused goal weight or date does not move the focus to the field.
-- The map on a course card is labelled as showing every runner, and shows none.
 - `prototype/create.mjs` checks Mac paths only, although this app also installs on Windows.
 - The [issues viewer](../../tools/issues-viewer/index.html) shows an image as its label, so the diagrams do not appear there. GitHub and a Markdown preview show them.

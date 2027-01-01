@@ -28,6 +28,8 @@ interface Shot {
   aim: (camera: PerspectiveCamera) => Vector3;
   /** Where the runners are. Without it, they are out of the picture. */
   runners?: number[];
+  /** From high up there is no sun in the picture, so it is made as bright as the rest. */
+  grade?: string;
   after?: (g: CanvasRenderingContext2D, camera: PerspectiveCamera) => void;
 }
 const ON_THE_LINE = [0, 0, 0, 0, 0, 0, 0, 0];
@@ -49,7 +51,7 @@ const SHOTS: Shot[] = [
     },
   },
   {
-    name: 'atoll', size: [2000, 1700], wide: 260,
+    name: 'atoll', size: [2000, 1700], wide: 260, grade: 'brightness(1.16) saturate(1.06)',
     aim: (camera) => {
       camera.near = 20;
       from(camera, 40, new Vector3(28, 400, 155), new Vector3(28, 0, -100));
@@ -83,7 +85,9 @@ for (const shot of SHOTS) {
   const copy = document.createElement('canvas');
   [copy.width, copy.height] = shot.size;
   const g = copy.getContext('2d')!;
+  g.filter = shot.grade ?? 'none';
   g.drawImage(drawn, 0, 0, width, height);
+  g.filter = 'none';
   shot.after?.(g, world!.camera);
   world!.dispose();
   const picture = new Image();

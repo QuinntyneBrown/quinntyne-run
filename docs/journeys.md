@@ -6,11 +6,11 @@
 | J02 | Connect the band | Pair the band and run at your real speed. | 8 | 95% |
 | J03 | Watch the race | See runners and course in 3D, with cameras and map. | 15 | 95% |
 | J04 | Recover a lost band | Keep racing and reconnect when the band's signal drops. | 3 | 90% |
-| J05 | Choose the race | Pick a course and the number of laps. | 4 | 75% |
+| J05 | Choose the race | Pick a course and the number of laps. | 4 | 100% |
 | J06 | Review the result | See your place, time and gap to your best. | 3 | 70% |
-| J07 | Climb the leaderboard | Compare past times for each course and lap count. | 2 | 80% |
+| J07 | Climb the leaderboard | Compare past times for each course and lap count. | 2 | 90% |
 | J08 | Set the difficulty | Choose how fast the rivals run. | 1 | 80% |
-| J09 | Meet the daily goal | Set a daily distance and follow your progress. | 3 | 80% |
+| J09 | Meet the daily goal | Set a daily distance and follow your progress. | 3 | 90% |
 | J10 | Race to music | Play a YouTube song, with or without video. | 3 | 90% |
 | J11 | Earn badges | Collect badges, streaks and records in a trophy case. | 5 | 75% |
 | J12 | Track weight | Record weight and height, and see weight lost. | 2 | 75% |
