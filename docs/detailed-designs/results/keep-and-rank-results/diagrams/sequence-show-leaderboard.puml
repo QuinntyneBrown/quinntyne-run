@@ -1,0 +1,27 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Behaviour — Keep and rank results
+actor Racer
+box "Frontend — Screens" #E0F2FE
+  participant "course-screen" as cs
+  participant "leaderboard" as lb
+end box
+box "Frontend — Browser storage" #FFF4E5
+  participant "history" as hist
+end box
+
+Racer -> cs : Chooses laps (L2-026)
+cs -> hist : best(courseId, laps, simulated)
+cs -> lb : leaderboard(course, laps, simulated)
+lb -> hist : fastest(courseId, laps, simulated)
+hist --> lb : up to ten, best first
+alt no race of this kind
+  lb --> Racer : No times yet. Yours will be the first.
+else
+  lb --> Racer : Date, level, place and time
+end
+@enduml

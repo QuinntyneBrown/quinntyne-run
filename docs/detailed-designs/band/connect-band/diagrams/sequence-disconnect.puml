@@ -1,0 +1,28 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Sequence — Cancel or disconnect
+
+actor "Racer" as r
+box "Frontend — Screens" #E0F2FE
+  participant "bandScreen" as s
+end box
+box "Frontend — Band" #D1FADF
+  participant "FitProBand" as b
+end box
+participant "Smart band" as d
+
+r -> s : Press “Cancel” or “Disconnect”
+s -> b : disconnect()
+b -> b : session++ and stop the timer
+alt connected
+  b -> d : heart rate off
+  b -> d : close (L2-002)
+else still connecting
+  b -> d : close; a late answer is ignored (L2-002)
+end
+b --> s : state "off"
+@enduml

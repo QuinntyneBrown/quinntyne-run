@@ -1,0 +1,41 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Class structure — Race to music
+hide empty members
+class Choice <<interface>> {
+  sound: Sound
+  song: string
+}
+class Song <<interface>> {
+  id, title, by
+}
+class "choice.ts" as Mod <<module>> {
+  SOUNDS, SONGS
+  keptChoice(): Choice
+  keepChoice(choice)
+}
+class soundDialog <<function>> {
+  element: HTMLDialogElement
+  problem(words)
+}
+class RaceMusic {
+  +choose(choice)
+  +start()
+  +stop()
+  -failed()
+}
+class YouTubePlayer {
+  +id: string
+  +play()
+  +destroy()
+}
+Mod ..> Choice
+Mod --> "2" Song
+soundDialog ..> Mod
+RaceMusic o-- "0..1" YouTubePlayer
+RaceMusic ..> Choice
+@enduml

@@ -1,0 +1,41 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Build and install — Deploy a commit
+
+box "Backend — Deploy" #D1FADF
+  participant "deploy-local or\ndeploy-local.ps1" as script
+  participant "git" as git
+  participant "npm build" as npm
+  database "wwwroot" as files
+end box
+box "Backend — Server" #FFF4E5
+  participant "run.local" as site
+end box
+script -> script : take the lock (L2-045)
+script -> site : version.txt
+alt same commit and not forced
+  site --> script : commit id
+  script -> script : stop, already deployed
+else new commit
+  script -> git : archive the commit into the stage
+  script -> npm : run build
+  alt types or build fail
+    npm --> script : error
+    script -> script : stop, installed version stays
+  else built
+    script -> files : swap in build and version.txt
+    loop up to 30 times
+      script -> site : version.txt
+    end
+    alt commit answers
+      site --> script : commit id
+    else never
+      script -> script : fail
+    end
+  end
+end
+@enduml

@@ -1,0 +1,33 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Class structure — Keep and rank results
+
+class Result {
+  courseId: string
+  date: string
+  time: number
+  rank: number
+  simulated: boolean
+  level?: number
+  laps?: number
+}
+class history <<module>> {
+  MOST_KEPT = 1000
+  PLACES = 10
+  save(result): void
+  results(courseId, laps, simulated): Result[]
+  realResults(): Result[]
+  fastest(courseId, laps, simulated): Result[]
+  best(courseId, laps, simulated): Result | null
+  worthKeeping(all): Result[]
+}
+class leaderboard <<module>> {
+  leaderboard(course, laps, simulated, date?): HTMLElement
+}
+history o-- "*" Result
+leaderboard ..> history : fastest
+@enduml

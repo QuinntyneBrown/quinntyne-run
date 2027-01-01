@@ -1,0 +1,28 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Sequence — Distance matches the steps
+
+box "Frontend — Race" #ECFDF3
+  participant "raceScreen" as s
+  participant "StepFollower" as f
+  participant "Race" as r
+end box
+box "Frontend — Band" #D1FADF
+  participant "Band" as b
+end box
+
+s -> b : read(now)
+b --> s : speed, metres
+s -> f : speed(reading, covered)
+alt before GO
+  f --> s : the speed of the steps; distance not owed (L2-010)
+else racing
+  f -> f : owed = (step metres since GO - covered) / 30 s
+  f --> s : speed + owed, within 25% (L2-010)
+end
+s -> r : advance(now, speed)
+@enduml

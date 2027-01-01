@@ -1,0 +1,30 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Sequence — List and filter
+
+actor "Owner" as o
+box "Frontend — Viewer page" #E0F2FE
+  participant "index.html" as p
+end box
+box "Backend — Viewer server" #D1FADF
+  participant "handler" as h
+end box
+database "docs/" as d
+
+o -> p : npm run issues, open 127.0.0.1:4321 (L2-050)
+p -> h : GET /api/issues
+alt server answers
+  h -> d : read docs/issues (no TEMPLATE.md)
+  d --> h : Markdown
+  h --> p : numbered issues with facts
+  p --> o : list with status, journey, effort, ticks
+  o -> p : search or filter
+  p --> o : matching issues only (L2-050)
+else opened from disk
+  p --> o : “Choose folder…” reads the files in the browser (L2-050)
+end
+@enduml

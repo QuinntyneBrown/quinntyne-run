@@ -1,0 +1,32 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Class structure — Derive speed from steps
+
+class Stride {
+  walkCm: number
+  runCm: number
+}
+class StepTracker {
+  +metres: number
+  +stride: Stride
+  +add(at, steps): void
+  +stepRate(now): number
+  +speed(now): number
+}
+class StepFollower {
+  -atGo: number|null
+  -answer: number
+  +speed(reading, covered): number
+}
+class Band {
+  +stride: Stride
+  +read(now): BandReading
+}
+Band *-- StepTracker
+StepTracker --> Stride
+StepFollower ..> Band : uses its reading
+@enduml

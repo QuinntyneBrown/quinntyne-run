@@ -1,0 +1,29 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Sequence — Guarded write
+
+box "Frontend — Band" #D1FADF
+  participant "FitProBand" as b
+  participant "gate" as g
+  participant "BandLink" as l
+end box
+participant "Smart band" as d
+
+b -> g : gate(writeCharacteristic, frame)
+alt refused
+  g --> b : "refused": nothing is sent (L2-042)
+else allowed
+  g --> b : "allowed"
+  loop pieces of at most 20 bytes
+    b -> l : write(piece)
+    l -> d : GATT write
+    opt the write fails
+      l --> b : error swallowed, stays connected (L2-042)
+    end
+  end
+end
+@enduml

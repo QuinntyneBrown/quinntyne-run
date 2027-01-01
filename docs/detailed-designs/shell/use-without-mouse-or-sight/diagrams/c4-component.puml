@@ -1,0 +1,19 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Use without a mouse or sight
+
+System_Ext(at, "Assistive technology", "Screen reader")
+Container_Boundary(web, "Web app") {
+  Component(screens, "Screens", "TypeScript", "Names, roles, invalid fields")
+  Component(race, "raceScreen", "Screen", "Live regions and keys")
+  Component(map, "CourseMap", "Canvas", "Named image")
+  Component(video, "YouTubePlayer", "Frame", "Kept out of tab order")
+  Component(css, "styles.css", "CSS", "Focus outline, reduced motion")
+}
+Rel(at, screens, "Reads")
+Rel(at, race, "Hears news from")
+Rel(race, map, "Shows")
+Rel(race, video, "Creates through RaceMusic")
+Rel(css, screens, "Outlines focus in")
+@enduml

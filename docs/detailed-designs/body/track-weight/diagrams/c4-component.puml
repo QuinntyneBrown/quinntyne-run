@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Track weight
+
+Container_Boundary(web, "Web app") {
+  Component(settings, "Settings screen", "settings-screen.ts", "Form, validation, list")
+  Component(body, "Body", "body.ts", "keptBody, keepBody, weighed")
+  Component(stats, "Stats", "stats.ts", "bmi")
+  Component(awards, "Awards", "awards.ts", "Weight badges")
+}
+ContainerDb(store, "Local storage", "Browser")
+Rel(settings, body, "Reads and writes")
+Rel(settings, stats, "bmi")
+Rel(settings, awards, "award")
+Rel(body, store, "Reads and writes")
+@enduml

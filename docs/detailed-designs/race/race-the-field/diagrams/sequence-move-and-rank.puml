@@ -1,0 +1,29 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Live place and gaps
+actor "Racer" as racer
+box "Frontend — Screens" #E0F2FE
+participant "raceScreen" as screen
+end box
+box "Frontend — Race" #ECFDF3
+participant "Race" as race
+end box
+screen -> race : advance(now, yourSpeed)
+loop each rival, each slice
+  race -> race : pace x boost x form x\n(start + wave + kick) (L2-017)
+end
+screen -> race : standings()
+race --> screen : first to last
+alt first 1.5 s after GO
+  screen -> racer : no places yet (L2-018)
+else
+  screen -> racer : place, order, gaps, numbers
+  alt place changed and racer is clear by 0.4 m
+    screen -> racer : announce the pass and place (L2-018)
+  end
+end
+@enduml

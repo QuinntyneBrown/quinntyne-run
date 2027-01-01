@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Use without a mouse or sight
+
+Person(racer, "Racer", "Runs with the band")
+System(run, "Quinntyne Run", "Browser app with no backend")
+System_Ext(at, "Assistive technology", "Screen reader, switch, keyboard")
+Rel(racer, at, "Uses")
+Rel(at, run, "Reads and operates")
+Rel(racer, run, "Sees and touches")
+@enduml

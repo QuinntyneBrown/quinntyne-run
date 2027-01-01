@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Keep data in the browser
+
+Person(racer, "Racer", "Runs with the band")
+System(run, "Quinntyne Run", "Browser app with no backend")
+System_Ext(youtube, "YouTube", "Music only")
+Rel(racer, run, "Enters data into")
+Rel(run, youtube, "Fetches the chosen song from", "HTTPS")
+@enduml

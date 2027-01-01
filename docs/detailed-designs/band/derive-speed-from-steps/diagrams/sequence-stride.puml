@@ -1,0 +1,25 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Sequence — Stride from height
+
+box "Frontend — Screens" #E0F2FE
+  participant "settingsScreen" as s
+end box
+box "Frontend — Band" #D1FADF
+  participant "Band" as b
+end box
+box "Frontend — Browser storage" #FFF4E5
+  participant "keptBody" as k
+end box
+participant "main.ts" as m
+
+s -> k : keep the new height
+s -> m : leave the screen
+m -> k : keptBody()
+k --> m : heightCm, or null
+m -> b : stride = strideFor(heightCm) (L2-009)
+@enduml

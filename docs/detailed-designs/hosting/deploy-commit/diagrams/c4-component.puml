@@ -1,0 +1,20 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Deploy a commit
+
+Container(git, "Repository", "Git")
+Container_Boundary(script, "Deploy") {
+  Component(hooks, ".githooks", "bash", "post-commit, post-merge, post-rewrite")
+  Component(bg, "deploy-background.sh", "bash", "Decides and starts")
+  Component(entry, "deploy.mjs", "Node", "Picks the script")
+  Component(local, "deploy-local, deploy-local.ps1", "bash, PowerShell", "Lock, build, swap, verify")
+}
+ContainerDb(files, "wwwroot", "Files")
+Rel(git, hooks, "Runs")
+Rel(hooks, bg, "Call")
+Rel(bg, entry, "Starts in background")
+Rel(entry, local, "Runs")
+Rel(local, git, "git archive")
+Rel(local, files, "Swaps build")
+@enduml

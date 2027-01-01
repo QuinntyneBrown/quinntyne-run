@@ -1,0 +1,41 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Class structure — Start and finish a race
+hide empty members
+enum Phase {
+  line
+  countdown
+  racing
+  over
+}
+class Race {
+  +phase: Phase
+  +clock: number
+  +length: number
+  +splits: number[]
+  +startCountdown(now)
+  +count(now): number
+  +advance(now, yourSpeed)
+  +standings(): Runner[]
+  +rank(): number
+  +finishField(): Runner[]
+}
+class Runner <<interface>> {
+  name, color
+  you: boolean
+  lane, distance, speed
+  time: number | null
+}
+class raceScreen <<function>> {
+  (band, course, quit, finished): Screen
+}
+Race --> Phase
+Race *-- "8" Runner
+raceScreen *-- Race
+raceScreen ..> StepFollower
+raceScreen --> Band
+@enduml

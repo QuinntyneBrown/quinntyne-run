@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Earn badges
+
+Person(racer, "Racer", "Runs and reviews races")
+System(qr, "Quinntyne Run", "Browser app with no backend")
+System_Ext(band, "Smart band", "FitPro over Web Bluetooth")
+Rel(qr, band, "Counts real runs from")
+Rel(racer, qr, "Collects badges and records")
+@enduml

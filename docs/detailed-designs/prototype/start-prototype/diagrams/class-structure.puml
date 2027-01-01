@@ -1,0 +1,29 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Class structure — Start a prototype
+
+class options <<parseArgs>> {
+  name: string
+  title: string
+  idea: string
+  visibility: string = private
+  projects: string = ~~/projects
+  no-install: boolean
+}
+class create <<module>> {
+  stop(why): never
+  say(what): void
+  run(command, args): void
+  read(command, args): string | null
+}
+class marker <<prototype.json>> {
+  idea: string
+  startedAt: string
+}
+create ..> options : validates
+create ..> marker : writes and resumes from
+@enduml

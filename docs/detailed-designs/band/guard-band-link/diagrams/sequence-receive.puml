@@ -1,0 +1,29 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Sequence — Guarded receive
+
+participant "Smart band" as d
+box "Frontend — Band" #D1FADF
+  participant "FitProBand" as b
+  participant "FitProAssembler" as a
+  participant "decode" as x
+end box
+
+d -> b : notification
+b -> a : push(data)
+alt cannot be a frame, or over 512 bytes
+  a -> a : drop, rejected++ (L2-042)
+else whole frame, maybe from several pieces
+  a --> b : frame
+  b -> x : decode(frame)
+  alt unknown, malformed or implausible
+    x --> b : nothing (L2-042)
+  else known
+    x --> b : heartRate or totals
+  end
+end
+@enduml

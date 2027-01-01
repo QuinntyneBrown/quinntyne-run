@@ -1,0 +1,36 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Start line and countdown
+actor "Racer" as racer
+box "Frontend — Screens" #E0F2FE
+participant "raceScreen" as screen
+end box
+box "Frontend — Race" #ECFDF3
+participant "Race" as race
+participant "sounds.ts" as sound
+end box
+box "Frontend — Band" #D1FADF
+participant "Band" as band
+end box
+screen -> band : connected?
+alt band not connected
+  screen -> racer : button disabled, "Looking for your band…" (L2-001)
+else
+  screen -> racer : eight runners on the line,\n"I'm ready" (L2-015)
+end
+racer -> screen : press "I'm ready"
+screen -> sound : wakeSound()
+screen -> race : startCountdown(now)
+loop 3, 2, 1
+  screen -> race : advance(now, speed)
+  note right of race : nobody moves before GO
+  screen -> sound : beep(523)
+end
+screen -> race : advance(now, speed)
+race -> race : phase = racing, clock 0
+screen -> sound : beep(1046) with "GO!"
+@enduml

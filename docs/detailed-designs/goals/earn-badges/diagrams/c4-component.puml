@@ -1,0 +1,19 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Earn badges
+
+Container_Boundary(web, "Web app") {
+  Component(screens, "Screens", "main.ts, race, settings", "Call award at each trigger")
+  Component(trophy, "Trophy case", "trophy-screen.ts", "Trophies and badges")
+  Component(awards, "Awards", "awards.ts", "award, unseen, markSeen")
+  Component(stats, "Stats", "stats.ts", "statsOf")
+  Component(badges, "Badge list", "badges.ts", "92 badges")
+}
+ContainerDb(store, "Local storage", "Browser")
+Rel(screens, awards, "award, unseen")
+Rel(trophy, awards, "award, markSeen")
+Rel(awards, stats, "statsOf")
+Rel(awards, badges, "Tests each")
+Rel(awards, store, "Reads and writes")
+@enduml

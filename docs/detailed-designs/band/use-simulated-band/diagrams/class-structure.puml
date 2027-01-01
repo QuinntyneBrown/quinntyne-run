@@ -1,0 +1,24 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Class structure — Use a simulated band
+
+abstract class Band {
+  +simulated: boolean
+  +read(now): BandReading
+}
+class SimulatedBand {
+  +name = "Simulated band"
+  +simulated = true
+  +effort: number
+  +connect(): Promise<ConnectResult>
+  +disconnect(): void
+  +harder(): void
+  +easier(): void
+  -send(): void
+}
+Band <|-- SimulatedBand
+@enduml

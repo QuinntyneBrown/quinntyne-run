@@ -1,0 +1,25 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Read — Keep data in the browser
+
+box "Frontend — Screens" #E0F2FE
+  participant "Screen" as screen
+end box
+box "Frontend — Browser storage" #FFF4E5
+  participant "kept… function" as kept
+  database "Local storage" as store
+end box
+screen -> kept : read
+kept -> store : getItem(KEY)
+alt readable and well formed
+  store --> kept : text
+  kept --> screen : kept value
+else blocked or spoiled (L2-040)
+  store --> kept : error or nonsense
+  kept --> screen : default
+end
+@enduml

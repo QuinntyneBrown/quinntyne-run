@@ -1,0 +1,42 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Class structure — Review a result
+
+class Result {
+  courseId: string
+  date: string
+  time: number
+  rank: number
+  field: number
+  splits: number[]
+  averageHeart: number | null
+  topHeart: number | null
+  topSpeed: number
+  steps: number
+  calories: number
+  simulated: boolean
+  level?: number
+  laps?: number
+}
+class Runner {
+  name: string
+  color: string
+  you: boolean
+  time: number | null
+}
+class Awards {
+  badges: Badge[]
+  records: string[]
+}
+class "result-screen" as Screen <<module>> {
+  resultScreen(course, result, standings, before, awards, again, courses, settings): Screen
+}
+Screen ..> Result : shows
+Screen ..> "8" Runner : lists
+Screen ..> Awards : names
+Screen ..> Result : compares with "before"
+@enduml

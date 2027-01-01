@@ -1,0 +1,38 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Class structure — Choose a course
+hide empty members
+class Course {
+  +id: string
+  +name: string
+  +blurb: string
+  +length: number
+  +at(distance: number): Spot
+}
+class Spot <<interface>> {
+  x, z
+  dx, dz
+}
+class "laps.ts" as Laps <<module>> {
+  LAPS: number[]
+  keptLaps(): number
+  keepLaps(laps): void
+  lapsWords(laps): string
+}
+class courseScreen <<function>> {
+  (simulated, back, pick, settings): Screen
+}
+class CourseMap {
+  +canvas: HTMLCanvasElement
+  +draw(runners): void
+}
+Course ..> Spot
+courseScreen --> "1..*" Course : shows
+courseScreen ..> Laps
+courseScreen *-- CourseMap
+CourseMap --> Course
+@enduml

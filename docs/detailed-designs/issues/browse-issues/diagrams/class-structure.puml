@@ -1,0 +1,31 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Class structure — Browse the issues
+
+class IssueMeta {
+  filename
+  number
+  title
+  status
+  journey
+  effortDays
+  checkedCount
+  uncheckedCount
+  content
+}
+class "issues-viewer-handler" as H <<module>> {
+  +parseIssueMeta(filename, content): IssueMeta
+  +listIssues(rootDir): IssueMeta[]
+  +resolveContained(baseDir, relPath, fromDir): string
+  +createIssuesViewerHandler(siteRoot, defaults)
+}
+class "server" as S <<module>> {
+  +createServer(root)
+}
+S ..> H : mounts
+H ..> IssueMeta : builds
+@enduml

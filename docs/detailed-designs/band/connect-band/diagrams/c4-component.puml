@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Connect a band
+
+Container_Boundary(web, "Web app") {
+  Component(screen, "bandScreen", "Screen", "Shows state, reason and readings")
+  Component(fit, "FitProBand", "Band", "Connects and reads")
+  Component(link, "BandLink / chooseBand", "Web Bluetooth", "Chooser and characteristics")
+  Component(why, "whyNoBluetooth", "Function", "Why it cannot connect")
+}
+System_Ext(band, "Smart band", "FitPro")
+Rel(screen, fit, "connect, disconnect, read")
+Rel(screen, why, "Asks after a failure")
+Rel(fit, link, "Chooses and opens")
+Rel(link, band, "GATT", "Web Bluetooth")
+@enduml

@@ -1,0 +1,27 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Sequence — Keep the band talking
+
+box "Frontend — Band" #D1FADF
+  participant "FitProBand" as b
+end box
+participant "Smart band" as d
+
+loop every second while connected
+  opt no steps for 4 s
+    b -> d : stepsCommand() (L2-005)
+  end
+  opt no heart rate for 30 s
+    b -> d : start-up requests, first time only (L2-005)
+    b -> d : heartRateCommand(true)
+  end
+end
+d -> b : heart rate measurement
+b -> d : ask for the next one at once (L2-005)
+d -> b : activity frame
+b -> d : acknowledgement (L2-005)
+@enduml

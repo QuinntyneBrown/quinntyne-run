@@ -1,0 +1,28 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Class structure — Meet the daily goal
+
+class Day {
+  metres: number
+  goalKm: number | null
+}
+class days <<module>> {
+  GOAL_KM: 0.5 to 100
+  keptGoal(): number | null
+  keepGoal(goalKm): boolean
+  keptDays(): Days
+  addMetres(metres): void
+  met(day): boolean
+}
+class "goal-card" as card <<module>> {
+  goalCard(set): HTMLElement
+  km(metres): string
+  daysWords(n): string
+}
+days o-- "*" Day : Days by date
+card ..> days
+@enduml

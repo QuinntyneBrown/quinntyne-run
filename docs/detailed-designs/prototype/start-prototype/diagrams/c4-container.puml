@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Start a prototype
+
+Person(owner, "Owner")
+Container(script, "create.mjs", "Node", "Validates, copies, commits")
+ContainerDb(kit, "Kit", "Files in quinntyne-run", "Installer, skills, starter")
+ContainerDb(project, "Prototype project", "Git repository in ~~/projects", "Code and idea")
+System_Ext(gh, "GitHub")
+Container(site, "Installed site", "Gateway route", "Serves the build")
+Rel(owner, script, "Runs")
+Rel(script, kit, "Reads")
+Rel(script, project, "Writes")
+Rel(script, gh, "Pushes", "gh, git")
+Rel(script, site, "Deploys")
+@enduml

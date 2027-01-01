@@ -1,0 +1,23 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Announce the race — Use without a mouse or sight
+
+box "Frontend — Screens" #E0F2FE
+  participant "raceScreen" as screen
+end box
+box "Frontend — Race" #ECFDF3
+  participant "Race" as race
+end box
+participant "Assistive technology" as at
+screen -> race : advance(now, speed)
+race --> screen : phase, count, places
+alt countdown, GO or finish
+  screen -> at : assertive region (L2-037)
+else place, lap or lost band
+  screen -> at : status region, waits
+end
+@enduml

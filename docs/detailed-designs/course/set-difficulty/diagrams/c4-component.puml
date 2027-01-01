@@ -1,0 +1,16 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Set the difficulty
+Container_Boundary(web, "Web app") {
+  Component(settings, "settingsScreen", "Screen", "Thermometer")
+  Component(diff, "difficulty.ts", "Module", "boost, keep, read")
+  Component(race, "Race", "Class", "Applies the level")
+  Component(course, "courseScreen", "Screen", "Names the level")
+}
+ContainerDb(store, "Local storage", "Browser", "The level")
+Rel(settings, diff, "Sets")
+Rel(course, diff, "Reads")
+Rel(race, diff, "boost()")
+Rel(diff, store, "Reads and writes")
+@enduml

@@ -1,0 +1,31 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Class structure — Open the settings
+
+hide empty members
+
+interface Screen {
+  +element: HTMLElement
+  +leave(): void
+}
+class "main.ts" as Main <<module>> {
+  -current: Screen
+  -shown: () => Screen
+  +show(screen: () => Screen): void
+  +toSettings(): void
+}
+class settingsScreen <<function>> {
+  +settingsScreen(back: () => void): Screen
+}
+class goalCard <<function>> {
+  +goalCard(set: () => void): HTMLElement
+}
+Main --> Screen : holds the current one
+Main ..> settingsScreen : calls
+settingsScreen ..> Screen : returns
+goalCard ..> Main : set is toSettings
+@enduml

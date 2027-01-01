@@ -1,0 +1,16 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Run the Prototype Development workflow
+
+Person(owner, "Owner")
+System_Boundary(repo, "quinntyne-run repository") {
+  Container(build, "build-workflow.mjs", "Node", "Prompts and questions")
+  ContainerDb(json, "Workflow file", "JSON in docs/workflows", "Generated definition")
+}
+System_Ext(tutti, "Tutti", "Templates and agent runs")
+Rel(owner, build, "Runs npm run workflow:publish")
+Rel(build, json, "Writes")
+Rel(build, tutti, "Saves the template", "HTTPS")
+Rel(owner, tutti, "Runs the workflow")
+@enduml

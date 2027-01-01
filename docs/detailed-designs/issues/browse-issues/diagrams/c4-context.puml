@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System Context — Browse the issues
+
+Person(owner, "Owner", "Reads and tracks issues")
+System(view, "Issues viewer", "Local web page over docs/")
+System_Ext(docs, "Repository docs", "Markdown files")
+Rel(owner, view, "Browses")
+Rel(view, docs, "Reads")
+@enduml

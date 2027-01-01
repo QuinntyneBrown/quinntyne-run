@@ -1,0 +1,41 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Class structure — Connect a band
+
+abstract class Band {
+  +name: string
+  +simulated: boolean
+  +state: BandState
+  +connect(): Promise<ConnectResult>
+  +disconnect(): void
+  +read(now): BandReading
+  +onMessage(listener): () => void
+}
+class FitProBand {
+  +searchAll: boolean
+  -session: number
+  -open(session): Promise<boolean>
+  -ready(battery): void
+}
+class BandLink {
+  +name: string
+  +connect(onData, onLost): Promise<number|null>
+  +write(data): Promise<void>
+  +close(): void
+}
+class BandReading {
+  speed
+  cadence
+  heartRate
+  steps
+  calories
+  battery
+}
+Band <|-- FitProBand
+FitProBand o-- "0..1" BandLink
+Band ..> BandReading : gives
+@enduml

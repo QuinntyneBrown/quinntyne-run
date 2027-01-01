@@ -1,0 +1,26 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Keep the screen awake
+actor "Racer" as racer
+box "Frontend — Screens" #E0F2FE
+participant "raceScreen" as screen
+participant "navigator.wakeLock" as browser
+end box
+box "Frontend — Race" #ECFDF3
+participant "Race" as race
+end box
+racer -> screen : press "I'm ready"
+screen -> browser : request('screen')
+screen -> race : startCountdown(now)
+alt granted
+  browser --> screen : lock
+else refused or unsupported
+  browser --> screen : ignored, race runs (L2-039)
+end
+racer -> screen : leave, or result follows
+screen -> browser : release()
+@enduml

@@ -1,0 +1,41 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Class structure — Race the field
+hide empty members
+class Race {
+  +lap: number
+  +laps: number
+  +splits: number[]
+  +standings(): Runner[]
+  +rank(): number
+  -rivalSpeed(rival): number
+}
+class Runner <<interface>> {
+  name
+  distance
+  time: number | null
+}
+class RivalRunner <<interface>> {
+  rival: Rival
+  form: number
+  wave: number
+}
+class Rival <<interface>> {
+  name, color
+  pace: number
+  kick: number
+}
+class "race.ts" as Mod <<module>> {
+  SPLIT_METRES = 100
+  lapTimes(splits, lapMetres): number[]
+}
+Race *-- "1" Runner : you
+Race *-- "7" RivalRunner
+Runner <|-- RivalRunner
+RivalRunner --> Rival
+Race ..> Mod
+@enduml

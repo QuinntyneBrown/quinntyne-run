@@ -1,0 +1,30 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Class structure — Use without a mouse or sight
+
+hide empty members
+
+class raceScreen <<function>> {
+  -call(word, kind): void
+  -news(words, kind): void
+  -keys(event: KeyboardEvent): void
+}
+class settingsScreen <<function>>
+class bandScreen <<function>>
+class CourseMap {
+  +canvas: HTMLCanvasElement
+}
+class YouTubePlayer {
+  -load(host, title): Promise<void>
+}
+class soundDialog <<function>> {
+  +element: HTMLDialogElement
+}
+raceScreen --> CourseMap
+raceScreen --> soundDialog
+raceScreen ..> YouTubePlayer : through RaceMusic
+@enduml

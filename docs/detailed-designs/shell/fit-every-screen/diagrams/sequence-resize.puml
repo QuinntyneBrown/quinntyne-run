@@ -1,0 +1,25 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Resize — Fit every screen
+
+participant "Browser" as browser
+box "Frontend — Screens" #E0F2FE
+  participant "styles.css" as css
+end box
+box "Frontend — World" #F4EBFF
+  participant "World" as world
+  participant "CourseMap" as map
+end box
+browser -> css : new screen size or orientation
+css -> css : root text size (L2-035)
+css -> css : pick the layout (L2-034)
+css --> browser : new layout
+browser -> world : ResizeObserver
+world -> world : fit()
+browser -> map : next frame
+map -> map : draw() sharpens the canvas
+@enduml

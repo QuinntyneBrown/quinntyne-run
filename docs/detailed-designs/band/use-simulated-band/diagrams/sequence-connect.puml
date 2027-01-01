@@ -1,0 +1,24 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Sequence — Connect the simulated band
+
+actor "Racer" as r
+box "Frontend — Screens" #E0F2FE
+  participant "bandScreen" as s
+end box
+box "Frontend — Band" #D1FADF
+  participant "SimulatedBand" as b
+end box
+
+r -> s : Press “Use a simulated band” (L2-007)
+s -> b : connect()
+b --> s : "connected" after 900 ms
+loop every second
+  b -> b : send(): steps, heart, calories, battery; no speed
+  b --> s : message
+end
+@enduml

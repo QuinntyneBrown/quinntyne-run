@@ -1,0 +1,21 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Review a result
+
+Container_Boundary(web, "Web app") {
+  Component(race, "Race screen", "race-screen.ts", "Builds and saves the result")
+  Component(result, "Result screen", "result-screen.ts", "Verdict, field, numbers, laps")
+  Component(history, "History", "history.ts", "Stores and reads results")
+  Component(board, "Leaderboard", "leaderboard.ts", "Ten fastest of the kind")
+  Component(model, "Race", "race.ts", "Standings and lap times")
+}
+ContainerDb(store, "Local storage", "Browser")
+Rel(race, history, "best, save")
+Rel(race, model, "finishField")
+Rel(race, result, "Passes result and standings")
+Rel(result, history, "results")
+Rel(result, board, "Adds")
+Rel(result, model, "lapTimes")
+Rel(history, store, "Reads and writes")
+@enduml

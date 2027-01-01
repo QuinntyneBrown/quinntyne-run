@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Fit every screen
+
+Person(racer, "Racer", "Runs with the band")
+System(run, "Quinntyne Run", "Browser app with no backend")
+System_Ext(browser, "Browser", "Screen size and full screen")
+Rel(racer, run, "Races on any screen in")
+Rel(run, browser, "Asks for full screen and size")
+@enduml

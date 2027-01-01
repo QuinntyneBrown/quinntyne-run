@@ -1,0 +1,45 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Class structure — Watch the race
+hide empty members
+class World {
+  +show(view: View)
+  +draw(seconds)
+  +dispose()
+  -fit()
+}
+class CameraRig {
+  +camera: PerspectiveCamera
+  +fit(aspect)
+  +show(view)
+  +follow(course, distance, position, seconds)
+}
+class Figure {
+  +group: THREE.Group
+  +animate(seconds, speed)
+}
+class CourseMap {
+  +canvas: HTMLCanvasElement
+  +draw(runners)
+  -sharpen()
+}
+class "scenery.ts" as Scen <<module>> {
+  ROAD_WIDTH = 10.5
+  buildScenery(course): Group
+}
+enum View {
+  Chase
+  Side
+  Sky
+}
+World *-- CameraRig
+World *-- "8" Figure
+World ..> Scen
+CameraRig --> View
+World --> Race
+CourseMap --> Course
+@enduml

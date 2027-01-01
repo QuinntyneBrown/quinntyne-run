@@ -1,0 +1,37 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Behaviour — Review a result
+actor Racer
+box "Frontend — Screens" #E0F2FE
+  participant "race-screen" as rs
+  participant "result-screen" as res
+end box
+box "Frontend — Race" #ECFDF3
+  participant "Race" as race
+end box
+box "Frontend — Browser storage" #FFF4E5
+  participant "history" as hist
+end box
+
+rs -> hist : best(courseId, laps, simulated) at the start (L2-025)
+Racer -> rs : Crosses the line
+rs -> race : rank()
+rs -> hist : save(result)
+alt storage refuses
+  hist --> rs : nothing kept, the result still shows
+end
+opt real band
+  rs -> rs : award(), recordsBroken()
+end
+... 4 seconds ...
+rs -> race : finishField()
+race --> rs : standings with every time (L2-016)
+rs -> res : resultScreen(result, standings, before, awards)
+res -> hist : results(courseId, laps, simulated)
+hist --> res : last six, newest first (L2-025)
+res --> Racer : Place, time, field, your run, laps (L2-024)
+@enduml

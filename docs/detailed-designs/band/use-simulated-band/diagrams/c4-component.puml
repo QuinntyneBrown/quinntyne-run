@@ -1,0 +1,15 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Use a simulated band
+
+Container_Boundary(web, "Web app") {
+  Component(screen, "bandScreen", "Screen", "Offers the simulated band")
+  Component(race, "raceScreen", "Screen", "Simulator buttons and keys")
+  Component(sim, "SimulatedBand", "Band", "Made-up readings each second")
+  Component(base, "Band / StepTracker", "Classes", "Speed from its steps")
+}
+Rel(screen, sim, "connect()")
+Rel(race, sim, "effort, harder, easier")
+Rel(sim, base, "gotTotals, gotHeartRate, gotBattery")
+@enduml

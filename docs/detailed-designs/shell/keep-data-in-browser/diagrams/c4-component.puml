@@ -1,0 +1,20 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Keep data in the browser
+
+System_Ext(youtube, "YouTube", "Music only")
+Container_Boundary(web, "Web app") {
+  Component(screens, "Screens", "TypeScript", "Show data and say when it is not kept")
+  Component(progress, "progress modules", "TypeScript", "Results, days, badges, body")
+  Component(choices, "Choice modules", "TypeScript", "Level, laps, sound")
+  Component(player, "YouTubePlayer", "TypeScript", "The one outside request")
+}
+ContainerDb(store, "Local storage", "Browser")
+Rel(screens, progress, "Calls")
+Rel(screens, choices, "Calls")
+Rel(screens, player, "Plays through RaceMusic")
+Rel(progress, store, "Reads and writes")
+Rel(choices, store, "Reads and writes")
+Rel(player, youtube, "Loads from")
+@enduml

@@ -1,0 +1,9 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Open the settings
+
+Person(racer, "Racer", "Runs with the band")
+System(run, "Quinntyne Run", "Browser app with no backend")
+Rel(racer, run, "Opens and closes the settings in")
+@enduml

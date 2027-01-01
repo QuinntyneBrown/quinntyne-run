@@ -1,0 +1,15 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Reach a goal weight
+
+Container_Boundary(web, "Web app") {
+  Component(settings, "Settings screen", "settings-screen.ts", "Goal form and progress")
+  Component(body, "Body", "body.ts", "WeightGoal")
+  Component(stats, "Stats", "stats.ts", "towardsGoal, isUnderweight")
+}
+ContainerDb(store, "Local storage", "Browser")
+Rel(settings, body, "keepBody")
+Rel(settings, stats, "Progress and advice")
+Rel(body, store, "Reads and writes")
+@enduml

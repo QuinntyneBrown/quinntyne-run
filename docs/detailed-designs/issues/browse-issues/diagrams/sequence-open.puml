@@ -1,0 +1,29 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Sequence — Open a document
+
+actor "Owner" as o
+box "Frontend — Viewer page" #E0F2FE
+  participant "index.html" as p
+end box
+box "Backend — Viewer server" #D1FADF
+  participant "handler" as h
+end box
+database "docs/" as d
+
+o -> p : follow a link to a .md file
+p -> h : GET /api/doc?path=...
+h -> h : resolveContained() (L2-051)
+alt not .md, outside docs/ or missing
+  h --> p : 400
+else inside docs/
+  h -> d : read
+  h --> p : content
+  p --> o : formatted or raw, HTML shown as text (L2-051)
+end
+note over h : Any method but GET or HEAD is 405 (L2-051)
+@enduml

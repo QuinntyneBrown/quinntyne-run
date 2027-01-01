@@ -1,0 +1,19 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Fit every screen
+
+Person(racer, "Racer", "Runs with the band")
+System_Ext(browser, "Browser", "Fullscreen API, media queries")
+Container_Boundary(web, "Web app") {
+  Component(css, "styles.css", "CSS", "Root text size and layouts")
+  Component(main, "main.ts", "TypeScript", "Places the button on each screen")
+  Component(full, "fullscreenButton", "UI part", "Enter and exit")
+  Component(world, "World, CourseMap", "Canvas", "Redraw at the new size")
+}
+Rel(racer, full, "Presses")
+Rel(main, full, "Moves to the screen")
+Rel(full, browser, "Requests and exits full screen")
+Rel(browser, css, "Applies by screen size")
+Rel(browser, world, "Reports new size")
+@enduml

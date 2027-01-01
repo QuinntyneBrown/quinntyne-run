@@ -1,0 +1,21 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Derive speed from steps
+
+Container_Boundary(web, "Web app") {
+  Component(band, "Band", "Class", "Gives BandReading")
+  Component(track, "StepTracker", "Class", "Rate, speed, metres")
+  Component(stride, "strideFor", "Function", "Step length from height")
+  Component(follow, "StepFollower", "Class", "Matches race distance to steps")
+  Component(race, "raceScreen", "Screen", "Moves the race")
+  Component(set, "settingsScreen", "Screen", "Shows step lengths")
+  Component(main, "main.ts", "Module", "Sets the stride")
+}
+Rel(band, track, "Feeds step counts")
+Rel(main, stride, "Calls")
+Rel(main, band, "Sets stride")
+Rel(set, stride, "Calls")
+Rel(race, band, "read()")
+Rel(race, follow, "speed(reading, covered)")
+@enduml

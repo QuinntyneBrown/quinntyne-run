@@ -1,0 +1,33 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Behaviour — Start a prototype
+actor Owner
+box "Backend — Creation script" #D1FADF
+  participant "create.mjs" as c
+end box
+box "Backend — Project files" #FFF4E5
+  participant "Prototype folder" as p
+end box
+box "Backend — GitHub and site" #D1FADF
+  participant "GitHub" as g
+  participant "deploy-local" as d
+end box
+
+Owner -> c : name, title, idea, visibility (L2-049)
+alt bad input, or a clash
+  c --> Owner : Reason, nothing changed
+else
+  c -> p : git init, prototype.json
+  c -> p : copy kit and starter, build, commit
+  opt private or public
+    c -> g : repo create, push
+    c -> g : ls-remote, compare with HEAD
+  end
+  c -> d : install
+  d --> Owner : https://name.local
+end
+@enduml

@@ -1,0 +1,13 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Open the settings
+
+Person(racer, "Racer", "Runs with the band")
+System_Boundary(run, "Quinntyne Run") {
+  Container(web, "Web app", "TypeScript, Vite, Three.js", "Screens, race and 3D view")
+  ContainerDb(store, "Local storage", "Browser", "Everything the app keeps")
+}
+Rel(racer, web, "Presses Settings and Done", "Touch, mouse, keyboard")
+Rel(web, store, "Reads and keeps settings")
+@enduml

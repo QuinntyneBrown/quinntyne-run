@@ -1,0 +1,29 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Full screen — Fit every screen
+
+actor Racer
+box "Frontend — Screens" #E0F2FE
+  participant "main.ts" as main
+  participant "fullscreenButton" as button
+end box
+participant "Browser" as browser
+main -> button : fullscreenButton()
+alt browser allows full screen (L2-036)
+  button --> main : button
+  Racer -> button : press
+  button -> browser : requestFullscreen()
+  browser --> button : fullscreenchange
+  button --> Racer : “Exit full screen”
+  Racer -> browser : Esc
+  browser --> button : fullscreenchange
+  button --> Racer : “Full screen”
+else not allowed
+  button --> main : null
+  main --> Racer : no button
+end
+@enduml

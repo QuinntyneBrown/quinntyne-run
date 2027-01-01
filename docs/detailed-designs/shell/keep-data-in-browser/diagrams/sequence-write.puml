@@ -1,0 +1,27 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Write — Keep data in the browser
+
+actor Racer
+box "Frontend — Screens" #E0F2FE
+  participant "settingsScreen" as screen
+end box
+box "Frontend — Browser storage" #FFF4E5
+  participant "keepBody" as keep
+  database "Local storage" as store
+end box
+Racer -> screen : press “Save”
+screen -> keep : keepBody(body)
+keep -> store : setItem(KEY, JSON)
+alt stored (L2-041: nowhere else)
+  keep --> screen : true
+  screen --> Racer : “Saved.”
+else blocked or full (L2-040)
+  keep --> screen : false
+  screen --> Racer : “This browser could not keep it.”
+end
+@enduml

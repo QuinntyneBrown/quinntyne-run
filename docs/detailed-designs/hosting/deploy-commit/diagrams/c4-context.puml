@@ -1,0 +1,13 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Deploy a commit
+
+Person(owner, "Owner", "Owns the computer")
+System(deploy, "Deploy scripts", "Build and install one commit")
+System_Ext(git, "Git repository", "Commits and hooks")
+System(site, "Installed site", "https://run.local")
+Rel(owner, git, "Commits to main")
+Rel(git, deploy, "Starts through hooks")
+Rel(deploy, site, "Updates and checks")
+@enduml

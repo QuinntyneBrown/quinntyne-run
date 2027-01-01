@@ -1,0 +1,23 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title The level in a race
+box "Frontend — Screens" #E0F2FE
+participant "raceScreen" as screen
+end box
+box "Frontend — Race" #ECFDF3
+participant "difficulty.ts" as diff
+participant "Race" as race
+end box
+screen -> diff : keptLevel()
+diff --> screen : level
+screen -> race : new Race(course, level, laps)
+loop every step of the race
+  race -> diff : boost(level)
+  diff --> race : 1 + level x 0.05
+  race -> race : rival speed (L2-014)
+end
+@enduml

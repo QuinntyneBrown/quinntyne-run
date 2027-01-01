@@ -1,0 +1,37 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Play from GO
+box "Frontend — Screens" #E0F2FE
+participant "raceScreen" as screen
+end box
+box "Frontend — Sound" #F4EBFF
+participant "RaceMusic" as music
+participant "YouTubePlayer" as player
+end box
+participant "YouTube" as yt
+screen -> music : choose(keptChoice())
+alt No music
+  note right of music : nothing is fetched (L2-029)
+else a song
+  music -> player : new YouTubePlayer(song)
+  player -> yt : load script and video
+end
+screen -> music : start() at GO
+music -> player : play()
+alt plays within 10 s
+  yt --> player : playing
+  player --> music : playing(), clear message
+  loop song ends
+    player -> yt : seek to 0 and play (L2-029)
+  end
+else error, load failure or 10 s pass
+  player --> music : failed()
+  music --> screen : "YouTube can't play"
+  note right of screen : dialog and news say so,\nthe race goes on (L2-030)
+end
+screen -> music : stop() when the screen closes
+@enduml

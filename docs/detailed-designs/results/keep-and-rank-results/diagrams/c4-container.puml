@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Keep and rank results
+
+Person(racer, "Racer")
+System_Boundary(qr, "Quinntyne Run") {
+  Container(web, "Web app", "TypeScript, Vite, Three.js", "Saves results and draws leaderboards")
+  ContainerDb(store, "Local storage", "Browser", "quinntyne-run.results")
+}
+
+Rel(racer, web, "Uses")
+Rel(web, store, "Reads and writes", "JSON")
+@enduml

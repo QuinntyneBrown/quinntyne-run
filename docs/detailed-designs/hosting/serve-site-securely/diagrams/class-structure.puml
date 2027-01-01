@@ -1,0 +1,25 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Class structure — Serve the site securely
+
+hide empty members
+
+class "route.mjs" as Route <<module>> {
+  -HOST: string
+  -LOCAL: Set
+  -ROOT: string
+  -TYPES: object
+  +routeQuinntyneRun(req, res): boolean
+  -serve(req, res): Promise
+}
+class "serve-windows.mjs" as Win <<script>> {
+  -ADDRESS: string
+}
+class "gateway.mjs" as Gateway <<shared>>
+Win ..> Route : imports
+Gateway ..> Route : imports at start
+@enduml

@@ -1,0 +1,22 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Choose a course
+Container_Boundary(web, "Web app") {
+  Component(screen, "courseScreen", "Screen", "Cards, laps, back")
+  Component(courses, "COURSES", "Data", "Closed loops")
+  Component(laps, "laps.ts", "Module", "Offered and kept laps")
+  Component(map, "CourseMap", "Canvas", "Course from above")
+  Component(hist, "history.ts", "Module", "Best time")
+  Component(level, "difficulty.ts", "Module", "Kept level")
+}
+ContainerDb(store, "Local storage", "Browser", "Laps, results, level")
+Rel(screen, courses, "Lists")
+Rel(screen, laps, "Reads and keeps")
+Rel(screen, map, "Draws")
+Rel(screen, hist, "Asks for best")
+Rel(screen, level, "Reads")
+Rel(laps, store, "Reads and writes")
+Rel(hist, store, "Reads")
+Rel(level, store, "Reads")
+@enduml

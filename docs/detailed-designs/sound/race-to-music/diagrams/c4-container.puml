@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Race to music
+Person(racer, "Racer", "Runs the race")
+System_Boundary(sys, "Quinntyne Run") {
+  Container(web, "Web app", "TypeScript, Vite, Three.js", "Screens, race, band and 3D view")
+  ContainerDb(store, "Local storage", "Browser", "The sound choice")
+}
+System_Ext(yt, "YouTube", "Player and songs")
+Rel(racer, web, "Uses")
+Rel(web, store, "Reads and writes")
+Rel(web, yt, "Loads player and song")
+@enduml

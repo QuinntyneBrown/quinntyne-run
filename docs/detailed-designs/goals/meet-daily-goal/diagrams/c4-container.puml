@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Meet the daily goal
+
+Person(racer, "Racer")
+System_Boundary(qr, "Quinntyne Run") {
+  Container(web, "Web app", "TypeScript, Vite, Three.js", "Counts distance and shows the goal card")
+  ContainerDb(store, "Local storage", "Browser", "Days and daily goal")
+}
+
+Rel(racer, web, "Uses")
+Rel(web, store, "Reads and writes", "JSON")
+@enduml

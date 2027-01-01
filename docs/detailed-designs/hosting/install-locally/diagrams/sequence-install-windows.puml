@@ -1,0 +1,29 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Install on Windows — Install at run.local
+
+actor Owner
+box "Backend — Installer" #D1FADF
+  participant "deploy-local.ps1" as win
+end box
+box "Backend — Windows" #FFF4E5
+  participant "Task Scheduler" as task
+  participant "hosts file" as hosts
+end box
+Owner -> win : npm run deploy:local
+alt no Tutti authority (L2-044)
+  win --> Owner : stops and says so
+else present
+  win -> win : build, Update-Certificate
+  win -> task : register at sign-in, start
+  opt name not yet listed
+    win -> Owner : ask for an administrator
+    win -> hosts : add 127.0.0.2 run.local
+  end
+  win --> Owner : https://run.local is up
+end
+@enduml

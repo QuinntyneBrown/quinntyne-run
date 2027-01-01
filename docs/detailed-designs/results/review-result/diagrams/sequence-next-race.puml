@@ -1,0 +1,31 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Behaviour — Review a result
+actor Racer
+box "Frontend — Screens" #E0F2FE
+  participant "result-screen" as res
+  participant "main" as main
+end box
+box "Frontend — Band" #D1FADF
+  participant "Band" as band
+end box
+
+alt Race again
+  Racer -> res : Presses Race again
+  res -> main : again()
+  main -> band : state
+  alt off or failed
+    main --> Racer : Connect your band (L2-001)
+  else connected
+    main --> Racer : Start line of the same course
+  end
+else Choose a course
+  Racer -> res : Presses Choose a course
+  res -> main : courses()
+  main --> Racer : Course screen
+end
+@enduml

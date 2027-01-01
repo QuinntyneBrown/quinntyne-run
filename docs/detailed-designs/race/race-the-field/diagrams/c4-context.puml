@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System Context — Race the field
+Person(racer, "Racer", "Runs the race")
+System(app, "Quinntyne Run", "Browser app with no backend")
+System_Ext(band, "Smart band", "FitPro over Web Bluetooth")
+Rel(racer, app, "Uses")
+Rel(app, band, "Reads steps")
+@enduml

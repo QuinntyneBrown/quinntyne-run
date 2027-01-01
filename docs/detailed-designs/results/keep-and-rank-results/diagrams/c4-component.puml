@@ -1,0 +1,20 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Keep and rank results
+
+Container_Boundary(web, "Web app") {
+  Component(race, "Race screen", "race-screen.ts", "Saves a finished race")
+  Component(course, "Course screen", "course-screen.ts", "Best time and leaderboard")
+  Component(result, "Result screen", "result-screen.ts", "Leaderboard with this race")
+  Component(board, "Leaderboard", "leaderboard.ts", "Renders ten rows")
+  Component(history, "History", "history.ts", "save, fastest, best")
+}
+ContainerDb(store, "Local storage", "Browser")
+Rel(race, history, "save")
+Rel(course, history, "best")
+Rel(course, board, "Adds")
+Rel(result, board, "Adds")
+Rel(board, history, "fastest")
+Rel(history, store, "Reads and writes")
+@enduml

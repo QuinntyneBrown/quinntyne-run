@@ -1,0 +1,26 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Behaviour — Run the Prototype Development workflow
+actor Owner
+box "Backend — Tutti" #D1FADF
+  participant "Workflow run" as w
+  participant "Step agent" as a
+end box
+box "Backend — Prototype project" #D1FADF
+  participant "Repository and local site" as p
+end box
+
+Owner -> w : Answers the questions, idea required (L2-048)
+w -> a : Set up
+a -> p : create.mjs
+loop Build, Experience, Screens
+  w -> a : Start step, not after minute 52
+  a -> p : npm run clock, work until minute 30, 44 or 55
+  a -> p : commit, push, deploy:local, check /version.txt
+end
+a --> Owner : Address, how to play, what is weak
+@enduml

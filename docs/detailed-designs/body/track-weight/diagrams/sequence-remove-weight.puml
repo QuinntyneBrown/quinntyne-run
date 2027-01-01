@@ -1,0 +1,25 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Behaviour — Track weight
+actor Racer
+box "Frontend — Screens" #E0F2FE
+  participant "settings-screen" as ss
+end box
+box "Frontend — Browser storage" #FFF4E5
+  participant "body" as b
+end box
+
+Racer -> ss : Remove on one row (L2-032)
+ss -> b : keepBody(without that day)
+b --> ss : kept or not
+ss -> ss : showProgress()
+alt no weigh-in left
+  ss --> Racer : Weight section hidden
+else
+  ss --> Racer : New change and list
+end
+@enduml

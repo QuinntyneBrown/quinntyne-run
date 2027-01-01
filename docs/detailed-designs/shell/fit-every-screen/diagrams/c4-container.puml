@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Fit every screen
+
+Person(racer, "Racer", "Runs with the band")
+System_Boundary(run, "Quinntyne Run") {
+  Container(web, "Web app", "TypeScript, Vite, Three.js", "Screens, race and 3D view")
+  ContainerDb(store, "Local storage", "Browser", "Everything the app keeps")
+}
+System_Ext(browser, "Browser", "Media queries, Fullscreen API")
+Rel(racer, web, "Views and presses")
+Rel(web, browser, "Lays out in, and fills the screen of")
+@enduml

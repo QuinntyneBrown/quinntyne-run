@@ -1,0 +1,15 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Derive speed from steps
+
+Person(racer, "Racer", "Runs with the band on")
+System_Boundary(q, "Quinntyne Run") {
+  Container(web, "Web app", "TypeScript, Vite, Three.js", "Screens, race and band")
+  ContainerDb(ls, "Local storage", "Browser", "Results and settings")
+}
+System_Ext(band, "Smart band", "FitPro over Web Bluetooth")
+Rel(racer, web, "Uses")
+Rel(web, band, "Step counts", "Web Bluetooth")
+Rel(web, ls, "Reads height")
+@enduml

@@ -1,0 +1,25 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Behaviour — Keep and rank results
+box "Frontend — Screens" #E0F2FE
+  participant "race-screen" as rs
+end box
+box "Frontend — Browser storage" #FFF4E5
+  participant "history" as hist
+  database "Local storage" as ls
+end box
+
+rs -> hist : save(result) at the line (L2-027)
+hist -> ls : read quinntyne-run.results
+ls --> hist : kept results
+hist -> hist : worthKeeping(all + result)
+note right: over 1000, keep the latest\nand every leaderboard entry
+hist -> ls : write
+alt storage full or blocked
+  ls --> hist : error, ignored (L2-040)
+end
+@enduml

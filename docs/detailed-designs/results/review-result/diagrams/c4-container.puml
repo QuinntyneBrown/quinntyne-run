@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Review a result
+
+Person(racer, "Racer")
+System_Boundary(qr, "Quinntyne Run") {
+  Container(web, "Web app", "TypeScript, Vite, Three.js", "Builds and shows the result")
+  ContainerDb(store, "Local storage", "Browser", "Results")
+}
+
+Rel(racer, web, "Uses")
+Rel(web, store, "Reads and writes", "JSON")
+@enduml

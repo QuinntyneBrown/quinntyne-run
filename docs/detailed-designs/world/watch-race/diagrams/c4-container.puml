@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Watch the race
+Person(racer, "Racer", "Runs the race")
+System_Boundary(sys, "Quinntyne Run") {
+  Container(web, "Web app", "TypeScript, Vite, Three.js", "Screens, race, band and 3D view")
+}
+Rel(racer, web, "Uses")
+@enduml

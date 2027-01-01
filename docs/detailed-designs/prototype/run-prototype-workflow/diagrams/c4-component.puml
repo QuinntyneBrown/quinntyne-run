@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Run the Prototype Development workflow
+
+Container_Boundary(build, "build-workflow.mjs") {
+  Component(q, "QUESTIONS", "Array", "Wizard questions")
+  Component(p, "Prompts", "Strings", "SETUP, BUILD, FEEL, SCREENS")
+  Component(def, "definition", "Object", "Cards, limits, parameters")
+  Component(pub, "Publish", "fetch", "Session, then template")
+}
+System_Ext(tutti, "Tutti", "API")
+Rel(def, q, "Includes")
+Rel(def, p, "Includes")
+Rel(pub, def, "Sends")
+Rel(pub, tutti, "Calls", "HTTPS")
+@enduml

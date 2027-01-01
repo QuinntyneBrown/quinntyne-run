@@ -1,0 +1,28 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Class structure — Set the difficulty
+hide empty members
+class "difficulty.ts" as Diff <<module>> {
+  TOP_LEVEL = 10
+  boost(level): number
+  keptLevel(): number
+  keepLevel(level): boolean
+}
+class Race {
+  +level: number {readOnly}
+  -rivalSpeed(rival): number
+}
+class Rival <<interface>> {
+  name, color
+  pace: number
+  kick: number
+}
+class settingsScreen <<function>>
+settingsScreen ..> Diff
+Race ..> Diff : boost
+Race --> "7" Rival
+@enduml

@@ -1,0 +1,19 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Install at run.local
+
+Person(owner, "Owner", "Owns the computer")
+System_Boundary(mac, "Installed on this computer") {
+  Container(script, "Installer", "bash or PowerShell", "Install and remove")
+  Container(server, "Server", "Node", "Gateway route or own server")
+  ContainerDb(files, "App folder", "Files", "wwwroot, route, certificate")
+}
+System_Ext(tutti, "Tutti", "Authority and gateway")
+System_Ext(os, "Operating system", "Names and sign-in")
+Rel(owner, script, "Runs")
+Rel(script, files, "Writes")
+Rel(script, tutti, "Uses")
+Rel(script, os, "Registers")
+Rel(server, files, "Serves")
+@enduml

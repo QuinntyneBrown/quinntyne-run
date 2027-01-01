@@ -1,0 +1,15 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Browse the issues
+
+Person(owner, "Owner", "Reads and tracks issues")
+System_Boundary(v, "Issues viewer") {
+  Container(page, "index.html", "HTML and JavaScript", "List and document view")
+  Container(srv, "server.mjs", "Node", "Serves 127.0.0.1:4321")
+}
+ContainerDb(docs, "docs/", "Markdown files", "Issues and documents")
+Rel(owner, page, "Browses")
+Rel(page, srv, "Fetches, listens", "HTTP")
+Rel(srv, docs, "Reads and watches")
+@enduml

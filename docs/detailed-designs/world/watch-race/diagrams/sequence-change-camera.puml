@@ -1,0 +1,26 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Change camera
+actor "Racer" as racer
+box "Frontend — Screens" #E0F2FE
+participant "raceScreen" as screen
+participant "Sound dialog" as sound
+end box
+box "Frontend — World" #F4EBFF
+participant "World" as world
+participant "CameraRig" as rig
+end box
+racer -> screen : press a camera button or 1, 2, 3
+alt Sound dialog open
+  screen -> sound : keys stay with the dialog (L2-037)
+else
+  screen -> world : show(view)
+  world -> rig : show(view)
+  screen -> racer : button marked (L2-022)
+end
+note over screen : the race is not affected
+@enduml

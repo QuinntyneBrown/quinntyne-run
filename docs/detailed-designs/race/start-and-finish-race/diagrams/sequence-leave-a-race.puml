@@ -1,0 +1,27 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Leave a race
+actor "Racer" as racer
+box "Frontend — Screens" #E0F2FE
+participant "raceScreen" as screen
+participant "main.ts" as main
+end box
+box "Frontend — World" #F4EBFF
+participant "World" as world
+end box
+box "Frontend — Sound" #F4EBFF
+participant "RaceMusic" as music
+end box
+racer -> screen : press "Leave race"
+screen -> main : quit()
+main -> screen : leave()
+screen -> screen : cancel frame loop and timer,\nrelease wake lock
+screen -> music : stop()
+screen -> world : dispose()
+note over screen : before the finish no result is saved (L2-020)
+main -> racer : course screen
+@enduml

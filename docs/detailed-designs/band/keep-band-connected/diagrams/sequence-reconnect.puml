@@ -1,0 +1,38 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Sequence — Get a lost band back
+
+box "Frontend — Screens" #E0F2FE
+  participant "raceScreen" as s
+end box
+box "Frontend — Band" #D1FADF
+  participant "FitProBand" as b
+  participant "StepTracker" as t
+end box
+participant "Smart band" as d
+
+d -> b : hangs up
+alt the band had sent data
+  b -> d : open() at once (L2-006)
+end
+alt that works
+  d --> b : ready, nothing is shown
+else it fails
+  b --> s : state "reconnecting"
+  s --> s : “Band lost. Reconnecting…” (L2-006)
+  loop wait 1, 2, 4, 8, then 15 s
+    b -> d : open()
+  end
+  alt band is back
+    d -> b : step count
+    b -> t : add(count): missed steps count if plausible (L2-006)
+    b --> s : state "connected"
+  else no race and 2 minutes pass
+    b --> s : state "failed" (L2-006)
+  end
+end
+@enduml

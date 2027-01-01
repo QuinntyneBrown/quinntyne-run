@@ -1,0 +1,9 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System Context — Use a simulated band
+
+Person(racer, "Racer", "Runs with the band on")
+System(app, "Quinntyne Run", "Includes a simulated band")
+Rel(racer, app, "Tries the app with no hardware")
+@enduml

@@ -1,0 +1,24 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Class structure — Keep the race going
+hide empty members
+class raceScreen <<function>> {
+  -wake: WakeLockSentinel
+  -gone: boolean
+  -advance(now)
+  +leave()
+}
+class Race {
+  +advance(now, yourSpeed)
+}
+class Band <<abstract>> {
+  +racing: boolean
+  +onMessage(listener): stop
+}
+raceScreen *-- Race
+raceScreen --> Band : listens
+@enduml

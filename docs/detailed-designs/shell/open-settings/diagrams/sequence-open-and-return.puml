@@ -1,0 +1,27 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Open and return — Open the settings
+
+actor Racer
+box "Frontend — Screens" #E0F2FE
+  participant "main.ts" as main
+  participant "Screen shown" as prev
+  participant "settingsScreen" as settings
+end box
+Racer -> main : press Settings (L2-033)
+main -> main : back = shown
+main -> prev : leave()
+main -> settings : settingsScreen(() => show(back))
+settings --> main : Screen
+main -> main : hide the Settings button
+Racer -> settings : press “Done”
+settings -> main : back()
+main -> settings : leave()
+main -> prev : back() builds it again
+prev --> main : Screen with the new settings
+main --> Racer : earlier screen
+@enduml

@@ -1,0 +1,25 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Sequence — Live refresh
+
+actor "Owner" as o
+box "Frontend — Viewer page" #E0F2FE
+  participant "index.html" as p
+end box
+box "Backend — Viewer server" #D1FADF
+  participant "handler" as h
+end box
+database "docs/" as d
+
+p -> h : GET /api/events
+h -> d : watch
+d -> h : a file changes
+h --> p : event: change
+p -> h : GET /api/issues
+h --> p : fresh list
+p --> o : page refreshes (L2-050)
+@enduml

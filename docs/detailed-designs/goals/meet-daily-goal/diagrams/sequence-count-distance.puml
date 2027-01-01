@@ -1,0 +1,28 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Behaviour — Meet the daily goal
+actor Racer
+box "Frontend — Screens" #E0F2FE
+  participant "race-screen" as rs
+end box
+box "Frontend — Browser storage" #FFF4E5
+  participant "days" as d
+end box
+
+rs -> d : keptGoal(), keptDays() at the start
+loop each 100 m on the real band
+  rs -> d : addMetres(metres since last time) (L2-052)
+end
+opt today's distance reaches the goal
+  rs --> Racer : Daily goal met. Well done! and a tone
+end
+alt finished
+  rs -> d : addMetres(rest, up to the race length)
+else left early or page closed
+  rs -> d : addMetres(rest) on leave or pagehide
+end
+@enduml

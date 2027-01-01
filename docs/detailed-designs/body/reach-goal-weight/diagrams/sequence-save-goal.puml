@@ -1,0 +1,31 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Behaviour — Reach a goal weight
+actor Racer
+box "Frontend — Screens" #E0F2FE
+  participant "settings-screen" as ss
+end box
+box "Frontend — Browser storage" #FFF4E5
+  participant "body" as b
+end box
+
+Racer -> ss : Save goal weight
+alt no saved weight
+  ss --> Racer : Save your weight first (L2-054)
+else goal not below or out of limits
+  ss --> Racer : Enter a goal below your weight now
+else date today or earlier
+  ss --> Racer : Pick a date after today.
+else valid
+  ss -> b : keepBody(goal, same start if same weight)
+  ss --> Racer : Saved.
+end
+opt Remove
+  Racer -> ss : Remove
+  ss -> b : keepBody(goal: null)
+end
+@enduml

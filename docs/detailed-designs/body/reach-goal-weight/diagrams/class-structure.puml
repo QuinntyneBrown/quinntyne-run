@@ -1,0 +1,27 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Class structure — Reach a goal weight
+
+class Body {
+  heightCm: number | null
+  weights: Weight[]
+  goal: WeightGoal | null
+}
+class WeightGoal {
+  kg: number
+  by: string
+  fromKg: number
+  fromDay: string
+}
+class stats <<module>> {
+  towardsGoal(goal, kg): number
+  bmi(kg, heightCm): number
+  isUnderweight(kg, heightCm): boolean
+}
+Body *-- "0..1" WeightGoal
+stats ..> WeightGoal : measures
+@enduml

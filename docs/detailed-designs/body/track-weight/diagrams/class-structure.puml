@@ -1,0 +1,29 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Class structure — Track weight
+
+class Body {
+  units: 'metric' | 'imperial'
+  heightCm: number | null
+  weights: Weight[]
+  goal: WeightGoal | null
+}
+class Weight {
+  day: string
+  kg: number
+}
+class body <<module>> {
+  keptBody(): Body
+  keepBody(body): boolean
+  today(now): string
+  weighed(weights, weight): Weight[]
+  lostKg(weights): number | null
+  within(value, limits): boolean
+}
+Body *-- "*" Weight
+body ..> Body : reads and writes
+@enduml

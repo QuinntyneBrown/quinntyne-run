@@ -1,0 +1,21 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Install at run.local
+
+System_Ext(tutti, "Tutti", "Authority, gateway.mjs")
+Container_Boundary(script, "Installer") {
+  Component(entry, "deploy.mjs", "Node", "Picks the script")
+  Component(mac, "deploy-local", "bash", "Mac install")
+  Component(win, "deploy-local.ps1", "PowerShell 7", "Windows install")
+  Component(route, "gateway-route.mjs", "Node", "Edits the gateway file")
+}
+System_Ext(os, "Operating system", "launchd, Task Scheduler, hosts")
+Rel(entry, mac, "Starts on a Mac")
+Rel(entry, win, "Starts on Windows")
+Rel(mac, route, "Runs")
+Rel(route, tutti, "Edits")
+Rel(mac, os, "Loads launch agent")
+Rel(win, os, "Registers task and name")
+Rel(win, tutti, "Signs with authority")
+@enduml

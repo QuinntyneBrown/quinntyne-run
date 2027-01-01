@@ -1,0 +1,23 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Remove — Install at run.local
+
+actor Owner
+box "Backend — Installer" #D1FADF
+  participant "deploy-local or\ndeploy-local.ps1" as script
+end box
+box "Backend — Computer" #FFF4E5
+  participant "gateway or task" as server
+  participant "name" as name
+  database "app folder" as files
+end box
+Owner -> script : npm run remove:local
+script -> server : remove route, or unregister task
+script -> name : unload agent, or edit hosts
+script -> files : delete build and certificate (L2-044)
+script --> Owner : removed
+@enduml

@@ -1,0 +1,13 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Start a prototype
+
+Person(owner, "Owner", "Or the Set up step")
+System(create, "create.mjs", "Scaffolds a prototype")
+System_Ext(gh, "GitHub", "Repository")
+System_Ext(site, "Local site", "https, name.local")
+Rel(owner, create, "Runs with name, title and idea")
+Rel(create, gh, "Creates and pushes to")
+Rel(create, site, "Installs")
+@enduml

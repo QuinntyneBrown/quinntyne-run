@@ -1,0 +1,30 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Draw a frame
+box "Frontend — Screens" #E0F2FE
+participant "raceScreen" as screen
+end box
+box "Frontend — Race" #ECFDF3
+participant "Race" as race
+end box
+box "Frontend — World" #F4EBFF
+participant "World" as world
+participant "CameraRig" as rig
+participant "CourseMap" as map
+end box
+screen -> race : advance(now)
+note right of race : slices of at most 0.1 s (L2-038)
+screen -> world : draw(seconds)
+world -> race : course, runners, you
+loop each runner
+  world -> world : place the Figure and animate
+end
+world -> rig : follow(course, distance, position)
+world -> world : render
+screen -> map : draw(standings)
+note right of map : racer drawn last, on top (L2-023)
+@enduml

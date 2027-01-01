@@ -1,0 +1,32 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Behaviour — Run the Prototype Development workflow
+actor Owner
+box "Backend — Publisher script" #D1FADF
+  participant "build-workflow.mjs" as b
+end box
+box "Backend — Workflow files" #FFF4E5
+  participant "Workflow file" as f
+end box
+box "Backend — Tutti" #D1FADF
+  participant "tutti.local API" as t
+end box
+
+Owner -> b : npm run workflow:publish (L2-048)
+b -> f : write the definition from the prompts
+b -> t : GET session
+t --> b : cookies and CSRF token
+b -> t : GET workflow templates
+t --> b : saved template, if any
+b -> t : POST template with the same id
+alt refused
+  t --> b : error status
+  b --> Owner : Fails with the reason
+else saved
+  b --> Owner : Address of the template
+end
+@enduml

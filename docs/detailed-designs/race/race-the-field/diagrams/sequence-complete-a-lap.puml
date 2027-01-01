@@ -1,0 +1,24 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Laps in the race
+actor "Racer" as racer
+box "Frontend — Screens" #E0F2FE
+participant "raceScreen" as screen
+end box
+box "Frontend — Race" #ECFDF3
+participant "Race" as race
+participant "sounds.ts" as sound
+end box
+screen -> race : lap
+alt lap has gone up
+  screen -> race : splits
+  screen -> screen : lapTimes(splits, course.length)
+  screen -> racer : "Lap 1 in 9:30. 2 to go"\nor "Last lap!" (L2-019)
+  screen -> sound : beep(784)
+end
+note over screen : a race of one lap shows no lap
+@enduml

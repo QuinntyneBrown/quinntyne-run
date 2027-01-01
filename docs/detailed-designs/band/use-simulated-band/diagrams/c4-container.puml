@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Use a simulated band
+
+Person(racer, "Racer", "Runs with the band on")
+System_Boundary(q, "Quinntyne Run") {
+  Container(web, "Web app", "TypeScript, Vite", "Screens and SimulatedBand")
+}
+Rel(racer, web, "Uses")
+@enduml

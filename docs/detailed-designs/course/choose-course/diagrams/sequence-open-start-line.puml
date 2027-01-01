@@ -1,0 +1,30 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Choose a course
+actor "Racer" as racer
+box "Frontend — Screens" #E0F2FE
+participant "courseScreen" as screen
+participant "main.ts" as main
+end box
+box "Frontend — Band" #D1FADF
+participant "Band" as band
+end box
+box "Frontend — Screens" #E0F2FE
+participant "raceScreen" as race
+end box
+racer -> screen : press a course card (L2-012)
+screen -> main : pick(course)
+main -> band : state
+alt off or failed
+  main -> main : toBand(), no race
+else connected or reconnecting
+  main -> race : raceScreen(band, course, ...)
+end
+racer -> screen : press "Back to your band"
+screen -> main : back()
+main -> main : toBand(), band stays connected
+@enduml

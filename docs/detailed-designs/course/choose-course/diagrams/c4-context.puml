@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System Context — Choose a course
+Person(racer, "Racer", "Runs the race")
+System(app, "Quinntyne Run", "Browser app with no backend")
+Rel(racer, app, "Uses")
+@enduml

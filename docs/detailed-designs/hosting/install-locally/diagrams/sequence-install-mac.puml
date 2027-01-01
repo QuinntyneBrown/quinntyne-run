@@ -1,0 +1,40 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Install on a Mac — Install at run.local
+
+actor Owner
+box "Backend — Installer" #D1FADF
+  participant "deploy-local" as mac
+  participant "gateway-route.mjs" as edit
+end box
+box "Backend — Tutti" #FFF4E5
+  participant "gateway" as gw
+end box
+Owner -> mac : npm run deploy:local
+alt gateway or authority missing (L2-044)
+  mac --> Owner : stops and says so
+else present
+  mac -> mac : build, certificate, launch agent
+  mac -> mac : note the sites that answer
+  mac -> edit : add
+  alt anchor not found once (L2-047)
+    edit --> mac : error, file untouched
+    mac --> Owner : deploy fails
+  else unchanged and same route and certificate
+    edit --> mac : “unchanged”
+  else changed
+    mac -> gw : check and restart
+    alt a site stopped answering
+      mac -> gw : put the old file back
+      mac --> Owner : deploy fails
+    else all answer
+      gw --> mac : serving
+    end
+  end
+  mac --> Owner : https://run.local is up
+end
+@enduml

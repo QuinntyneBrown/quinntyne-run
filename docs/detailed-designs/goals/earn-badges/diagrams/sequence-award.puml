@@ -1,0 +1,28 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Behaviour — Earn badges
+box "Frontend — Screens" #E0F2FE
+  participant "race-screen" as rs
+  participant "result-screen" as res
+end box
+box "Frontend — Browser storage" #FFF4E5
+  participant "awards" as a
+  participant "stats" as st
+end box
+
+rs -> a : stats() at the start
+a -> st : statsOf(days, real results, body)
+alt real band
+  rs -> a : stats() after save
+  rs -> a : award(after) (L2-055)
+  a --> rs : new badges
+  rs -> a : recordsBroken(before, after)
+  rs -> res : Awards (L2-053)
+else simulated band
+  rs -> res : no awards, and the result says so
+end
+@enduml

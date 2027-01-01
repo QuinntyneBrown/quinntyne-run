@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Reach a goal weight
+
+Person(racer, "Racer")
+System_Boundary(qr, "Quinntyne Run") {
+  Container(web, "Web app", "TypeScript, Vite, Three.js", "Settings screen")
+  ContainerDb(store, "Local storage", "Browser", "quinntyne-run.body")
+}
+
+Rel(racer, web, "Uses")
+Rel(web, store, "Reads and writes", "JSON")
+@enduml

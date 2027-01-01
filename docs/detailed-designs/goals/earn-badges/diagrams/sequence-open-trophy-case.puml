@@ -1,0 +1,26 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Behaviour — Earn badges
+actor Racer
+box "Frontend — Screens" #E0F2FE
+  participant "main" as main
+  participant "trophy-screen" as ts
+end box
+box "Frontend — Browser storage" #FFF4E5
+  participant "awards" as a
+end box
+
+main -> a : unseen()
+main --> Racer : Trophy case button, dot if new (L2-053)
+Racer -> main : Presses Trophy case
+main -> ts : trophyScreen(back, settings)
+ts -> a : stats(), award(), earned()
+ts --> Racer : Trophies, Almost there, all badges
+ts -> a : markSeen()
+Racer -> ts : Done
+ts -> main : back()
+@enduml

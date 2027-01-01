@@ -1,0 +1,38 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Run and finish
+actor "Racer" as racer
+box "Frontend — Screens" #E0F2FE
+participant "raceScreen" as screen
+end box
+box "Frontend — Race" #ECFDF3
+participant "Race" as race
+end box
+box "Frontend — Band" #D1FADF
+participant "Band" as band
+end box
+box "Frontend — Browser storage" #FFF4E5
+participant "history.ts" as hist
+end box
+loop every frame and band message
+  screen -> band : read(now)
+  band --> screen : speed, metres
+  screen -> race : advance(now, speed)
+  note right of race : speed eases in about 1 s (L2-016)
+  alt a lap that is not the last
+    race -> race : runner runs on
+  end
+end
+race -> race : time = moment of crossing, phase = over
+screen -> race : rank()
+screen -> racer : clock stops, "Finish!" and place, two tones
+screen -> hist : save(result)
+screen -> screen : wait 4 s
+screen -> race : finishField()
+race --> screen : every runner has a time (L2-016)
+screen -> racer : result screen
+@enduml

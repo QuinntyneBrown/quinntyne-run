@@ -1,0 +1,20 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Serve the site securely
+
+Container(browser, "Browser", "Client")
+Container_Boundary(server, "Node server") {
+  Component(win, "serve-windows.mjs", "Windows only", "Own HTTPS and redirect")
+  Component(gw, "gateway.mjs", "Mac only", "Shared HTTPS server")
+  Component(route, "routeQuinntyneRun", "route.mjs", "Checks name, address, method")
+  Component(serve, "serve", "route.mjs", "Path, type and headers")
+}
+ContainerDb(files, "wwwroot", "Files")
+Rel(browser, win, "Requests")
+Rel(browser, gw, "Requests")
+Rel(win, route, "Calls")
+Rel(gw, route, "Calls")
+Rel(route, serve, "Calls for GET and HEAD")
+Rel(serve, files, "Reads")
+@enduml

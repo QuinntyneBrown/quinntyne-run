@@ -1,0 +1,13 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Run the Prototype Development workflow
+
+Person(owner, "Owner", "Has a game idea")
+System(wf, "Prototype Development", "Saved workflow and its publisher")
+System_Ext(tutti, "Tutti", "Local agent service")
+System_Ext(gh, "GitHub", "Repositories")
+Rel(owner, tutti, "Runs the workflow with an idea")
+Rel(wf, tutti, "Publishes the template to")
+Rel(tutti, gh, "Agents push the prototype to")
+@enduml

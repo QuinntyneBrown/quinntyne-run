@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Deploy a commit
+
+Person(owner, "Owner", "Owns the computer")
+Container(git, "Repository", "Git", "Source, hooks, node_modules")
+Container(script, "Deploy script", "bash or PowerShell", "Builds and swaps")
+ContainerDb(files, "App folder", "Files", "wwwroot, version.txt, deploy.log")
+Container(server, "Server", "Node", "Serves run.local")
+Rel(owner, git, "Commits")
+Rel(git, script, "Starts")
+Rel(script, git, "Archives the commit of")
+Rel(script, files, "Replaces build in")
+Rel(server, files, "Serves")
+Rel(script, server, "Asks for version.txt", "HTTPS")
+@enduml

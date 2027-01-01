@@ -1,0 +1,21 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Browse the issues
+
+Container(page, "index.html", "Viewer page", "Renders Markdown safely")
+Container_Boundary(srv, "server.mjs") {
+  Component(h, "createIssuesViewerHandler", "Request handler", "Routes GET and HEAD")
+  Component(list, "listIssues / parseIssueMeta", "Functions", "Issue facts")
+  Component(path, "resolveContained", "Function", "Keeps paths in docs/")
+  Component(live, "createLiveChanges", "Function", "Change events")
+}
+ContainerDb(docs, "docs/", "Markdown files", "Issues and documents")
+Rel(page, h, "HTTP")
+Rel(h, list, "/api/issues")
+Rel(h, path, "/api/doc")
+Rel(h, live, "/api/events")
+Rel(list, docs, "Reads")
+Rel(path, docs, "Resolves")
+Rel(live, docs, "Watches")
+@enduml

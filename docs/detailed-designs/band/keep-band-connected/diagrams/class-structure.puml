@@ -1,0 +1,30 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Class structure — Keep the band connected
+
+abstract class Band {
+  +racing: boolean
+  +state: BandState
+}
+class FitProBand {
+  -heardAt: number
+  -askedAt: number
+  -countedAt: number
+  -startUpSent: boolean
+  -sending: boolean
+  -second(): void
+  -askAgain(now): void
+  -received(data): void
+  -lost(session): Promise<void>
+  -retry(session): Promise<void>
+}
+class BandLink
+class StepTracker
+Band <|-- FitProBand
+FitProBand o-- BandLink
+Band *-- StepTracker
+@enduml

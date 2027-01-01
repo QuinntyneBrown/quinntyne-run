@@ -1,0 +1,19 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Meet the daily goal
+
+Container_Boundary(web, "Web app") {
+  Component(race, "Race screen", "race-screen.ts", "Logs metres, announces the goal")
+  Component(settings, "Settings screen", "settings-screen.ts", "Saves or removes the goal")
+  Component(card, "Goal card", "goal-card.ts", "Today, left, streak")
+  Component(days, "Days", "days.ts", "Metres and goal by date")
+  Component(stats, "Stats", "stats.ts", "Run streak")
+}
+ContainerDb(store, "Local storage", "Browser")
+Rel(race, days, "addMetres")
+Rel(settings, days, "keepGoal")
+Rel(card, days, "keptGoal, keptDays")
+Rel(card, stats, "stats")
+Rel(days, store, "Reads and writes")
+@enduml

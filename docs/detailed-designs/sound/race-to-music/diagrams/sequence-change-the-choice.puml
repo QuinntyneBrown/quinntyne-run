@@ -1,0 +1,33 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Change the music
+actor "Racer" as racer
+box "Frontend — Screens" #E0F2FE
+participant "soundDialog" as dialog
+participant "raceScreen" as screen
+end box
+box "Frontend — Sound" #F4EBFF
+participant "RaceMusic" as music
+end box
+box "Frontend — Browser storage" #FFF4E5
+participant "Local storage" as store
+end box
+racer -> screen : press "Sound"
+screen -> dialog : showModal()
+racer -> dialog : choose (L2-028)
+dialog -> store : keepChoice
+dialog -> screen : changed(choice)
+screen -> music : choose(choice)
+alt same song, video or audio only
+  music -> music : show or hide the picture,\nsong carries on (L2-029)
+else another song
+  music -> music : replace the player, play if started
+else No music
+  music -> music : stop, songs hidden
+end
+racer -> dialog : "Done", Esc or press beside
+@enduml

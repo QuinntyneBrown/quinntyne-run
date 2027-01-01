@@ -1,0 +1,30 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Behaviour — Track weight
+actor Racer
+box "Frontend — Screens" #E0F2FE
+  participant "settings-screen" as ss
+end box
+box "Frontend — Browser storage" #FFF4E5
+  participant "body" as b
+end box
+
+Racer -> ss : Save
+alt weight or height out of range or no number
+  ss --> Racer : Limits in the chosen units, field marked (L2-031)
+else both empty
+  ss --> Racer : Enter your weight or your height.
+else valid
+  ss -> b : weighed(weights, today)
+  ss -> b : keepBody(next)
+  alt kept
+    ss --> Racer : Saved. Lost or gained, BMI, list (L2-032)
+  else refused
+    ss --> Racer : This browser could not keep it.
+  end
+end
+@enduml

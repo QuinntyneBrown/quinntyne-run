@@ -1,0 +1,16 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Race the field
+Container_Boundary(web, "Web app") {
+  Component(screen, "raceScreen", "Screen", "Places, gaps, laps, news")
+  Component(race, "Race", "Class", "Rival speed and ranking")
+  Component(rivals, "RIVALS", "Data", "Seven abilities")
+  Component(diff, "difficulty.ts", "Module", "boost()")
+  Component(sound, "sounds.ts", "Module", "Lap tone")
+}
+Rel(screen, race, "standings()")
+Rel(race, rivals, "Reads")
+Rel(race, diff, "boost()")
+Rel(screen, sound, "Beeps")
+@enduml

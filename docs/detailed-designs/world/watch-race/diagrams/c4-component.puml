@@ -1,0 +1,21 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Watch the race
+Container_Boundary(web, "Web app") {
+  Component(screen, "raceScreen", "Screen", "Frame loop and camera buttons")
+  Component(world, "World", "Class", "Renderer and scene")
+  Component(rig, "CameraRig", "Class", "Three views")
+  Component(fig, "Figure", "Class", "One runner")
+  Component(scen, "buildScenery", "Function", "The place")
+  Component(map, "CourseMap", "Class", "Map of the field")
+  Component(race, "Race", "Class", "Read only")
+}
+Rel(screen, world, "show, draw, dispose")
+Rel(screen, map, "draw(order)")
+Rel(world, rig, "follow()")
+Rel(world, fig, "animate()")
+Rel(world, scen, "Builds once")
+Rel(world, race, "Reads")
+Rel(map, race, "Reads runners")
+@enduml

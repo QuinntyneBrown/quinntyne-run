@@ -1,0 +1,21 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Keys in a race — Use without a mouse or sight
+
+actor Racer
+box "Frontend — Screens" #E0F2FE
+  participant "raceScreen" as screen
+  participant "soundDialog" as dialog
+end box
+Racer -> screen : key press
+alt Sound dialog open
+  screen -> screen : ignore the key (L2-037)
+  Racer -> dialog : arrows move between choices
+else dialog closed
+  screen -> screen : 1, 2, 3 pick the camera
+end
+@enduml

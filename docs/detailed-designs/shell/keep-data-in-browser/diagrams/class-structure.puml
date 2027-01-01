@@ -1,0 +1,45 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Class structure — Keep data in the browser
+
+hide empty members
+
+class history <<module>> {
+  +results(courseId, laps, simulated): Result[]
+  +realResults(): Result[]
+  +save(result): void
+}
+class days <<module>> {
+  +keptDays(): Days
+  +addMetres(metres): void
+  +keepGoal(goalKm): boolean
+}
+class awards <<module>> {
+  +earned(): Record
+  +award(s): Badge[]
+}
+class body <<module>> {
+  +keptBody(): Body
+  +keepBody(body): boolean
+}
+class difficulty <<module>> {
+  +keptLevel(): number
+  +keepLevel(level): boolean
+}
+class laps <<module>> {
+  +keptLaps(): number
+  +keepLaps(laps): void
+}
+class choice <<module>> {
+  +keptChoice(): Choice
+  +keepChoice(choice): void
+}
+awards ..> history
+awards ..> days
+awards ..> body
+days ..> history : first count
+@enduml

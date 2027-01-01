@@ -1,0 +1,13 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Install at run.local
+
+Person(owner, "Owner", "Owns the computer")
+System(installer, "Installer", "deploy-local scripts")
+System_Ext(tutti, "Tutti", "Certificate authority and gateway")
+System_Ext(os, "Operating system", "launchd or Task Scheduler, names")
+Rel(owner, installer, "Runs deploy:local and remove:local")
+Rel(installer, tutti, "Signs with, and routes through")
+Rel(installer, os, "Registers name and service")
+@enduml

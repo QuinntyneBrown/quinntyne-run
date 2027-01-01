@@ -1,0 +1,23 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Behaviour — Start a prototype
+actor Owner
+box "Backend — Creation script" #D1FADF
+  participant "create.mjs" as c
+end box
+box "Backend — Project files" #FFF4E5
+  participant "prototype.json" as m
+end box
+
+Owner -> c : Runs again with the same name
+c -> m : read idea
+alt same idea
+  c -> c : skip what is done, then push and install (L2-049)
+else no marker or another idea
+  c --> Owner : Folder already exists, nothing changed
+end
+@enduml

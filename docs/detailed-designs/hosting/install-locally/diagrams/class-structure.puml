@@ -1,0 +1,30 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Class structure — Install at run.local
+
+hide empty members
+
+class "deploy.mjs" as Entry <<script>>
+class "deploy-local" as Mac <<bash>> {
+  +answering()
+  +restart_gateway()
+  +change_gateway(action)
+}
+class "deploy-local.ps1" as Win <<PowerShell>> {
+  +Update-Certificate()
+  +Invoke-Elevated(script)
+  +Get-Deployed()
+}
+class "gateway-route.mjs" as Edit <<script>> {
+  -BLOCK: string
+  -CALL: string
+  +add|remove(file)
+}
+Entry ..> Mac : darwin
+Entry ..> Win : win32
+Mac ..> Edit : runs
+@enduml

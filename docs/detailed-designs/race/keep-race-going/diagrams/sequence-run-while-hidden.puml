@@ -1,0 +1,28 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title The page is hidden
+box "Frontend — Screens" #E0F2FE
+participant "raceScreen" as screen
+end box
+box "Frontend — Race" #ECFDF3
+participant "Race" as race
+end box
+box "Frontend — Band" #D1FADF
+participant "Band" as band
+end box
+alt page in view
+  loop every frame
+    screen -> race : advance(now, speed)
+  end
+else page hidden
+  loop about once a second
+    band -> screen : onMessage
+    screen -> race : advance(now, speed) (L2-039)
+    race -> race : steps of at most 0.1 s
+  end
+end
+@enduml

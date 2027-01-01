@@ -1,0 +1,35 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Set the difficulty
+actor "Racer" as racer
+box "Frontend — Screens" #E0F2FE
+participant "settingsScreen" as screen
+end box
+box "Frontend — Race" #ECFDF3
+participant "difficulty.ts" as diff
+end box
+box "Frontend — Browser storage" #FFF4E5
+participant "Local storage" as store
+end box
+screen -> diff : keptLevel()
+diff -> store : read
+alt never set or storage blocked
+  diff --> screen : 0 (L2-014)
+else
+  diff --> screen : level 0 to 10
+end
+racer -> screen : press, drag, arrow keys, or - and +
+screen -> diff : keepLevel(level)
+diff -> store : write
+alt write fails
+  diff --> screen : false
+  screen -> racer : say that it is not kept (L2-040)
+else
+  diff --> screen : true
+end
+screen -> racer : how much faster, and the\nfastest lap time (L2-014)
+@enduml

@@ -1,0 +1,34 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Serve a request — Serve the site securely
+
+participant "Browser" as browser
+box "Backend — Node server" #D1FADF
+  participant "gateway.mjs or\nserve-windows.mjs" as server
+  participant "routeQuinntyneRun" as route
+  participant "serve" as serve
+  database "wwwroot" as files
+end box
+browser -> server : request
+server -> route : (req, res)
+alt another site
+  route --> server : false
+else wrong name or another computer (L2-043)
+  route --> browser : 421
+else not GET or HEAD
+  route --> browser : 405
+else allowed
+  route -> serve : (req, res)
+  alt outside the build, unknown type or missing
+    serve --> browser : 404
+  else found
+    serve -> files : readFile
+    files --> serve : bytes
+    serve --> browser : 200 with policy and cache headers
+  end
+end
+@enduml

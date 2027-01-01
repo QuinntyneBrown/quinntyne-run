@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Use without a mouse or sight
+
+Person(racer, "Racer", "Runs with the band")
+System_Boundary(run, "Quinntyne Run") {
+  Container(web, "Web app", "TypeScript, Vite, Three.js", "Screens, race and 3D view")
+  ContainerDb(store, "Local storage", "Browser", "Everything the app keeps")
+}
+System_Ext(at, "Assistive technology", "Screen reader")
+Rel(racer, web, "Keyboard and touch")
+Rel(at, web, "Reads names and live regions")
+@enduml

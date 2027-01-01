@@ -1,0 +1,13 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Serve the site securely
+
+Person(owner, "Owner", "Owns the computer")
+Container(browser, "Browser", "On the same computer", "Runs the web app")
+Container(server, "Gateway or serve-windows", "Node", "Answers run.local")
+ContainerDb(files, "wwwroot", "Files", "Last deployed build")
+Rel(owner, browser, "Uses")
+Rel(browser, server, "Requests", "HTTPS")
+Rel(server, files, "Reads")
+@enduml

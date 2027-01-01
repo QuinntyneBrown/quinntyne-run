@@ -1,0 +1,30 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Class structure — Run the Prototype Development workflow
+
+class definition {
+  title: string
+  localOnly: boolean
+  modelTier: string
+  unattended.limits.elapsedHours = 0.87
+}
+class parameter {
+  name: string
+  defaultValue?: string
+  wizard: object
+}
+class card {
+  id: number
+  title: string
+  prompt: string
+  after: number[]
+  modelTier: string
+  timeLimitSeconds: number
+}
+definition *-- "4" parameter
+definition *-- "4" card
+@enduml

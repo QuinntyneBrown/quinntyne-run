@@ -1,0 +1,19 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Guard the band link
+
+Container_Boundary(web, "Web app") {
+  Component(fit, "FitProBand", "Band", "Sends and receives")
+  Component(gate, "gate", "Function", "Allows documented writes")
+  Component(asm, "FitProAssembler", "Class", "Whole frames only")
+  Component(dec, "decode", "Function", "Known messages only")
+  Component(link, "BandLink", "Web Bluetooth", "Cleans the name")
+}
+System_Ext(band, "Smart band", "Untrusted device")
+Rel(fit, gate, "Checks each frame")
+Rel(fit, asm, "Pushes notifications")
+Rel(fit, dec, "Reads frames")
+Rel(fit, link, "Writes through")
+Rel(link, band, "GATT", "Web Bluetooth")
+@enduml

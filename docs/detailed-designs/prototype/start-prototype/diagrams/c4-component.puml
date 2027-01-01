@@ -1,0 +1,19 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Start a prototype
+
+Container_Boundary(script, "create.mjs") {
+  Component(check, "Argument checks", "parseArgs, stop", "Refuse bad input")
+  Component(guard, "Existence guards", "existsSync, gh", "Change nothing on a clash")
+  Component(copy, "Scaffold", "copy, rewrite", "First commit")
+  Component(pub, "Publish", "gh, git", "Create and verify")
+  Component(inst, "Install", "deploy-local", "Local address")
+}
+ContainerDb(project, "Prototype project", "Git repository")
+Rel(check, guard, "Then")
+Rel(guard, copy, "Then")
+Rel(copy, pub, "Then")
+Rel(pub, inst, "Then")
+Rel(copy, project, "Writes")
+@enduml

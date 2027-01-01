@@ -1,0 +1,29 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Sequence — Speed from steps
+
+box "Frontend — Band" #D1FADF
+  participant "Band" as b
+  participant "StepTracker" as t
+end box
+
+b -> t : add(at, steps)
+alt first count, lower count or impossible leap
+  t -> t : start counting afresh, add no distance (L2-008)
+else new steps
+  opt after 12 s standing
+    t -> t : assume 115 steps a minute for the first ones (L2-008)
+  end
+  t -> t : keep 20 s of counts, add metres
+end
+b -> t : speed(now)
+alt no step for 12 s
+  t --> b : 0 (L2-008)
+else moving
+  t --> b : step rate × walking or running stride (L2-008, L2-009)
+end
+@enduml

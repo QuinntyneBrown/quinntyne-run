@@ -1,0 +1,26 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Deploy after a commit — Deploy a commit
+
+actor Owner
+box "Backend — Repository" #FFF4E5
+  participant "Git" as git
+  participant "deploy-background.sh" as bg
+end box
+box "Backend — Deploy" #D1FADF
+  participant "deploy.mjs" as entry
+end box
+Owner -> git : commit, merge or rebase
+git -> bg : hook
+alt installed, on main, not mid-rebase, not switched off (L2-046)
+  bg ->> entry : start in background, log to deploy.log
+  bg --> git : exit 0
+  git --> Owner : command succeeds
+else otherwise
+  bg --> git : exit 0, nothing deployed
+end
+@enduml

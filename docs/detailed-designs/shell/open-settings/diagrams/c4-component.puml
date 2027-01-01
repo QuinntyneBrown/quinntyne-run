@@ -1,0 +1,18 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Open the settings
+
+Person(racer, "Racer", "Runs with the band")
+Container_Boundary(web, "Web app") {
+  Component(main, "main.ts", "TypeScript", "Screen flow and Settings button")
+  Component(settings, "settingsScreen", "Screen", "Settings and Done")
+  Component(others, "Band, course, result, trophy screens", "Screen", "Screens to return to")
+  Component(card, "goalCard", "UI part", "Set a daily goal")
+}
+Rel(racer, main, "Presses Settings")
+Rel(main, settings, "Shows")
+Rel(main, others, "Shows and remakes")
+Rel(others, card, "Contains")
+Rel(card, main, "Calls toSettings")
+@enduml

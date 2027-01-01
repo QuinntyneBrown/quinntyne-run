@@ -1,0 +1,13 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Guard the band link
+
+Person(racer, "Racer", "Runs with the band on")
+System_Boundary(q, "Quinntyne Run") {
+  Container(web, "Web app", "TypeScript, Vite, Three.js", "Screens, race and band")
+}
+System_Ext(band, "Smart band", "FitPro over Web Bluetooth")
+Rel(racer, web, "Uses")
+Rel(web, band, "Guarded link", "Web Bluetooth")
+@enduml

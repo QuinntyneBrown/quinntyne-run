@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Serve the site securely
+
+Person(owner, "Owner", "Owns the computer")
+System(run, "Installed site", "https://run.local")
+System_Ext(youtube, "YouTube", "Music")
+Rel(owner, run, "Opens", "HTTPS")
+Rel(run, youtube, "Is allowed to load scripts and frames from")
+@enduml

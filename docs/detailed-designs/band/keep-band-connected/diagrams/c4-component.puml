@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Keep the band connected
+
+Container_Boundary(web, "Web app") {
+  Component(screen, "bandScreen / raceScreen", "Screens", "Show a real loss")
+  Component(fit, "FitProBand", "Band", "Asks again and reconnects")
+  Component(track, "StepTracker", "Class", "Counts steps across a gap")
+  Component(link, "BandLink", "Web Bluetooth", "Reports a drop")
+}
+System_Ext(band, "Smart band", "FitPro")
+Rel(screen, fit, "Reads state, sets racing")
+Rel(fit, link, "Writes and reopens")
+Rel(fit, track, "Adds step counts")
+Rel(link, band, "GATT", "Web Bluetooth")
+@enduml

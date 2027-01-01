@@ -1,0 +1,17 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Close the 3D view
+box "Frontend — Screens" #E0F2FE
+participant "raceScreen" as screen
+end box
+box "Frontend — World" #F4EBFF
+participant "World" as world
+end box
+screen -> screen : leave(), cancel the frame loop
+screen -> world : dispose()
+world -> world : disconnect ResizeObserver, free geometry,\nmaterials and textures, lose the context (L2-038)
+@enduml

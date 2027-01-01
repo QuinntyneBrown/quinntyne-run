@@ -1,0 +1,32 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Class structure — Guard the band link
+
+class FitProBand {
+  -send(frame): Promise<void>
+  -received(data): void
+}
+class "command-gate" as Gate <<module>> {
+  +gate(characteristic, frame): GateAnswer
+}
+class FitProAssembler {
+  +rejected: number
+  +push(data): Uint8Array[]
+}
+class frames <<module>> {
+  +decode(frame): FitProMessage
+  +pieces(frame): Uint8Array[]
+}
+class BandLink {
+  +name: string
+  +write(data): Promise<void>
+}
+FitProBand ..> Gate
+FitProBand *-- FitProAssembler
+FitProBand ..> frames
+FitProBand o-- BandLink
+@enduml

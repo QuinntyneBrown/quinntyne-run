@@ -1,0 +1,21 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Race to music
+Container_Boundary(web, "Web app") {
+  Component(screen, "raceScreen", "Screen", "Opens dialog, starts at GO")
+  Component(dialog, "soundDialog", "Dialog", "Choices")
+  Component(choice, "choice.ts", "Module", "Songs and kept choice")
+  Component(music, "RaceMusic", "Class", "Music of one race")
+  Component(player, "YouTubePlayer", "Class", "One video")
+}
+ContainerDb(store, "Local storage", "Browser", "The sound choice")
+System_Ext(yt, "YouTube", "Player and songs")
+Rel(screen, dialog, "Opens")
+Rel(screen, music, "start, stop")
+Rel(dialog, choice, "keepChoice")
+Rel(screen, choice, "keptChoice")
+Rel(music, player, "Creates")
+Rel(choice, store, "Reads and writes")
+Rel(player, yt, "IFrame API")
+@enduml

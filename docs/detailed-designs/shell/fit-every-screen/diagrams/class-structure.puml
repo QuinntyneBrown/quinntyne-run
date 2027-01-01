@@ -1,0 +1,31 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Class structure — Fit every screen
+
+hide empty members
+
+class "main.ts" as Main <<module>> {
+  +show(screen: () => Screen): void
+}
+class fullscreenButton <<function>> {
+  +fullscreenButton(): HTMLElement | null
+}
+class "styles.css" as Css <<stylesheet>> {
+  root text size
+  media queries
+}
+class World {
+  -resize: ResizeObserver
+  -fit(): void
+}
+class CourseMap {
+  -sharpen(): void
+}
+Main ..> fullscreenButton : calls once
+Css ..> World : sizes its host
+Css ..> CourseMap : sizes its canvas
+@enduml

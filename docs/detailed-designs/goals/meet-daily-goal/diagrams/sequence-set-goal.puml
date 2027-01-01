@@ -1,0 +1,33 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Behaviour — Meet the daily goal
+actor Racer
+box "Frontend — Screens" #E0F2FE
+  participant "settings-screen" as ss
+end box
+box "Frontend — Browser storage" #FFF4E5
+  participant "days" as d
+end box
+
+Racer -> ss : Save goal
+alt a number from 0.5 to 100 (L2-052)
+  ss -> d : keepGoal(rounded to a tenth)
+  alt kept
+    d --> ss : true
+    ss --> Racer : Saved. Your goal is set.
+  else storage refuses
+    d --> ss : false
+    ss --> Racer : This browser could not keep it. (L2-040)
+  end
+else anything else
+  ss --> Racer : Limits, field marked and focused
+end
+opt Remove goal
+  Racer -> ss : Remove goal
+  ss -> d : keepGoal(null)
+end
+@enduml

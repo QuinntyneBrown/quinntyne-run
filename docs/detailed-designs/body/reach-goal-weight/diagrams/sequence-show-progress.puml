@@ -1,0 +1,32 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Behaviour — Reach a goal weight
+box "Frontend — Screens" #E0F2FE
+  participant "settings-screen" as ss
+end box
+box "Frontend — Browser storage" #FFF4E5
+  participant "body" as b
+  participant "stats" as st
+end box
+
+ss -> b : keptBody()
+ss -> st : towardsGoal(goal, latest weight)
+alt nothing left
+  ss -> ss : You reached your goal weight!
+else date passed
+  ss -> ss : Weight left, pick a new date
+else under way
+  ss -> ss : Weight left and kilograms a week
+  opt above 1 kg a week
+    ss -> ss : Advise a later date (L2-054)
+  end
+end
+opt goal below BMI 18.5
+  ss -> st : isUnderweight(goal, height)
+  ss -> ss : Advise talking to a doctor
+end
+@enduml

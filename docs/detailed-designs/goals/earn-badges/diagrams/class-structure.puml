@@ -1,0 +1,46 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Class structure — Earn badges
+
+class Badge {
+  id: string
+  group: string
+  name: string
+  how: string
+  mark: string
+  tier: Tier
+  need: number
+  value(s: Stats): number
+  words?(value): string
+}
+class Stats {
+  metres: number
+  run: Streak
+  goal: Streak
+  races: number
+  wins: number
+  fastStreak: Streak
+  weightGoal: number
+}
+class Streak {
+  now: number
+  longest: number
+}
+class awards <<module>> {
+  stats(): Stats
+  reached(badge, s): boolean
+  earned(): Record<string, Earned>
+  award(s): Badge[]
+  unseen(): number
+  markSeen(): void
+  recordsBroken(before, after): string[]
+}
+Stats *-- Streak
+awards ..> Badge : tests
+awards ..> Stats : builds
+Badge ..> Stats : reads
+@enduml

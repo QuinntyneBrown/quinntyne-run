@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Keep the race going
+Container_Boundary(web, "Web app") {
+  Component(screen, "raceScreen", "Screen", "advance and wake lock")
+  Component(race, "Race", "Class", "Catches up")
+  Component(bandc, "Band", "Class", "Messages")
+  Component(browser, "Browser APIs", "Platform", "Frames and wake lock")
+}
+System_Ext(band, "Smart band", "FitPro over Web Bluetooth")
+Rel(screen, race, "advance()")
+Rel(bandc, screen, "onMessage")
+Rel(browser, screen, "Frames")
+Rel(screen, browser, "Wake lock")
+Rel(bandc, band, "Web Bluetooth")
+@enduml

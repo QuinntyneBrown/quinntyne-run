@@ -1,0 +1,30 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Choose the laps
+actor "Racer" as racer
+box "Frontend — Screens" #E0F2FE
+participant "courseScreen" as screen
+end box
+box "Frontend — Race" #ECFDF3
+participant "laps.ts" as laps
+end box
+box "Frontend — Browser storage" #FFF4E5
+participant "Local storage" as store
+end box
+racer -> screen : open the screen
+screen -> laps : keptLaps()
+laps -> store : read quinntyne-run.laps
+alt nothing kept, not offered, or storage blocked
+  laps --> screen : 1 (L2-013)
+else kept value
+  laps --> screen : kept laps
+end
+racer -> screen : choose a number of laps
+screen -> laps : keepLaps(n)
+laps -> store : write
+screen -> screen : distance, best time and\nleaderboard change (L2-013)
+@enduml
