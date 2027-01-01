@@ -1,0 +1,206 @@
+{
+  "project": "Quinntyne Run",
+  "screens": [
+    {
+      "id": "connect-band",
+      "kind": "page",
+      "title": "Connect your band",
+      "route": "/",
+      "requirements": [
+        "L2-001",
+        "L2-002",
+        "L2-003",
+        "L2-004",
+        "L2-005",
+        "L2-006",
+        "L2-007"
+      ],
+      "states": [
+        "default",
+        "connecting",
+        "connected",
+        "simulated",
+        "signal-lost",
+        "not-chosen",
+        "no-answer",
+        "bluetooth-off",
+        "no-bluetooth",
+        "iphone",
+        "not-secure",
+        "unnamed"
+      ],
+      "not_applicable": {
+        "empty": "No collection; the default state is the screen before a band exists.",
+        "loading": "Covered by the connecting state.",
+        "error": "Covered by the states that say why a band cannot connect."
+      }
+    },
+    {
+      "id": "choose-course",
+      "kind": "page",
+      "title": "Choose your course",
+      "route": "/courses",
+      "requirements": [
+        "L2-012",
+        "L2-013",
+        "L2-026",
+        "L2-052"
+      ],
+      "states": [
+        "default",
+        "not-raced",
+        "three-laps",
+        "simulated",
+        "goal-met",
+        "no-goal"
+      ],
+      "not_applicable": {
+        "empty": "Covered by the not-raced state.",
+        "loading": "The app is a static page with its data in the browser: there is no request to wait for.",
+        "error": "The app is a static page with its data in the browser: there is no request that can fail."
+      }
+    },
+    {
+      "id": "race",
+      "kind": "page",
+      "title": "Race",
+      "route": "/race",
+      "requirements": [
+        "L2-015",
+        "L2-016",
+        "L2-017",
+        "L2-018",
+        "L2-019",
+        "L2-020",
+        "L2-021",
+        "L2-022",
+        "L2-023",
+        "L2-025",
+        "L2-029",
+        "L2-039"
+      ],
+      "states": [
+        "default",
+        "line",
+        "looking",
+        "countdown",
+        "side",
+        "sky",
+        "three-laps",
+        "band-lost",
+        "finish",
+        "goal-met"
+      ],
+      "not_applicable": {
+        "empty": "A race always has a field.",
+        "loading": "The app is a static page with its data in the browser: there is no request to wait for.",
+        "error": "A lost band is the band-lost state."
+      }
+    },
+    {
+      "id": "sound",
+      "kind": "dialog",
+      "title": "Sound",
+      "opens_from": "race",
+      "requirements": [
+        "L2-028",
+        "L2-029",
+        "L2-030"
+      ],
+      "states": [
+        "default",
+        "problem"
+      ],
+      "not_applicable": {
+        "busy": "Every choice takes effect at once.",
+        "invalid": "Only radio buttons, and one is always chosen."
+      }
+    },
+    {
+      "id": "race-over",
+      "kind": "page",
+      "title": "Race over",
+      "route": "/result",
+      "requirements": [
+        "L2-024",
+        "L2-025",
+        "L2-026",
+        "L2-027",
+        "L2-055"
+      ],
+      "states": [
+        "default",
+        "off-best",
+        "first-time",
+        "won",
+        "three-laps",
+        "simulated"
+      ],
+      "not_applicable": {
+        "empty": "Only reached after a finished race.",
+        "loading": "The app is a static page with its data in the browser: there is no request to wait for.",
+        "error": "The app is a static page with its data in the browser: there is no request that can fail."
+      }
+    },
+    {
+      "id": "settings",
+      "kind": "page",
+      "title": "Settings",
+      "route": "/settings",
+      "requirements": [
+        "L2-009",
+        "L2-014",
+        "L2-031",
+        "L2-032",
+        "L2-033",
+        "L2-040",
+        "L2-052",
+        "L2-054"
+      ],
+      "states": [
+        "default",
+        "imperial",
+        "empty",
+        "starting-weight",
+        "out-of-range",
+        "saved",
+        "goal-saved",
+        "goal-out-of-range",
+        "too-fast",
+        "goal-reached",
+        "goal-not-below",
+        "goal-no-date",
+        "goal-no-weight",
+        "goal-date-passed",
+        "goal-too-low",
+        "gained",
+        "no-change",
+        "not-kept"
+      ],
+      "not_applicable": {
+        "loading": "The app is a static page with its data in the browser: there is no request to wait for.",
+        "error": "Covered by the not-kept state."
+      }
+    },
+    {
+      "id": "trophy-case",
+      "kind": "page",
+      "title": "Trophy case",
+      "route": "/trophies",
+      "requirements": [
+        "L2-053",
+        "L2-055"
+      ],
+      "states": [
+        "default",
+        "nothing-yet",
+        "hundred-days"
+      ],
+      "not_applicable": {
+        "empty": "Covered by the nothing-yet state.",
+        "loading": "The app is a static page with its data in the browser: there is no request to wait for.",
+        "error": "The app is a static page with its data in the browser: there is no request that can fail."
+      }
+    }
+  ]
+}
