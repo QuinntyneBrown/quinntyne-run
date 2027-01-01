@@ -1,0 +1,57 @@
+import type { Course } from '../course/course';
+import { clock, kmh, ordinal, pace, signed } from '../format';
+import { results, type Result } from '../progress/history';
+import type { Runner } from '../race/race';
+import { html, part, type Screen } from './screen';
+
+/** The race is over: your place, whether you got better, and who to chase next time. */
+export function resultScreen(
+  course: Course,
+  result: Result,
+  standings: Runner[],
+  before: Result | null,
+  again: () => void,
+  courses: () => void,
+): Screen {
+  const gain = before ? result.time - before.time : null;
+  const ahead = standings[result.rank - 2];
+  const verdict =
+    gain === null
+      ? 'Your first time on this course. That is the time to beat.'
+      : gain < 0
+        ? `New best! ${Math.abs(gain).toFixed(1)} s faster than before.`
+        : `${gain.toFixed(1)} s off your best of ${clock(before!.time, true)}.`;
+  const target = ahead
+    ? `Next target: ${ahead.name}, ${(result.time - ahead.time!).toFixed(1)} s ahead of you.`
+    : 'You won. Next target: your own time.';
+  const past = results(course.id, result.simulated).slice(-6).reverse();
+  const average = course.length / result.time;
+
+  const element = html(`
+    <main class="page page--wide">
+      <p class="step">Race over · ${course.name}${result.simulated ? ' · Simulated band' : ''}</p>
+      <h1 class="finish"><b>${ordinal(result.rank)}</b> ${clock(result.time, true)}</h1>
+      <p class="lead ${gain === null || gain < 0 ? 'is-good' : ''}">${verdict}<br>${target}</p>
+      <div class="actions"><button class="main" data-id="again">Race again</button><button class="quiet" data-id="courses">Choose a course</button></div>
+      <div class="columns">
+        <section class="card"><h2>Result</h2><ol class="table">${standings
+          .map((r, i) => `<li class="${r.you ? 'is-you' : ''}"><span>${i + 1}</span><i style="background:${r.color}"></i><span>${r.name}</span><b>${clock(r.time!, true)}</b><small>${r.you ? '' : signed(r.time! - result.time)}</small></li>`)
+          .join('')}</ol></section>
+        <section class="card"><h2>Your run</h2><dl class="numbers">
+          <div><dt>Average speed</dt><dd><b>${kmh(average)}</b> km/h</dd></div>
+          <div><dt>Average pace</dt><dd><b>${pace(average)}</b> /km</dd></div>
+          <div><dt>Top speed</dt><dd><b>${kmh(result.topSpeed)}</b> km/h</dd></div>
+          <div><dt>Average heart rate</dt><dd><b>${result.averageHeart ?? '–'}</b> bpm</dd></div>
+          <div><dt>Top heart rate</dt><dd><b>${result.topHeart ?? '–'}</b> bpm</dd></div>
+          <div><dt>Steps</dt><dd><b>${result.steps}</b></dd></div>
+          <div><dt>Calories</dt><dd><b>${result.calories}</b> kcal</dd></div>
+        </dl></section>
+        <section class="card"><h2>Your last races</h2><ol class="table">${past
+          .map((r, i) => `<li class="${i ? '' : 'is-you'}"><span>${ordinal(r.rank)}</span><span>${i ? new Date(r.date).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : 'This race'}</span><b>${clock(r.time, true)}</b></li>`)
+          .join('')}</ol></section>
+      </div>
+    </main>`);
+  part(element, 'again').onclick = again;
+  part(element, 'courses').onclick = courses;
+  return { element, leave: () => undefined };
+}

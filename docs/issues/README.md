@@ -33,4 +33,4 @@ The first line containing `**Status:**`, with fields separated by `·`:
 
 ## Index
 
-No issues yet. Add a line here for each new one.
+- [001 — Race from start line to finish](001-race-from-start-line-to-finish.md): Completed

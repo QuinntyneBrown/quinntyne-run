@@ -11,3 +11,22 @@
 - **Speed comes from the band, and nowhere else.** Telo Run derives speed from the band, and this app uses the same band.
 - **The treadmill does not matter.** It is only what the human is doing. Don't design for it, mention it, or ask for a speed set by hand.
 - **Care about the band and getting the race experience right.**
+
+## Running and building
+
+- `npm install`, then `npm start` serves the app at <http://localhost:5173>.
+- `npm run build` checks the types and writes the static site to `dist/`. There are no automated tests.
+
+## Structure
+
+Frontend only: TypeScript, Vite and Three.js, with no backend. The flow is band → course → race → result.
+
+| Path | Role |
+| --- | --- |
+| `src/main.ts` | The flow between screens, and the one line that chooses the band |
+| `src/band/` | `Band`, which derives speed from steps, and the simulated band |
+| `src/course/` | Route geometry and the list of courses |
+| `src/race/` | The race itself: countdown, movement, ranking, finish and rivals. Knows nothing of screens, 3D or the band |
+| `src/world/` | The 3D view, its three cameras and the map. Reads the race and never changes it |
+| `src/screens/` | One file per screen |
+| `src/progress/` | Past results, kept in the browser |
