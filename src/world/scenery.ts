@@ -1,168 +1,185 @@
-import * as THREE from 'three';
+import { BufferGeometry, Color, DoubleSide, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, MeshBasicNodeMaterial, PlaneGeometry, Quaternion, SphereGeometry, type Texture, Vector3, BackSide, type Camera, type Object3D } from 'three/webgpu';
+import { attribute, cos, mix, mod, positionGeometry, positionLocal, sin, uniform, vec3 } from 'three/tsl';
 import type { Course } from '../course/course';
+import { LAYOUT, loadParts, loadSky, type Part, type Place } from './assets';
+import { disc, skyAt, time, unevenness } from './light';
+import { DRY, makeMaterials, type Materials, sea, WATER_Y } from './materials';
+import { boardPrint, lettering, sheetPrint } from './prints';
 
-export const ROAD_WIDTH = 10.5;
+/** How far away, in metres, each thing is still drawn. Anything not here is drawn at any distance. */
+const REACH: [thing: RegExp, metres: number][] = [
+  [/^Person/, 150], [/^Placard/, 95], [/^Bush/, 190], [/^Flag/, 220], [/^Sign/, 260], [/^Strings/, 330], [/^Lamp/, 380], [/^Boards/, 420],
+];
+/** Places are gathered in squares this wide, so that only those near you are drawn. */
+const SQUARE = 50;
+const SHADOWED = new Set(['paint', 'leaf', 'crowd', 'cloth', 'board', 'print']);
 
-/** The place: grass, the road with its start and finish line and distance signs, trees and hills. */
-export function buildScenery(course: Course): THREE.Group {
-  const group = new THREE.Group();
-  const box = new THREE.Box3();
-  for (let d = 0; d <= course.length; d += 10) {
-    const { x, z } = course.at(d);
-    box.expandByPoint(new THREE.Vector3(x, 0, z));
-  }
-  const middle = box.getCenter(new THREE.Vector3());
+const TOPS = ['#ff5a3c', '#ffc63d', '#16b9bd', '#ffffff', '#ff7fb0', '#7c5cff', '#2f9e5b', '#ff9440', '#3d7bff', '#f4e3c3', '#c8324f', '#ffffff', '#f6f1e4'];
+const SKINS = ['#5b3622', '#6f4329', '#8a5636', '#a96b43', '#c68a5e', '#d99c70', '#e7b894'];
+const LEGS = ['#27305a', '#3b3b46', '#d8c7a4', '#5a708f', '#7a4a3a', '#e9e4da'];
+const HAIRS = ['#120d0b', '#2a1a12', '#4a2b18', '#8a5a2c', '#c9a46a', '#3a3a40', '#17110e'];
 
-  const grass = new THREE.Mesh(
-    new THREE.CircleGeometry(900, 48).rotateX(-Math.PI / 2),
-    new THREE.MeshLambertMaterial({ color: '#7cb865' }),
-  );
-  grass.position.copy(middle);
-  group.add(grass);
-
-  group.add(ribbon(course, 0, course.length, -ROAD_WIDTH / 2 - 0.35, ROAD_WIDTH / 2 + 0.35, 0.01, '#f8fafc'));
-  group.add(ribbon(course, 0, course.length, -ROAD_WIDTH / 2, ROAD_WIDTH / 2, 0.02, '#b5533c'));
-  // Dashes across the road make speed visible.
-  for (let d = 10; d < course.length; d += 10)
-    group.add(ribbon(course, d, d + 2.5, -0.08, 0.08, 0.03, '#f8fafc'));
-
-  group.add(ribbon(course, -0.4, 0, -ROAD_WIDTH / 2, ROAD_WIDTH / 2, 0.035, '#ffffff'));
-  checkers(course, group);
-  group.add(gate(course, 'START / FINISH', '#16a34a'));
-  for (let d = 100; d < course.length; d += 100) group.add(sign(course, d));
-
-  scatter(course, box, group);
-  hills(middle, group);
-  return group;
+export interface Scenery {
+  group: Group;
+  sky: Texture;
+  materials: Materials;
+  /** What stands between the road and a camera beside it. */
+  outer: Group;
+  paper: Object3D;
+  /** Moves the water, the crowd and the paper on, and draws only what is near. */
+  tick: (seconds: number, camera: Camera) => void;
+  /** Hides what is too far off to matter. */
+  cull: (camera: Camera) => void;
+  /** Where the paper falls. */
+  around: (x: number, z: number) => void;
+  dispose: () => void;
 }
 
-function ribbon(course: Course, from: number, to: number, left: number, right: number, y: number, color: string): THREE.Mesh {
-  const positions: number[] = [];
-  const index: number[] = [];
-  const steps = Math.max(Math.ceil((to - from) / 2), 1);
-  for (let i = 0; i <= steps; i++) {
-    const { x, z, dx, dz } = course.at(from + ((to - from) * i) / steps);
-    positions.push(x - dz * left, y, z + dx * left, x - dz * right, y, z + dx * right);
-    if (i < steps) {
-      const a = i * 2;
-      index.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+/** The same numbers in every race, so that the same people stand in the same places. */
+function dice(seed: number): () => number {
+  let s = seed;
+  return () => ((s = (s * 16807) % 2147483647) / 2147483647);
+}
+
+export async function openScenery(course: Course): Promise<Scenery> {
+  const [parts, sky] = await Promise.all([loadParts(), loadSky(), lettering()]);
+  const pictures = { sky, detail: unevenness(), boards: boardPrint(course), sheet: sheetPrint(course) };
+  const materials = makeMaterials(pictures);
+  const group = new Group();
+  const [inner, outer] = [new Group(), new Group()];
+  const near: { object: Object3D; x: number; z: number; r: number; reach: number }[] = [];
+  const random = dice(311);
+
+  const add = (mesh: Mesh, part: Part, out: boolean) => {
+    const reach = REACH.find(([thing]) => thing.test(part.thing))?.[1];
+    mesh.castShadow = SHADOWED.has(part.material);
+    mesh.receiveShadow = part.material !== 'glow' && part.material !== 'beams';
+    if (part.material === 'crowd' || /^Placard/.test(part.thing)) mesh.layers.set(DRY);
+    if (part.material === 'beams') mesh.renderOrder = 5;
+    (out ? outer : inner).add(mesh);
+    if (!reach) return;
+    const ball = mesh instanceof InstancedMesh ? mesh.boundingSphere! : mesh.geometry.boundingSphere!;
+    near.push({ object: mesh, x: ball.center.x, z: ball.center.z, r: ball.radius, reach });
+  };
+
+  for (const part of parts) {
+    const places = LAYOUT.places[part.thing];
+    const material = materials.of(part.material);
+    if (!places) {
+      const mesh = new Mesh(part.geometry, material);
+      part.geometry.computeBoundingSphere();
+      add(mesh, part, /Out\d/.test(part.thing));
+      continue;
     }
+    for (const side of ['in', 'out'] as const)
+      for (const some of squares(places[side])) add(stand(part, some, material, random), part, side === 'out');
   }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setIndex(index);
-  // Each layer is pulled a little nearer so that flat layers never flicker through each other.
-  const pull = -Math.round(y * 200);
-  return new THREE.Mesh(
-    geometry,
-    new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: pull, polygonOffsetUnits: pull }),
-  );
+
+  const centre = uniform(new Vector3());
+  const paper = confetti(centre);
+  const water = sea(pictures, LAYOUT);
+  const surface = new Mesh(new PlaneGeometry(6000, 6000).rotateX(-Math.PI / 2), water.material);
+  surface.position.y = WATER_Y;
+  surface.renderOrder = 1;
+  const dome = new Mesh(new SphereGeometry(2600, 32, 24), skyMaterial(sky, true));
+  dome.frustumCulled = false;
+  dome.renderOrder = -1;
+  group.add(dome, surface, inner, outer, paper, materials.plane);
+
+  let frames = 0;
+  const cull = (camera: Camera) => {
+    for (const { object, x, z, r, reach } of near) object.visible = Math.hypot(camera.position.x - x, camera.position.z - z) - r < reach;
+  };
+  return {
+    cull,
+    group, sky, materials, outer, paper,
+    tick(seconds, camera) {
+      time.value += seconds;
+      if (frames++ % 10 === 0) cull(camera);
+    },
+    around: (x, z) => void centre.value.set(x, 0, z),
+    dispose() {
+      group.traverse((object) => {
+        if (object instanceof Mesh) object.geometry.dispose();
+        if (object instanceof InstancedMesh) object.dispose();
+      });
+      materials.dispose();
+      for (const one of [paper.material, water.material, dome.material]) (one as MeshBasicNodeMaterial).dispose();
+      for (const map of [...Object.values(pictures), water.heights]) map.dispose();
+    },
+  };
 }
 
-function checkers(course: Course, group: THREE.Group): void {
-  const size = ROAD_WIDTH / 14;
-  for (let row = 0; row < 3; row++)
-    for (let i = 0; i < 14; i++) {
-      const left = -ROAD_WIDTH / 2 + i * size;
-      const d = row * size;
-      group.add(ribbon(course, d, d + size, left, left + size, 0.035, (i + row) % 2 ? '#111827' : '#ffffff'));
-    }
+export function skyMaterial(sky: Texture, sun: boolean): MeshBasicNodeMaterial {
+  const material = new MeshBasicNodeMaterial({ side: BackSide, depthWrite: false, fog: false });
+  const way = positionGeometry.normalize();
+  material.colorNode = sun ? skyAt(sky, way).add(disc(way)) : skyAt(sky, way);
+  return material;
 }
 
-function place(object: THREE.Object3D, course: Course, distance: number, side = 0): void {
-  const { x, z, dx, dz } = course.at(distance);
-  object.position.set(x - dz * side, 0, z + dx * side);
-  object.rotation.y = Math.atan2(dx, dz);
-}
-
-function textBoard(text: string, color: string, width: number, height: number): THREE.Mesh {
-  const canvas = document.createElement('canvas');
-  canvas.height = 128;
-  canvas.width = Math.round((128 * width) / height);
-  const g = canvas.getContext('2d')!;
-  g.fillStyle = color;
-  g.fillRect(0, 0, canvas.width, canvas.height);
-  g.fillStyle = '#fff';
-  g.font = '800 88px system-ui, sans-serif';
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.fillText(text, canvas.width / 2, 70, canvas.width - 40);
-  const map = new THREE.CanvasTexture(canvas);
-  map.colorSpace = THREE.SRGBColorSpace;
-  // Faces the runners coming towards it.
-  return new THREE.Mesh(new THREE.PlaneGeometry(width, height).rotateY(Math.PI), new THREE.MeshBasicMaterial({ map }));
-}
-
-function gate(course: Course, text: string, color: string): THREE.Group {
-  const group = new THREE.Group();
-  const look = new THREE.MeshLambertMaterial({ color });
-  for (const x of [-ROAD_WIDTH / 2 - 0.8, ROAD_WIDTH / 2 + 0.8]) {
-    const post = new THREE.Mesh(new THREE.BoxGeometry(0.5, 6, 0.5), look);
-    post.position.set(x, 3, 0);
-    group.add(post);
+function squares(places: Place[]): Place[][] {
+  const kept = new Map<string, Place[]>();
+  for (const place of places) {
+    const key = `${Math.floor(place[0] / SQUARE)} ${Math.floor(place[2] / SQUARE)}`;
+    kept.get(key)?.push(place) ?? kept.set(key, [place]);
   }
-  const beam = new THREE.Mesh(new THREE.BoxGeometry(ROAD_WIDTH + 2.1, 1.5, 0.5), look);
-  beam.position.y = 5.9;
-  const board = textBoard(text, color, 8, 1.3);
-  board.position.set(0, 5.9, -0.27);
-  group.add(beam, board);
-  place(group, course, 0);
-  return group;
+  return [...kept.values()];
 }
 
-function sign(course: Course, distance: number): THREE.Group {
-  const group = new THREE.Group();
-  const post = new THREE.Mesh(new THREE.BoxGeometry(0.15, 2, 0.15), new THREE.MeshLambertMaterial({ color: '#f8fafc' }));
-  post.position.y = 1;
-  const board = textBoard(`${distance} m`, '#1d4ed8', 2.2, 0.8);
-  board.position.set(0, 2.2, -0.1);
-  group.add(post, board);
-  place(group, course, distance, ROAD_WIDTH / 2 + 1.8);
-  return group;
-}
-
-function scatter(course: Course, box: THREE.Box3, group: THREE.Group): void {
-  const road = Array.from({ length: Math.ceil(course.length / 5) }, (_, i) => course.at(i * 5));
-  const spots: THREE.Vector3[] = [];
-  let seed = 7;
-  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let tries = 0; spots.length < 420 && tries < 5000; tries++) {
-    const x = box.min.x - 90 + random() * (box.max.x - box.min.x + 180);
-    const z = box.min.z - 90 + random() * (box.max.z - box.min.z + 180);
-    // Far enough away that no tree ever stands between a camera and the runners.
-    if (road.every((r) => Math.hypot(r.x - x, r.z - z) > 17)) spots.push(new THREE.Vector3(x, 0.8 + random() * 0.9, z));
+const UP = new Vector3(0, 1, 0);
+/** One thing, stood in each of its places with a single drawing. */
+function stand(part: Part, places: Place[], material: Mesh['material'], random: () => number): InstancedMesh {
+  const people = part.material === 'crowd';
+  let { geometry } = part;
+  if (people) {
+    // The shape is shared, and each square has colours of its own.
+    geometry = new BufferGeometry();
+    geometry.setIndex(part.geometry.index);
+    for (const [name, values] of Object.entries(part.geometry.attributes)) geometry.setAttribute(name, values);
+    const pick = (from: string[]) => new Color(from[Math.floor(random() * from.length)]).toArray();
+    for (const [name, from] of [['skin', SKINS], ['legs', LEGS], ['hair', HAIRS]] as const)
+      geometry.setAttribute(name, new InstancedBufferAttribute(new Float32Array(places.flatMap(() => pick(from))), 3));
+    geometry.setAttribute('top', new InstancedBufferAttribute(new Float32Array(places.flatMap(() => [...pick(TOPS), random()])), 4));
   }
-  const trunks = new THREE.InstancedMesh(
-    new THREE.CylinderGeometry(0.3, 0.4, 2, 6).translate(0, 1, 0),
-    new THREE.MeshLambertMaterial({ color: '#7c5a3a' }),
-    spots.length,
-  );
-  const crowns = new THREE.InstancedMesh(
-    new THREE.ConeGeometry(2.2, 6, 7).translate(0, 4.6, 0),
-    new THREE.MeshLambertMaterial({ color: '#2f7d4a', flatShading: true }),
-    spots.length,
-  );
-  const matrix = new THREE.Matrix4();
-  spots.forEach(({ x, y: size, z }, i) => {
-    matrix.makeScale(size, size, size).setPosition(x, 0, z);
-    trunks.setMatrixAt(i, matrix);
-    crowns.setMatrixAt(i, matrix);
+  const mesh = new InstancedMesh(geometry, material, places.length);
+  const [matrix, turn, at, size] = [new Matrix4(), new Quaternion(), new Vector3(), new Vector3()];
+  places.forEach(([x, y, z, angle, scale, color], i) => {
+    mesh.setMatrixAt(i, matrix.compose(at.set(x, y, z), turn.setFromAxisAngle(UP, angle), size.setScalar(scale)));
+    if (color) mesh.setColorAt(i, new Color(color));
   });
-  trunks.computeBoundingSphere();
-  crowns.computeBoundingSphere();
-  group.add(trunks, crowns);
+  mesh.computeBoundingSphere();
+  return mesh;
 }
 
-function hills(middle: THREE.Vector3, group: THREE.Group): void {
-  for (let i = 0; i < 16; i++) {
-    const angle = (i / 16) * Math.PI * 2;
-    const height = 60 + ((i * 37) % 50);
-    const hill = new THREE.Mesh(
-      new THREE.ConeGeometry(130, height, 5),
-      new THREE.MeshLambertMaterial({ color: i % 2 ? '#6d9f83' : '#5f9179', flatShading: true }),
-    );
-    hill.position.set(middle.x + Math.cos(angle) * 560, height / 2 - 4, middle.z + Math.sin(angle) * 560);
-    hill.rotation.y = i;
-    group.add(hill);
-  }
+/** Paper falling around a place, which can move: each piece keeps its own spot in the world. */
+function confetti(centre: { value: Vector3 } & ReturnType<typeof uniform<'vec3', Vector3>>): InstancedMesh {
+  const many = 900;
+  const random = dice(88);
+  const colors = ['#ff5a3c', '#ffd23d', '#26d0d4', '#ffffff', '#ff6fae', '#8f6bff'].map((c) => new Color(c));
+  const geometry = new PlaneGeometry(0.11, 0.17) as BufferGeometry;
+  geometry.setAttribute('seed', new InstancedBufferAttribute(Float32Array.from({ length: many * 4 }, random), 4));
+  geometry.setAttribute('tint', new InstancedBufferAttribute(new Float32Array(Array.from({ length: many }, (_, i) => colors[i % colors.length].toArray()).flat()), 3));
+  const material = new MeshBasicNodeMaterial({ side: DoubleSide });
+  const seed = attribute<'vec4'>('seed', 'vec4');
+  const box = vec3(56, 13, 56);
+  const fall = vec3(
+    sin(time.mul(0.9).add(seed.w.mul(30))).mul(0.7),
+    time.mul(seed.w.mul(0.7).add(0.7)).negate(),
+    time.mul(0.5).add(cos(time.mul(0.7).add(seed.w.mul(50))).mul(0.6)),
+  );
+  const middle = vec3(centre.x, 0, centre.z);
+  const halfBox = vec3(28, 0, 28);
+  const at = mod(seed.xyz.mul(box).add(fall).sub(middle).add(halfBox), box).sub(halfBox).add(middle);
+  const a = time.mul(seed.w.mul(4).add(2)).add(seed.x.mul(40));
+  const b = time.mul(seed.y.mul(3).add(1.5)).add(seed.z.mul(40));
+  const p = positionLocal;
+  const rolled = vec3(p.x, p.y.mul(cos(a)).sub(p.z.mul(sin(a))), p.y.mul(sin(a)).add(p.z.mul(cos(a))));
+  material.positionNode = at.add(vec3(rolled.x.mul(cos(b)).sub(rolled.z.mul(sin(b))), rolled.y, rolled.x.mul(sin(b)).add(rolled.z.mul(cos(b)))));
+  // A piece catches the sun when its face turns to it.
+  material.colorNode = attribute<'vec3'>('tint', 'vec3').mul(mix(0.55, 1.7, cos(a).mul(sin(b)).pow(2))).toVarying();
+  const mesh = new InstancedMesh(geometry, material, many);
+  const still = new Matrix4();
+  for (let i = 0; i < many; i++) mesh.setMatrixAt(i, still);
+  mesh.frustumCulled = false;
+  return mesh;
 }

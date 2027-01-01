@@ -13,9 +13,9 @@ import { lapTimes, Race, type Runner } from '../race/race';
 import { beep, wakeSound } from '../race/sounds';
 import { keptChoice } from '../sound/choice';
 import { RaceMusic } from '../sound/race-music';
-import { VIEWS, type View } from '../world/cameras';
 import { CourseMap } from '../world/course-map';
-import { World } from '../world/world';
+import { VIEWS, type View } from '../world/views';
+import type { World } from '../world/world';
 import { html, part, type Screen } from './screen';
 import { soundDialog } from './sound-dialog';
 
@@ -101,13 +101,24 @@ export function raceScreen(
     if (at.textContent !== value) at.textContent = value;
   };
 
-  const world = new World($('view'), race);
-  const map = new CourseMap(course, 240, 168);
+  // The world is large and the browser may have no 3D. The race is run on the numbers, so it waits for neither.
+  let gone = false;
+  let world: World | null = null;
+  let view: View = 'Chase';
+  void import('../world/world')
+    .then((m) => m.World.open($('view'), race, () => gone))
+    .then((opened) => {
+      world = opened;
+      world?.show(view);
+    })
+    .catch((error: unknown) => console.warn('The race has no 3D view.', error));
+  const map = new CourseMap(course);
   $('map').append(map.canvas);
 
   // --- cameras: the same race from three places ---
-  const look = (view: View) => {
-    world.show(view);
+  const look = (to: View) => {
+    view = to;
+    world?.show(view);
     for (const b of element.querySelectorAll<HTMLElement>('[data-view]'))
       b.setAttribute('aria-pressed', String(b.dataset.view === view));
   };
@@ -143,7 +154,6 @@ export function raceScreen(
   let lap = 1;
   let wake: WakeLockSentinel | null = null;
   let timer = 0;
-  let gone = false;
 
   const call = (word: string, kind = '') => {
     const old = $('call');
@@ -347,7 +357,7 @@ export function raceScreen(
   let frame = requestAnimationFrame(function draw() {
     const now = performance.now();
     advance(now);
-    world.draw(Math.min((now - last) / 1000, 0.1));
+    world?.draw(Math.min((now - last) / 1000, 0.1));
     paint(now);
     last = now;
     frame = requestAnimationFrame(draw);
@@ -368,7 +378,7 @@ export function raceScreen(
       music.stop();
       if (simulated) simulated.effort = 0;
       void wake?.release();
-      world.dispose();
+      world?.dispose();
     },
   };
 }

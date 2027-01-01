@@ -7,10 +7,12 @@ skinparam ArrowColor #344054
 title Class structure — Watch the race
 hide empty members
 class World {
+  {static} +open(host, race, gone): Promise<World>
   +show(view: View)
   +draw(seconds)
   +dispose()
   -fit()
+  -judge()
 }
 class CameraRig {
   +camera: PerspectiveCamera
@@ -21,15 +23,25 @@ class CameraRig {
 class Figure {
   +group: THREE.Group
   +animate(seconds, speed)
+  +near(metres)
+  +dispose()
 }
 class CourseMap {
   +canvas: HTMLCanvasElement
   +draw(runners)
-  -sharpen()
+  -paint()
 }
-class "scenery.ts" as Scen <<module>> {
-  ROAD_WIDTH = 10.5
-  buildScenery(course): Group
+class Tags {
+  +element: HTMLElement
+  +place(feet, camera, width, height)
+}
+interface Scenery {
+  +group: Group
+  +outer: Group
+  +tick(seconds, camera)
+  +cull(camera)
+  +around(x, z)
+  +dispose()
 }
 enum View {
   Chase
@@ -38,7 +50,8 @@ enum View {
 }
 World *-- CameraRig
 World *-- "8" Figure
-World ..> Scen
+World *-- Scenery
+World *-- Tags
 CameraRig --> View
 World --> Race
 CourseMap --> Course

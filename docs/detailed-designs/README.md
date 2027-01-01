@@ -39,14 +39,11 @@ These are undecided. The designs state them and do not settle them.
 
 ### Requirements against mocks or code
 
-- `L2-021` asks for a simple landscape of plain shapes. The mocks show a golden-hour island with buildings, crowds and modelled runners. The mock pictures also show no sign every 100 m.
 - `L2-032` calls the section for one weigh-in “the starting weight”. The app and the mocks keep the heading “Weight lost”.
-- `L2-041` allows no site but YouTube's. The mocks' design loads Sofia Sans from Google Fonts, so the app would have to carry the font.
 - `L2-045` deploys exactly a commit. The source comes from the commit, but the dependencies come from the working folder's `node_modules`.
 
 ### Needed before the app can take the mocks' look
 
-- The installed site serves no font or JPEG files: the types in [route.mjs](../../scripts/lib/route.mjs) have neither, so both would answer 404.
 - The mocks have split panes, a two-column course screen, a multi-column settings screen and extra breakpoints. The app has none of these.
 - The mocks' reduced-motion rule and focus colour differ from the app's.
 

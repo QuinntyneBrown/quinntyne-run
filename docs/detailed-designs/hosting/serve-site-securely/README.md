@@ -14,7 +14,7 @@ A **gateway** is the HTTPS server on the Mac that already serves Tutti, another 
 - Each served file carries the content security policy, `X-Content-Type-Options` set to `nosniff` and a referrer policy that lets YouTube see the origin. Files under `/assets/` have a hash in their name and are kept for a year. Others are `no-cache`.
 - [`serve-windows.mjs`](../../../../scripts/lib/serve-windows.mjs) is the server on Windows. It listens on `127.0.0.2`, port 443, answers 421 to any other name, and redirects port 80 to HTTPS.
 
-`TYPES` has no entry for font files or JPEG pictures. A look that carries its own fonts or pictures, as the mocks do, needs those types added.
+`TYPES` lists every kind of file the app has: page, script, style, pictures, fonts and the 3D world. A new kind needs adding there, or it answers 404.
 
 ### Mocks
 

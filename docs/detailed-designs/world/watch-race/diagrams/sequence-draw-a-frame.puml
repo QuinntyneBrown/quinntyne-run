@@ -24,7 +24,7 @@ loop each runner
   world -> world : place the Figure and animate
 end
 world -> rig : follow(course, distance, position)
-world -> world : render
+world -> world : place the names, render,\nand judge how long it took (L2-038)
 screen -> map : draw(standings)
 note right of map : racer drawn last, on top (L2-023)
 @enduml

@@ -7,6 +7,7 @@
     "start": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "world": "node tools/blender/build.mjs",
     "deploy:local": "node scripts/lib/deploy.mjs",
     "remove:local": "node scripts/lib/deploy.mjs --remove",
     "workflow:publish": "node --use-system-ca prototype/build-workflow.mjs --publish"

@@ -13,5 +13,5 @@ participant "World" as world
 end box
 screen -> screen : leave(), cancel the frame loop
 screen -> world : dispose()
-world -> world : disconnect ResizeObserver, free geometry,\nmaterials and textures, lose the context (L2-038)
+world -> world : disconnect ResizeObserver, free geometry,\nmaterials, textures and the renderer (L2-038)
 @enduml

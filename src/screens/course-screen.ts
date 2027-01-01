@@ -47,7 +47,7 @@ export function courseScreen(simulated: boolean, back: () => void, pick: (course
       board = fresh;
     };
     updates.push(showLaps);
-    const map = new CourseMap(course, 300, 210);
+    const map = new CourseMap(course);
     card.firstElementChild!.append(map.canvas);
     card.onclick = () => pick(course);
     const resize = new ResizeObserver(() => map.draw());

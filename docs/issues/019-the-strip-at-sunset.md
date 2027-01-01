@@ -1,6 +1,6 @@
 # 019 — The course in 3D: the strip at sunset
 
-**Status:** Open · **Type:** Slice · **Journey:** J03 · **Effort:** 5 days
+**Status:** In progress · **Type:** Slice · **Journey:** J03 · **Effort:** 5 days
 
 ## Goal
 
