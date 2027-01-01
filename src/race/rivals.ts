@@ -8,14 +8,15 @@ export interface Rival {
   kick: number;
 }
 
+/** Set around the owner's 9:34 on Meadow Loop: about 8:00, 8:19, 8:42, 9:01, 9:17, 9:34 and 9:58. */
 export const RIVALS: Rival[] = [
-  { name: 'Zara', color: '#a855f7', pace: 4.5, kick: 0.05 },
-  { name: 'Malik', color: '#2563eb', pace: 4.1, kick: 0.02 },
-  { name: 'Ines', color: '#06b6d4', pace: 3.75, kick: 0.1 },
-  { name: 'Theo', color: '#16a34a', pace: 3.4, kick: 0.04 },
-  { name: 'Priya', color: '#eab308', pace: 3.05, kick: 0.08 },
-  { name: 'Sam', color: '#64748b', pace: 2.7, kick: 0.03 },
-  { name: 'Otto', color: '#92400e', pace: 2.3, kick: 0.06 },
+  { name: 'Zara', color: '#a855f7', pace: 2.064, kick: 0.05 },
+  { name: 'Malik', color: '#2563eb', pace: 1.994, kick: 0.02 },
+  { name: 'Ines', color: '#06b6d4', pace: 1.884, kick: 0.1 },
+  { name: 'Theo', color: '#16a34a', pace: 1.832, kick: 0.04 },
+  { name: 'Priya', color: '#eab308', pace: 1.773, kick: 0.08 },
+  { name: 'Sam', color: '#64748b', pace: 1.73, kick: 0.03 },
+  { name: 'Otto', color: '#92400e', pace: 1.654, kick: 0.06 },
 ];
 
 export const YOU_COLOR = '#ff3b1f';

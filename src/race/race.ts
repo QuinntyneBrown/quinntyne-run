@@ -61,7 +61,7 @@ export class Race {
       speed: 0,
       time: null,
       rival,
-      form: 0.97 + Math.random() * 0.06,
+      form: 0.99 + Math.random() * 0.02,
       wave: Math.random() * Math.PI * 2,
     }));
     this.runners = [this.you, ...this.rivals];
