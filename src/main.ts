@@ -4,6 +4,7 @@ import { SimulatedBand } from './band/simulated-band';
 import type { Course } from './course/course';
 import { bandScreen } from './screens/band-screen';
 import { courseScreen } from './screens/course-screen';
+import { fullscreenButton } from './screens/fullscreen-button';
 import { raceScreen } from './screens/race-screen';
 import { resultScreen } from './screens/result-screen';
 import type { Screen } from './screens/screen';
@@ -14,11 +15,14 @@ const real = new FitProBand();
 const simulated = new SimulatedBand();
 let band: Band = real;
 const app = document.getElementById('app')!;
+const fullscreen = fullscreenButton();
 let current: Screen | null = null;
 
 function show(screen: () => Screen): void {
   current?.leave();
   current = screen();
+  // The race has a place for it among its own buttons. Elsewhere it stays in the top right corner.
+  if (fullscreen) (current.element.querySelector('.corner__row') ?? current.element).append(fullscreen);
   app.replaceChildren(current.element);
   scrollTo(0, 0);
 }
