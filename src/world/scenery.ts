@@ -2,9 +2,8 @@ import * as THREE from 'three';
 import type { Course } from '../course/course';
 
 export const ROAD_WIDTH = 10.5;
-const RUN_OFF = 40;
 
-/** The place: grass, the road with its start, finish and distance signs, trees and hills. */
+/** The place: grass, the road with its start and finish line and distance signs, trees and hills. */
 export function buildScenery(course: Course): THREE.Group {
   const group = new THREE.Group();
   const box = new THREE.Box3();
@@ -21,15 +20,15 @@ export function buildScenery(course: Course): THREE.Group {
   grass.position.copy(middle);
   group.add(grass);
 
-  group.add(ribbon(course, -RUN_OFF, course.length + RUN_OFF, -ROAD_WIDTH / 2 - 0.35, ROAD_WIDTH / 2 + 0.35, 0.01, '#f8fafc'));
-  group.add(ribbon(course, -RUN_OFF, course.length + RUN_OFF, -ROAD_WIDTH / 2, ROAD_WIDTH / 2, 0.02, '#b5533c'));
+  group.add(ribbon(course, 0, course.length, -ROAD_WIDTH / 2 - 0.35, ROAD_WIDTH / 2 + 0.35, 0.01, '#f8fafc'));
+  group.add(ribbon(course, 0, course.length, -ROAD_WIDTH / 2, ROAD_WIDTH / 2, 0.02, '#b5533c'));
   // Dashes across the road make speed visible.
   for (let d = 10; d < course.length; d += 10)
     group.add(ribbon(course, d, d + 2.5, -0.08, 0.08, 0.03, '#f8fafc'));
 
   group.add(ribbon(course, -0.4, 0, -ROAD_WIDTH / 2, ROAD_WIDTH / 2, 0.035, '#ffffff'));
   checkers(course, group);
-  group.add(gate(course, 0, 'START', '#16a34a'), gate(course, course.length, 'FINISH', '#111827'));
+  group.add(gate(course, 'START / FINISH', '#16a34a'));
   for (let d = 100; d < course.length; d += 100) group.add(sign(course, d));
 
   scatter(course, box, group);
@@ -65,7 +64,7 @@ function checkers(course: Course, group: THREE.Group): void {
   for (let row = 0; row < 3; row++)
     for (let i = 0; i < 14; i++) {
       const left = -ROAD_WIDTH / 2 + i * size;
-      const d = course.length + row * size;
+      const d = row * size;
       group.add(ribbon(course, d, d + size, left, left + size, 0.035, (i + row) % 2 ? '#111827' : '#ffffff'));
     }
 }
@@ -87,14 +86,14 @@ function textBoard(text: string, color: string, width: number, height: number): 
   g.font = '800 88px system-ui, sans-serif';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.fillText(text, canvas.width / 2, 70);
+  g.fillText(text, canvas.width / 2, 70, canvas.width - 40);
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
   // Faces the runners coming towards it.
   return new THREE.Mesh(new THREE.PlaneGeometry(width, height).rotateY(Math.PI), new THREE.MeshBasicMaterial({ map }));
 }
 
-function gate(course: Course, distance: number, text: string, color: string): THREE.Group {
+function gate(course: Course, text: string, color: string): THREE.Group {
   const group = new THREE.Group();
   const look = new THREE.MeshLambertMaterial({ color });
   for (const x of [-ROAD_WIDTH / 2 - 0.8, ROAD_WIDTH / 2 + 0.8]) {
@@ -107,7 +106,7 @@ function gate(course: Course, distance: number, text: string, color: string): TH
   const board = textBoard(text, color, 8, 1.3);
   board.position.set(0, 5.9, -0.27);
   group.add(beam, board);
-  place(group, course, distance);
+  place(group, course, 0);
   return group;
 }
 
@@ -123,7 +122,7 @@ function sign(course: Course, distance: number): THREE.Group {
 }
 
 function scatter(course: Course, box: THREE.Box3, group: THREE.Group): void {
-  const road = Array.from({ length: Math.ceil((course.length + 2 * RUN_OFF) / 5) }, (_, i) => course.at(i * 5 - RUN_OFF));
+  const road = Array.from({ length: Math.ceil(course.length / 5) }, (_, i) => course.at(i * 5));
   const spots: THREE.Vector3[] = [];
   let seed = 7;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;

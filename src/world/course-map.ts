@@ -15,7 +15,7 @@ export class CourseMap {
     this.canvas.setAttribute('role', 'img');
     this.canvas.setAttribute('aria-label', `Map of ${course.name} with every runner`);
 
-    const points = Array.from({ length: Math.floor(course.length / 5) + 1 }, (_, i) => course.at(i * 5));
+    const points = Array.from({ length: Math.ceil(course.length / 5) }, (_, i) => course.at(i * 5));
     const xs = points.map((p) => p.x);
     const zs = points.map((p) => p.z);
     const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
@@ -26,6 +26,7 @@ export class CourseMap {
       height / 2 + (z - (z0 + z1) / 2) * scale,
     ];
     points.forEach((p, i) => this.road[i ? 'lineTo' : 'moveTo'](...this.to(p.x, p.z)));
+    this.road.closePath();
   }
 
   /** Draws the last runner in the list first, so pass them from first to last. */
@@ -40,12 +41,11 @@ export class CourseMap {
     g.strokeStyle = '#b5533c';
     g.lineWidth = 4;
     g.stroke(this.road);
-    this.mark(0, '#16a34a', 'START');
-    this.mark(this.course.length, '#ffffff', 'FINISH');
+    this.line();
 
     const order = [...runners].reverse().sort((a, b) => Number(a.you) - Number(b.you));
     for (const runner of order) {
-      const spot = this.course.at(Math.min(runner.distance, this.course.length));
+      const spot = this.course.at(runner.distance);
       const [x, y] = this.to(spot.x, spot.z);
       g.beginPath();
       g.arc(x, y, runner.you ? 7 : 4.5, 0, Math.PI * 2);
@@ -69,20 +69,23 @@ export class CourseMap {
     this.g.setTransform(scale, 0, 0, scale, 0, 0);
   }
 
-  private mark(distance: number, color: string, text: string): void {
+  /** The one line where every race starts and finishes, named on the inside of the loop. */
+  private line(): void {
     const { g } = this;
-    const { x, z, dx, dz } = this.course.at(distance);
+    const { x, z, dx, dz } = this.course.at(0);
     const [px, py] = this.to(x, z);
-    g.strokeStyle = color;
-    g.lineWidth = 3;
+    g.strokeStyle = '#ffffff';
+    g.lineWidth = 4;
     g.beginPath();
-    g.moveTo(px - dz * 8, py + dx * 8);
-    g.lineTo(px + dz * 8, py - dx * 8);
+    g.moveTo(px - dz * 9, py + dx * 9);
+    g.lineTo(px + dz * 9, py - dx * 9);
     g.stroke();
+    const [inX, inY] = [this.width / 2 - px, this.height / 2 - py];
+    const far = Math.hypot(inX, inY) || 1;
     g.fillStyle = '#ffffff';
     g.font = '700 9px system-ui, sans-serif';
     g.textAlign = 'center';
-    // Beside the line, on the inside of the loop.
-    g.fillText(text, px + dz * 8 + Math.abs(dx) * 4 + (dz ? dz * 20 : 0), py - dx * 13 + 2);
+    g.textBaseline = 'middle';
+    g.fillText('START / FINISH', px + (inX / far) * 42 * Math.abs(dz), py + (inY / far) * 17);
   }
 }

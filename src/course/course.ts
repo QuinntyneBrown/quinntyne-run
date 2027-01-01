@@ -6,7 +6,11 @@ export interface Spot {
   dz: number;
 }
 
-/** A fixed route with one start and one finish. Distances run along its centre line, in metres. */
+/**
+ * A closed loop. One line is both the start and the finish, and a race is one lap. Every course is a loop:
+ * the shape is always joined from its last point back to its first, which is where the line is.
+ * Distances run along the centre line, in metres.
+ */
 export class Course {
   private readonly points: { x: number; z: number }[];
 
@@ -20,14 +24,14 @@ export class Course {
     this.points = everyMetre(shape, length);
   }
 
-  /** Where a distance lies. Before the start and after the finish the road runs on straight. */
+  /** Where a distance lies. Before the line and past a whole lap, it carries on around the loop. */
   at(distance: number): Spot {
-    const last = this.points.length - 2;
-    const i = Math.min(Math.max(Math.floor(distance), 0), last);
-    const a = this.points[i];
-    const b = this.points[i + 1];
-    const before = this.points[Math.max(i - 1, 0)];
-    const after = this.points[Math.min(i + 2, last + 1)];
+    const i = Math.floor(distance);
+    const point = (metre: number) => this.points[((metre % this.length) + this.length) % this.length];
+    const a = point(i);
+    const b = point(i + 1);
+    const before = point(i - 1);
+    const after = point(i + 2);
     const t = distance - i;
     const [dx, dz] = [after.x - before.x, after.z - before.z];
     const size = Math.hypot(dx, dz);
@@ -40,14 +44,12 @@ export class Course {
   }
 }
 
-/** Draws a smooth line through the shape, scales it to the exact length and cuts it into metres. */
+/** Draws a smooth closed line through the shape, scales it to the exact length and cuts it into metres. */
 function everyMetre(shape: [number, number][], length: number): { x: number; z: number }[] {
   const dense: [number, number][] = [];
-  for (let i = 0; i < shape.length - 1; i++) {
-    const p0 = shape[Math.max(i - 1, 0)];
-    const p1 = shape[i];
-    const p2 = shape[i + 1];
-    const p3 = shape[Math.min(i + 2, shape.length - 1)];
+  const n = shape.length;
+  for (let i = 0; i < n; i++) {
+    const [p0, p1, p2, p3] = [shape[(i + n - 1) % n], shape[i], shape[(i + 1) % n], shape[(i + 2) % n]];
     for (let s = 0; s < 100; s++) {
       const t = s / 100;
       const on = (k: 0 | 1) =>
@@ -59,7 +61,7 @@ function everyMetre(shape: [number, number][], length: number): { x: number; z: 
       dense.push([on(0), on(1)]);
     }
   }
-  dense.push(shape[shape.length - 1]);
+  dense.push(shape[0]);
 
   const along = [0];
   for (let i = 1; i < dense.length; i++)
@@ -69,7 +71,7 @@ function everyMetre(shape: [number, number][], length: number): { x: number; z: 
 
   const points: { x: number; z: number }[] = [];
   let j = 1;
-  for (let metre = 0; metre <= length; metre++) {
+  for (let metre = 0; metre < length; metre++) {
     const want = (metre / length) * total;
     while (j < dense.length - 1 && along[j] < want) j++;
     const t = (want - along[j - 1]) / (along[j] - along[j - 1]);

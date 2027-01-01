@@ -63,7 +63,7 @@ export function raceScreen(
       <div class="news" data-id="news" role="status"></div>
       <section class="line" data-id="line">
         <h1>On the start line</h1>
-        <p>${course.name}, ${course.length / 1000} km, ${race.runners.length} runners. Get moving on the countdown. Your speed counts from GO.</p>
+        <p>${course.name}, one lap of ${course.length / 1000} km, ${race.runners.length} runners. Get moving on the countdown. Your speed counts from GO.</p>
         <button class="main" data-id="start">I’m ready</button>
       </section>
     </main>`);

@@ -37,3 +37,4 @@ The first line containing `**Status:**`, with fields separated by `·`:
 - [002 — Fit every screen size](002-fit-every-screen-size.md): Completed
 - [003 — Responsive from extra small to extra large](003-responsive-from-extra-small-to-extra-large.md): Completed
 - [004 — Install at https://run.local](004-install-at-run-local.md): Completed
+- [005 — Make every course a closed loop](005-make-every-course-a-closed-loop.md): Completed
