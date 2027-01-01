@@ -8,7 +8,14 @@ A racer connects a band, picks the course, lines up, hears 3-2-1-GO, races seven
 
 ## Requirements
 
-- [L2-001 to L2-007](../specs/L2.md)
+- [L2-001](../specs/L2.md) — No race without a band
+- [L2-012](../specs/L2.md) — Choose a course
+- [L2-015](../specs/L2.md) — Start line and countdown
+- [L2-016](../specs/L2.md) — Run and finish
+- [L2-017](../specs/L2.md) — A fair field
+- [L2-018](../specs/L2.md) — Live place and gaps
+- [L2-024](../specs/L2.md) — The result
+- [L2-025](../specs/L2.md) — Compare with your best
 
 ## Design
 

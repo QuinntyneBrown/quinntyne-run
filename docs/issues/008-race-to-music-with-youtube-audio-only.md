@@ -8,7 +8,9 @@ The racer picks what plays while they race, as in Ride One: its music track, or 
 
 ## Requirements
 
-- [L2-011](../specs/L2.md) — Sound in the race
+- [L2-028](../specs/L2.md) — Choose the music
+- [L2-029](../specs/L2.md) — Play from GO
+- [L2-030](../specs/L2.md) — The race goes on without music
 
 ## Design
 

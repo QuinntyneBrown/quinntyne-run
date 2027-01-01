@@ -8,8 +8,10 @@ The racer connects their own smart band, and the steps it counts give the speed 
 
 ## Requirements
 
-- [L2-001](../specs/L2.md) — Connect the band
-- [L2-002](../specs/L2.md) — Speed from the band
+- [L2-002](../specs/L2.md) — Connect the real band
+- [L2-006](../specs/L2.md) — Get a lost band back
+- [L2-008](../specs/L2.md) — Speed from steps
+- [L2-010](../specs/L2.md) — Distance matches the steps
 
 ## Design
 

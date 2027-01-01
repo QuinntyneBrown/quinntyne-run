@@ -8,7 +8,8 @@ A race plays one of the owner's two YouTube songs, as video or as audio only. Th
 
 ## Requirements
 
-- [L2-011](../specs/L2.md) — Sound in the race
+- [L2-028](../specs/L2.md) — Choose the music
+- [L2-029](../specs/L2.md) — Play from GO
 
 ## Design
 

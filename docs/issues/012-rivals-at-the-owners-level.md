@@ -8,7 +8,7 @@ The field suits the owner, who finished Meadow Loop in 9:34.3: there is someone 
 
 ## Requirements
 
-- [L2-005](../specs/L2.md) — Race
+- [L2-017](../specs/L2.md) — A fair field
 
 ## Design
 

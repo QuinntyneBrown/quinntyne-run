@@ -8,8 +8,8 @@ A button that enters and leaves full screen is always in view, on every screen, 
 
 ## Requirements
 
-- [L2-012](../specs/L2.md) — Full screen
-- [L2-008](../specs/L2.md) — Fit every screen
+- [L2-036](../specs/L2.md) — Full screen
+- [L2-034](../specs/L2.md) — A layout for every screen
 
 ## Design
 

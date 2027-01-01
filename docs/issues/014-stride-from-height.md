@@ -8,8 +8,7 @@ The height in the settings sets the length of the racer's steps, so that their s
 
 ## Requirements
 
-- [L2-002](../specs/L2.md) — Speed from the band
-- [L2-014](../specs/L2.md) — Weight and height
+- [L2-009](../specs/L2.md) — Stride from height
 
 ## Design
 

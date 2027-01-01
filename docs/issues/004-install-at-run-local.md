@@ -8,7 +8,10 @@ https://run.local serves the deployed app on the owner's Mac, installed like Tut
 
 ## Requirements
 
-- [L2-009](../specs/L2.md)
+- [L2-044](../specs/L2.md) — Install at https://run.local
+- [L2-045](../specs/L2.md) — Deploy exactly a commit
+- [L2-046](../specs/L2.md) — Deploy itself
+- [L2-047](../specs/L2.md) — Good neighbours on the gateway
 
 ## Design
 

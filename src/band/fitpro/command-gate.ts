@@ -23,7 +23,7 @@ const isAcknowledgement = (frame: Uint8Array): boolean =>
   frame[4] === 1 &&
   frame[7] === 1;
 
-/** The single door to the band: one characteristic and the documented frames only (L2-017). */
+/** The single door to the band: one characteristic and the documented frames only (L2-042). */
 export function gate(characteristic: string, frame: Uint8Array): GateAnswer {
   if (characteristic.toLowerCase() !== FITPRO_FACTS.writeCharacteristic) return 'refused';
   return listed.some((known) => same(known, frame)) || isAcknowledgement(frame)

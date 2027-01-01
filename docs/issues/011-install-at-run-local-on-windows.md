@@ -8,7 +8,7 @@
 
 ## Requirements
 
-- [L2-009](../specs/L2.md) — Installed at https://run.local
+- [L2-044](../specs/L2.md) — Install at https://run.local
 
 ## Design
 

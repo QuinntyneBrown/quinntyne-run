@@ -8,9 +8,10 @@ The racer picks a race of 1, 3, 5, 8 or 10 laps. Each course has its own leaderb
 
 ## Requirements
 
-- [L2-015](../specs/L2.md) — Laps
-- [L2-016](../specs/L2.md) — Leaderboards
-- [L2-003](../specs/L2.md) — Choose a course
+- [L2-013](../specs/L2.md) — Choose the laps
+- [L2-019](../specs/L2.md) — Laps in the race
+- [L2-026](../specs/L2.md) — Leaderboards
+- [L2-012](../specs/L2.md) — Choose a course
 
 ## Design
 

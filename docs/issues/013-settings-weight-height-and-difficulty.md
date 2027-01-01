@@ -8,8 +8,10 @@ A settings screen where the racer keeps their weight and height, sees the weight
 
 ## Requirements
 
-- [L2-013](../specs/L2.md) — Difficulty
-- [L2-014](../specs/L2.md) — Weight and height
+- [L2-014](../specs/L2.md) — Set the difficulty
+- [L2-031](../specs/L2.md) — Enter weight and height
+- [L2-032](../specs/L2.md) — See the weight lost
+- [L2-033](../specs/L2.md) — Reach the settings
 
 ## Design
 

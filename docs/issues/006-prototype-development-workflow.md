@@ -8,7 +8,8 @@ The owner types a game idea into a Tutti workflow and, within an hour, plays it 
 
 ## Requirements
 
-- [L2-010](../specs/L2.md)
+- [L2-048](../specs/L2.md) — Prototype Development workflow
+- [L2-049](../specs/L2.md) — Start a prototype
 
 ## Design
 

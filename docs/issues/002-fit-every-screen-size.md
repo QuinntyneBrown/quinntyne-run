@@ -8,7 +8,8 @@ The app fits and reads well from a tablet, upright or sideways, to a large deskt
 
 ## Requirements
 
-- [L2-008](../specs/L2.md)
+- [L2-034](../specs/L2.md) — A layout for every screen
+- [L2-035](../specs/L2.md) — Grow with the screen
 
 ## Definition of done
 

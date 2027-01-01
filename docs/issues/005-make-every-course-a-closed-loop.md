@@ -8,7 +8,7 @@ Every course is a closed loop: the race starts and finishes at the same line.
 
 ## Requirements
 
-- [L2-003](../specs/L2.md)
+- [L2-011](../specs/L2.md) — Every course is a closed loop
 
 ## Definition of done
 
