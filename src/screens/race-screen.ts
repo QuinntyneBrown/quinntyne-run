@@ -5,7 +5,8 @@ import type { Course } from '../course/course';
 import { clock, kmh, ordinal, pace, signed } from '../format';
 import { best, save, type Result } from '../progress/history';
 import { keptLevel } from '../race/difficulty';
-import { Race, type Runner } from '../race/race';
+import { keptLaps, lapsWords } from '../race/laps';
+import { lapTimes, Race, type Runner } from '../race/race';
 import { beep, wakeSound } from '../race/sounds';
 import { keptChoice } from '../sound/choice';
 import { RaceMusic } from '../sound/race-music';
@@ -27,17 +28,17 @@ export function raceScreen(
   quit: () => void,
   finished: (result: Result, standings: Runner[], before: Result | null) => void,
 ): Screen {
-  const race = new Race(course, keptLevel());
+  const race = new Race(course, keptLevel(), keptLaps());
   const follower = new StepFollower();
   band.racing = true;
-  const before = best(course.id, band.simulated);
+  const before = best(course.id, race.laps, band.simulated);
   const element = html(`
     <main class="race" data-phase="line">
       <div class="race__view" data-id="view"></div>
 
       <section class="place" aria-label="Your place"><b data-id="rank">–</b><span>of ${race.runners.length}</span></section>
       <section class="timing">
-        <b data-id="clock">0:00</b>
+        <span class="timing__clock"><b data-id="clock">0:00</b><span data-id="lap"></span></span>
         <span data-id="left"></span>
         <div class="timing__bar"><i data-id="bar"></i></div>
         <span class="timing__best" data-id="best"></span>
@@ -74,7 +75,7 @@ export function raceScreen(
       <div class="news" data-id="news" role="status"></div>
       <section class="line" data-id="line">
         <h1>On the start line</h1>
-        <p>${course.name}, one lap of ${course.length / 1000} km, ${race.runners.length} runners. Get moving on the countdown. Your speed counts from GO.</p>
+        <p>${course.name}, ${lapsWords(race.laps)}, ${race.length / 1000} km, ${race.runners.length} runners. Get moving on the countdown. Your speed counts from GO.</p>
         <button class="main" data-id="start">I’m ready</button>
       </section>
     </main>`);
@@ -123,6 +124,7 @@ export function raceScreen(
   let rank = 0;
   let count = 0;
   let splits = 0;
+  let lap = 1;
   let wake: WakeLockSentinel | null = null;
   let timer = 0;
   let gone = false;
@@ -135,7 +137,7 @@ export function raceScreen(
     old.replaceWith(fresh);
   };
   let lost = false;
-  const news = (words: string, kind: 'is-good' | 'is-bad' | 'is-lost' | '') => {
+  const news = (words: string, kind: 'is-good' | 'is-bad' | 'is-lap' | 'is-lost' | '') => {
     if (lost && kind !== 'is-lost' && kind) return; // a lost band is the only news that matters
     const old = $('news');
     const fresh = old.cloneNode(false) as HTMLElement;
@@ -194,6 +196,7 @@ export function raceScreen(
       calories: Math.max(now.calories - firstCalories, 0),
       simulated: band.simulated,
       level: race.level,
+      laps: race.laps,
     };
     save(result);
     if (simulated) simulated.effort = 0;
@@ -238,9 +241,10 @@ export function raceScreen(
     text('heart', String(heartRate ?? '–'));
     text('cadence', cadence.toFixed(0));
     text('clock', clock(race.clock, race.phase === 'over'));
-    const left = Math.max(course.length - you.distance, 0);
-    text('left', race.phase === 'over' ? 'Finished' : `${Math.ceil(left)} m to go`);
-    $('bar').style.width = `${Math.min(you.distance / course.length, 1) * 100}%`;
+    const left = Math.max(race.length - you.distance, 0);
+    text('left', race.phase === 'over' ? 'Finished' : left > course.length ? `${(left / 1000).toFixed(2)} km to go` : `${Math.ceil(left)} m to go`);
+    if (race.laps > 1) text('lap', `Lap ${race.lap}/${race.laps}`);
+    $('bar').style.width = `${Math.min(you.distance / race.length, 1) * 100}%`;
     map.draw(order);
     // Everyone is level for the first strides, so there are no places yet.
     if (!started || race.clock < LEVEL_SECONDS) return;
@@ -274,6 +278,13 @@ export function raceScreen(
     $('gaps').hidden = race.phase === 'over';
     text('ahead', !ahead ? 'You lead the race' : ahead.time !== null ? `${ahead.name} has finished` : `${ahead.name} ${metres(ahead.distance - you.distance)} ahead`);
     text('behind', behind ? `${behind.name} ${metres(you.distance - behind.distance)} behind` : 'You are last. Push!');
+
+    if (race.lap !== lap) {
+      lap = race.lap;
+      const took = clock(lapTimes(race.splits, course.length).at(-1)!);
+      news(`Lap ${lap - 1} in ${took}. ${lap === race.laps ? 'Last lap!' : `${race.laps - lap + 1} to go`}`, 'is-lap');
+      beep(784, 0.25);
+    }
 
     if (before && race.splits.length !== splits) {
       splits = race.splits.length;

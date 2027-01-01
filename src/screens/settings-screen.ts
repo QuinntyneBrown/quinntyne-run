@@ -71,7 +71,7 @@ export function settingsScreen(back: () => void): Screen {
     $('level').setAttribute('aria-valuetext', `Level ${level} out of ${TOP_LEVEL}`);
     $('mercury').style.height = `${(level / TOP_LEVEL) * 100}%`;
     $('number').textContent = `Level ${level}`;
-    $('effect').textContent = `${faster ? `The other runners are ${faster}% faster than at level 0.` : 'The other runners at their usual speed.'} The fastest takes about ${clock(WINNER_SECONDS / boost(level))} on Meadow Loop.`;
+    $('effect').textContent = `${faster ? `The other runners are ${faster}% faster than at level 0.` : 'The other runners at their usual speed.'} The fastest takes about ${clock(WINNER_SECONDS / boost(level))} for a lap of Meadow Loop.`;
     $<HTMLButtonElement>('down').disabled = level === 0;
     $<HTMLButtonElement>('up').disabled = level === TOP_LEVEL;
   };

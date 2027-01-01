@@ -17,6 +17,13 @@ export interface Runner {
   time: number | null;
 }
 
+/** The time of each whole lap, from the splits. */
+export function lapTimes(splits: number[], lapMetres: number): number[] {
+  const each = lapMetres / SPLIT_METRES;
+  const ends = splits.filter((_, i) => (i + 1) % each === 0);
+  return ends.map((end, i) => end - (ends[i - 1] ?? 0));
+}
+
 interface RivalRunner extends Runner {
   rival: Rival;
   form: number;
@@ -46,8 +53,12 @@ export class Race {
   /** Seconds since GO, which run on after you finish so that the others can come home. */
   private time = 0;
 
+  /** Metres from GO to the finish. */
+  readonly length: number;
+
   /** `level` is the difficulty, which makes every rival faster and never changes during a race. */
-  constructor(readonly course: Course, readonly level = 0) {
+  constructor(readonly course: Course, readonly level = 0, readonly laps = 1) {
+    this.length = course.length * laps;
     const total = RIVALS.length + 1;
     const lanes = Array.from({ length: total }, (_, i) => (i - (total - 1) / 2) * LANE_WIDTH);
     const [yours] = lanes.splice(Math.floor(total / 2), 1);
@@ -73,6 +84,11 @@ export class Race {
     if (this.phase !== 'line') return;
     this.phase = 'countdown';
     this.goAt = now + COUNTDOWN_MS;
+  }
+
+  /** The lap you are on, from 1. */
+  get lap(): number {
+    return Math.min(Math.floor(this.you.distance / this.course.length) + 1, this.laps);
   }
 
   /** 3, 2 or 1 during the countdown. */
@@ -113,7 +129,7 @@ export class Race {
 
   /** The race is over: run the rest of the field home so that everybody has a time. */
   finishField(): Runner[] {
-    for (let i = 0; i < 20_000 && this.rivals.some((r) => r.time === null); i++) this.step(0.1, 0);
+    for (let i = 0; i < 500_000 && this.rivals.some((r) => r.time === null); i++) this.step(0.1, 0);
     return this.standings();
   }
 
@@ -126,7 +142,7 @@ export class Race {
   }
 
   private move(runner: Runner, target: number, seconds: number, ease: number): void {
-    const finish = this.course.length;
+    const finish = this.length;
     const done = runner.time !== null;
     runner.speed += ((done ? 0 : target) - runner.speed) * (1 - Math.exp(-seconds / (done ? 2 : ease)));
     const from = runner.distance;
@@ -148,7 +164,7 @@ export class Race {
   private rivalSpeed({ rival, form, wave, distance }: RivalRunner): number {
     const start = 0.08 * Math.exp(-distance / 60);
     const spell = 0.04 * Math.sin(distance / 45 + wave);
-    const kick = distance > this.course.length - 150 ? rival.kick : 0;
+    const kick = distance > this.length - 150 ? rival.kick : 0;
     return rival.pace * boost(this.level) * form * (1 + start + spell + kick);
   }
 }

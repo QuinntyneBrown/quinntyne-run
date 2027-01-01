@@ -47,3 +47,4 @@ The first line containing `**Status:**`, with fields separated by `·`:
 - [012 — Rivals at the owner's level](012-rivals-at-the-owners-level.md): Completed
 - [013 — Settings: weight, height and difficulty](013-settings-weight-height-and-difficulty.md): Completed
 - [014 — Stride from height](014-stride-from-height.md): Completed
+- [015 — Choose the laps, with a leaderboard for each](015-choose-the-laps.md): Completed

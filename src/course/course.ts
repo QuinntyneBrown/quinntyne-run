@@ -7,7 +7,7 @@ export interface Spot {
 }
 
 /**
- * A closed loop. One line is both the start and the finish, and a race is one lap. Every course is a loop:
+ * A closed loop. One line is both the start and the finish, and a race is one lap or more. Every course is a loop:
  * the shape is always joined from its last point back to its first, which is where the line is.
  * Distances run along the centre line, in metres.
  */
