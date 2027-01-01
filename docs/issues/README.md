@@ -48,3 +48,4 @@ The first line containing `**Status:**`, with fields separated by `·`:
 - [013 — Settings: weight, height and difficulty](013-settings-weight-height-and-difficulty.md): Completed
 - [014 — Stride from height](014-stride-from-height.md): Completed
 - [015 — Choose the laps, with a leaderboard for each](015-choose-the-laps.md): Completed
+- [016 — Goals, badges and a trophy case](016-goals-badges-and-trophy-case.md): Completed

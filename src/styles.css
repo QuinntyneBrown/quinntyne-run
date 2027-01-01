@@ -14,7 +14,7 @@ ol { list-style: none; padding: 0; }
 /* --- pages: band, course, result --- */
 .page { max-width: 40rem; margin: 0 auto; padding: clamp(1.5rem, 7vh, 4.5rem) 1.25rem 3rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
 .page--wide { max-width: 67.5rem; }
-.step { color: var(--muted); font-weight: 600; padding-right: 5.75rem; }
+.step { color: var(--muted); font-weight: 600; padding-right: 9rem; }
 h1 { font-size: clamp(2.125rem, 7vw, 3.375rem); line-height: 1.05; letter-spacing: -0.03em; }
 h2 { font-size: 1.125rem; margin-bottom: 0.75rem; }
 .lead { font-size: 1.1875rem; color: var(--muted); }
@@ -32,6 +32,9 @@ button.main:hover, .course:hover .main { background: #e22c11; }
 .tools { position: fixed; top: 0.625rem; right: 0.625rem; z-index: 1; display: flex; gap: 0.5rem; }
 .tools .tool { background: #fff; color: var(--muted); box-shadow: 0 2px 0.875rem rgb(15 23 42 / 0.12); }
 .tools .tool:hover { color: var(--ink); background: #e2e8f0; }
+
+.has-news { position: relative; }
+.has-news::after { content: ''; position: absolute; top: 0; right: 0; width: 0.875rem; height: 0.875rem; border-radius: 50%; background: var(--you); border: 2px solid #fff; }
 
 .band__head { display: flex; align-items: center; gap: 0.875rem; }
 .band__light { flex: none; width: 1rem; height: 1rem; border-radius: 50%; background: #cbd5e1; }
@@ -76,7 +79,9 @@ button.main:hover, .course:hover .main { background: #e22c11; }
 .field { display: grid; gap: 0.25rem; font-weight: 600; min-width: 0; }
 .field input { font: inherit; font-weight: 400; font-size: 1.25rem; width: 100%; min-height: 3rem; padding: 0.5rem 0.875rem; border: 1px solid #64748b; border-radius: 0.75rem; background: #fff; color: var(--ink); }
 .field input[aria-invalid='true'] { border-color: #b91c1c; }
-.field__pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: end; }
+.field__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: end; }
+.field__pair--wide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.field input[type="date"] { min-width: 0; appearance: none; }
 .problem { color: #b91c1c; font-weight: 600; }
 .saved { color: #15803d; font-weight: 600; }
 .problem:empty, .saved:empty { display: none; }
@@ -99,6 +104,42 @@ button.main:hover, .course:hover .main { background: #e22c11; }
 .leaderboard p { color: var(--muted); }
 .leaderboard .table { margin-top: 0.5rem; }
 .leaderboard .table small { display: block; width: auto; text-align: left; font-weight: 400; line-height: 1.3; }
+
+/* --- goals, badges and trophies --- */
+.goal { display: grid; gap: 0.5rem; }
+.goal h2 { margin: 0; }
+.goal p { color: var(--muted); }
+.goal .quiet { justify-self: start; padding: 0.5rem 0; min-height: 2.75rem; color: #1d4ed8; }
+.goal__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 1rem; font-size: 1.25rem; }
+.goal__bar { display: block; height: 0.625rem; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+.goal__bar i { display: block; height: 100%; border-radius: inherit; background: var(--you); }
+.is-met .goal__bar i { background: #16a34a; }
+.trophies h1 { padding-right: 6rem; }
+.trophies ul, .won ul { list-style: none; padding: 0; }
+.trophies h2 small { color: var(--muted); font-weight: 400; font-size: 0.875rem; }
+.case { background: linear-gradient(#3b2415, #2a180d); color: #fff; border-radius: 1.25rem; padding: 1.375rem; }
+.shelf { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: 1rem 0.75rem; }
+.shelf li { display: grid; justify-items: center; align-content: start; text-align: center; padding-bottom: 0.75rem; border-bottom: 0.375rem solid #8a5a33; line-height: 1.3; min-width: 0; }
+.shelf svg { width: 4rem; height: 4rem; fill: currentColor; color: #76563e; }
+.shelf .is-won svg { color: #fbbf24; filter: drop-shadow(0 0 0.75rem rgb(251 191 36 / 0.5)); }
+.shelf b { font-size: 1.25rem; }
+.shelf li:not(.is-won) b { font-weight: 400; font-size: 1rem; }
+.shelf small { color: #e7d3c1; }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1rem 1.25rem; }
+.badges li { display: flex; gap: 0.875rem; align-items: flex-start; min-width: 0; line-height: 1.35; }
+.badges div { min-width: 0; flex: 1; }
+.badges p, .badges small { color: var(--muted); font-size: 0.9375rem; }
+.badges small { font-size: 0.8125rem; }
+.badges .goal__bar { height: 0.375rem; margin-top: 0.375rem; }
+.badges em { font-style: normal; font-size: 0.75rem; background: var(--you); color: #fff; border-radius: 999px; padding: 0.125rem 0.5rem; }
+.medal { flex: none; display: grid; place-items: center; width: 3.75rem; height: 3.75rem; border-radius: 50%; border: 0.25rem solid #cbd5e1; background: #f1f5f9; color: #64748b; }
+.medal b { font-size: clamp(0.625rem, calc(3.25rem / var(--size)), 1.25rem); white-space: nowrap; letter-spacing: -0.02em; }
+.medal.is-bronze { background: #f0c49b; border-color: #b0703c; color: #5b3210; }
+.medal.is-silver { background: #e5eaf0; border-color: #8b98a9; color: #1e293b; }
+.medal.is-gold { background: #fde58a; border-color: #d99a06; color: #613f04; }
+.won { border: 0.1875rem solid #fbbf24; }
+.won h2 { font-size: 1.5rem; }
+.won p + ul { margin-top: 1rem; }
 
 .finish b { color: var(--you); }
 .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18.125rem), 1fr)); gap: 1.25rem; align-items: start; }
@@ -216,7 +257,9 @@ button.main:hover, .course:hover .main { background: #e22c11; }
 }
 /* Phones, upright: numbers at the top and bottom edges, so that the middle is free for the race. */
 @media (max-width: 760px) and (min-height: 561px), (max-width: 760px) and (orientation: portrait) {
-  .page { padding-inline: 1rem; }
+  /* The buttons in the corner get a row of their own. */
+  .page { padding: 4rem 1rem 3rem; }
+  .step, .settings h1, .trophies h1 { padding-right: 0; }
   .card { padding: 1rem; }
   .course { grid-template-columns: 1fr; }
   .table li { gap: 0.5rem; padding-inline: 0.5rem; }

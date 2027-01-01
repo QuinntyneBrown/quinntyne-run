@@ -2,12 +2,17 @@ import { DEFAULT_HEIGHT_CM, strideFor } from '../band/step-tracker';
 import { clock } from '../format';
 import {
   CM_PER_INCH, HEIGHT_CM, KG_PER_LB, WEIGHT_KG,
-  keepBody, keptBody, lostKg, today, weighed, within, type Body,
+  isDay, keepBody, keptBody, lostKg, today, weighed, within, type Body,
 } from '../progress/body';
+import { award } from '../progress/awards';
+import { GOAL_KM, keepGoal, keptGoal } from '../progress/days';
+import { bmi, dayNumber, isUnderweight, towardsGoal } from '../progress/stats';
 import { boost, keepLevel, keptLevel, TOP_LEVEL } from '../race/difficulty';
 import { WINNER_SECONDS } from '../race/rivals';
 import { html, part, type Screen } from './screen';
 
+/** The most that health services commonly advise losing. */
+const MOST_KG_A_WEEK = 1;
 const NOT_KEPT = 'This browser could not keep it.';
 const dayName = (day: string) => new Date(`${day}T12:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -35,6 +40,15 @@ export function settingsScreen(back: () => void): Screen {
         </div>
       </section>
       <section class="card">
+        <h2>Daily goal</h2>
+        <form class="body" data-id="goal-form" novalidate>
+          <label class="field"><span>Kilometres a day</span><input data-id="goal" inputmode="decimal" autocomplete="off" placeholder="10"></label>
+          <div class="actions"><button class="main" type="submit">Save goal</button><button class="quiet" type="button" data-id="no-goal">Remove goal</button></div>
+          <p class="problem" data-id="goal-problem" role="alert"></p>
+          <p class="saved" data-id="goal-saved" role="status"></p>
+        </form>
+      </section>
+      <section class="card">
         <h2>Weight and height</h2>
         <form class="body" data-id="form" novalidate>
           <fieldset class="units"><legend>Units</legend>
@@ -58,6 +72,19 @@ export function settingsScreen(back: () => void): Screen {
         <p class="lost" data-id="lost"></p>
         <p class="lost__since" data-id="since"></p>
         <ol class="table weights" data-id="weights"></ol>
+      </section>
+      <section class="card">
+        <h2>Goal weight</h2>
+        <form class="body" data-id="target-form" novalidate>
+          <div class="field__pair field__pair--wide">
+            <label class="field"><span>Goal, <span data-id="target-unit"></span></span><input data-id="target" inputmode="decimal" autocomplete="off"></label>
+            <label class="field"><span>By</span><input type="date" data-id="by"></label>
+          </div>
+          <div data-id="target-progress"><div class="goal__bar" role="progressbar" aria-label="Goal weight" aria-valuemin="0" aria-valuemax="100" data-id="target-bar"><i data-id="target-fill"></i></div><p data-id="target-words"></p></div>
+          <div class="actions"><button class="main" type="submit">Save goal weight</button><button class="quiet" type="button" data-id="no-target">Remove</button></div>
+          <p class="problem" data-id="target-problem" role="alert"></p>
+          <p class="saved" data-id="target-saved" role="status"></p>
+        </form>
       </section>
       <p class="private">Your weight and height stay in this browser.</p>
       <button class="quiet" data-id="back">Done</button>
@@ -95,12 +122,94 @@ export function settingsScreen(back: () => void): Screen {
   };
   const keep = (next: Body) => {
     body = next;
-    return keepBody(body);
+    const kept = keepBody(body);
+    award();
+    return kept;
+  };
+
+  // --- the daily goal ---
+  const showGoal = () => {
+    const goal = keptGoal();
+    $('goal').value = goal === null ? '' : String(goal);
+    $('no-goal').hidden = goal === null;
+  };
+  const setGoal = (goal: number | null) => {
+    const kept = keepGoal(goal);
+    award();
+    $('goal').setAttribute('aria-invalid', 'false');
+    $('goal-problem').textContent = kept ? '' : NOT_KEPT;
+    $('goal-saved').textContent = !kept ? '' : goal === null ? 'Goal removed.' : `Saved. Your goal is ${goal} km a day.`;
+    showGoal();
+  };
+  $<HTMLFormElement>('goal-form').onsubmit = (event) => {
+    event.preventDefault();
+    const goal = number('goal');
+    if (goal !== null && within(goal, GOAL_KM)) return setGoal(Math.round(goal * 10) / 10);
+    $('goal').setAttribute('aria-invalid', 'true');
+    $('goal-saved').textContent = '';
+    $('goal-problem').textContent = `Enter a goal from ${GOAL_KM.least} to ${GOAL_KM.most} km.`;
+    $('goal').focus();
+  };
+  $('no-goal').onclick = () => setGoal(null);
+  showGoal();
+
+  // --- the goal weight ---
+  const showTarget = () => {
+    const { goal, weights, heightCm } = body;
+    $('target').value = goal ? plain(imperial() ? goal.kg / KG_PER_LB : goal.kg) : '';
+    $('by').value = goal?.by ?? '';
+    $('by').min = today();
+    $('no-target').hidden = $('target-progress').hidden = !goal;
+    const now = weights.at(-1)?.kg;
+    if (!goal || now === undefined) return void ($('target-progress').hidden = true);
+    const part = Math.floor(towardsGoal(goal, now) * 100 + 1e-6);
+    $('target-bar').setAttribute('aria-valuenow', String(part));
+    $('target-fill').style.width = `${part}%`;
+    const left = now - goal.kg;
+    const days = dayNumber(goal.by) - dayNumber(today());
+    const weekly = left / Math.max(days / 7, 1);
+    const words = [`${part}% of the way from ${mass(goal.fromKg)}.`];
+    if (left <= 0) words.push('You reached your goal weight!');
+    else if (days < 0) words.push(`${mass(left)} to go. The date has passed, so pick a new one and carry on.`);
+    else words.push(`${mass(left)} to go by ${dayName(goal.by)}, about ${mass(weekly)} a week.`);
+    if (left > 0 && days >= 0 && weekly > MOST_KG_A_WEEK) words.push(`That is faster than the ${mass(MOST_KG_A_WEEK)} a week usually advised. A later date is easier to keep to.`);
+    if (isUnderweight(goal.kg, heightCm)) words.push('This goal is below the healthy range for your height. Talk to a doctor before aiming for it.');
+    $('target-words').textContent = words.join(' ');
+  };
+  $<HTMLFormElement>('target-form').onsubmit = (event) => {
+    event.preventDefault();
+    const typed = number('target');
+    const kg = typed === null ? null : imperial() ? typed * KG_PER_LB : typed;
+    const by = $('by').value;
+    const now = body.weights.at(-1);
+    const problem = !now
+      ? 'Save your weight first, so that there is somewhere to start from.'
+      : kg === null || !within(kg, WEIGHT_KG) || kg >= now.kg
+        ? `Enter a goal below your weight now, ${mass(now.kg)}.`
+        : !isDay(by) || by <= today()
+          ? 'Pick a date after today.'
+          : '';
+    $('target').setAttribute('aria-invalid', String(problem.startsWith('Enter')));
+    $('by').setAttribute('aria-invalid', String(problem.startsWith('Pick')));
+    $('target-problem').textContent = problem;
+    $('target-saved').textContent = '';
+    if (problem || !now || kg === null) return;
+    // A new date for the same weight keeps the progress so far.
+    const same = body.goal && Math.abs(body.goal.kg - kg) < 0.05 ? body.goal : null;
+    const kept = keep({ ...body, goal: { kg: same?.kg ?? kg, by, fromKg: same?.fromKg ?? now.kg, fromDay: same?.fromDay ?? now.day } });
+    $('target-problem').textContent = kept ? '' : NOT_KEPT;
+    $('target-saved').textContent = kept ? 'Saved.' : '';
+    showTarget();
+  };
+  $('no-target').onclick = () => {
+    const kept = keep({ ...body, goal: null });
+    $('target-saved').textContent = kept ? 'Goal weight removed.' : '';
+    showTarget();
   };
 
   const fill = () => {
     for (const radio of element.querySelectorAll<HTMLInputElement>('[name=units]')) radio.checked = radio.value === body.units;
-    $('weight-unit').textContent = imperial() ? 'lb' : 'kg';
+    $('weight-unit').textContent = $('target-unit').textContent = imperial() ? 'lb' : 'kg';
     $('cm-field').hidden = imperial();
     $('feet-field').hidden = !imperial();
     const now = body.weights.find((w) => w.day === today());
@@ -111,6 +220,7 @@ export function settingsScreen(back: () => void): Screen {
     $('inches').value = tenths === null ? '' : plain((tenths % 120) / 10);
   };
   const showProgress = () => {
+    showTarget();
     const { weights, heightCm } = body;
     const { walkCm, runCm } = strideFor(heightCm);
     const long = (cm: number) => (imperial() ? `${Math.round(cm / CM_PER_INCH)} in` : `${Math.round(cm)} cm`);
@@ -121,9 +231,9 @@ export function settingsScreen(back: () => void): Screen {
     if (!last) return;
     const size = lost === null ? 0 : Math.round(Math.abs(imperial() ? lost / KG_PER_LB : lost) * 10);
     $('lost').textContent = lost === null ? mass(last.kg) : !size ? 'No change' : `${mass(Math.abs(lost))} ${lost > 0 ? 'lost' : 'gained'}`;
-    const bmi = heightCm ? ` BMI ${(last.kg / (heightCm / 100) ** 2).toFixed(1)}.` : '';
+    const index = heightCm ? ` BMI ${bmi(last.kg, heightCm).toFixed(1)}.` : '';
     $('since').textContent =
-      (lost === null ? 'This is your starting weight. Enter your weight on another day to see the change.' : `From ${mass(weights[0].kg)} on ${dayName(weights[0].day)} to ${mass(last.kg)}.`) + bmi;
+      (lost === null ? 'This is your starting weight. Enter your weight on another day to see the change.' : `From ${mass(weights[0].kg)} on ${dayName(weights[0].day)} to ${mass(last.kg)}.`) + index;
     $('weights').replaceChildren(
       ...[...weights].reverse().map((w) => {
         const row = html(`<li><span>${dayName(w.day)}</span><b>${mass(w.kg)}</b><button class="quiet" aria-label="Remove ${mass(w.kg)} on ${dayName(w.day)}">Remove</button></li>`);

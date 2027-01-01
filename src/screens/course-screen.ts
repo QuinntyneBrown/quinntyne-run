@@ -6,15 +6,17 @@ import { keptLevel } from '../race/difficulty';
 import { keepLaps, keptLaps, LAPS, lapsWords } from '../race/laps';
 import { RIVALS } from '../race/rivals';
 import { CourseMap } from '../world/course-map';
+import { goalCard } from './goal-card';
 import { leaderboard } from './leaderboard';
 import { html, part, type Screen } from './screen';
 
 /** Step 2: pick the laps and the course. */
-export function courseScreen(simulated: boolean, back: () => void, pick: (course: Course) => void): Screen {
+export function courseScreen(simulated: boolean, back: () => void, pick: (course: Course) => void, settings: () => void): Screen {
   const element = html(`
     <main class="page">
       <p class="step">2 of 3</p>
       <h1>Choose your course</h1>
+      <div data-id="goal"></div>
       <fieldset class="laps"><legend>Laps</legend><div>${LAPS.map(
         (n) => `<label><input type="radio" name="laps" value="${n}" aria-label="${lapsWords(n)}" ${n === keptLaps() ? 'checked' : ''}><span>${n}</span></label>`,
       ).join('')}</div></fieldset>
@@ -59,6 +61,7 @@ export function courseScreen(simulated: boolean, back: () => void, pick: (course
       keepLaps(Number(choice.value));
       updates.forEach((update) => update());
     };
+  part(element, 'goal').replaceWith(goalCard(settings));
   part(element, 'back').onclick = back;
   return { element, leave: () => watching.forEach((w) => w.disconnect()) };
 }

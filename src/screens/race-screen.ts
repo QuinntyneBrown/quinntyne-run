@@ -3,6 +3,9 @@ import { SimulatedBand } from '../band/simulated-band';
 import { StepFollower } from '../band/step-follower';
 import type { Course } from '../course/course';
 import { clock, kmh, ordinal, pace, signed } from '../format';
+import { award, recordsBroken, stats, type Awards } from '../progress/awards';
+import { today } from '../progress/body';
+import { addMetres, keptDays, keptGoal } from '../progress/days';
 import { best, save, type Result } from '../progress/history';
 import { keptLevel } from '../race/difficulty';
 import { keptLaps, lapsWords } from '../race/laps';
@@ -26,12 +29,25 @@ export function raceScreen(
   band: Band,
   course: Course,
   quit: () => void,
-  finished: (result: Result, standings: Runner[], before: Result | null) => void,
+  finished: (result: Result, standings: Runner[], before: Result | null, awards: Awards | null) => void,
 ): Screen {
   const race = new Race(course, keptLevel(), keptLaps());
   const follower = new StepFollower();
   band.racing = true;
   const before = best(course.id, race.laps, band.simulated);
+  // Every real metre counts towards the day, also in a race that is left. Made-up ones never do.
+  const counts = !band.simulated;
+  const statsBefore = counts ? stats() : null;
+  const goalAt = counts ? (keptGoal() ?? 0) * 1000 - (keptDays()[today()]?.metres ?? 0) : 0;
+  let goalMet = goalAt <= 0;
+  let logged = 0;
+  const logDistance = () => {
+    const total = Math.floor(Math.min(race.you.distance, race.length));
+    if (!counts || total <= logged) return;
+    addMetres(total - logged);
+    logged = total;
+  };
+  addEventListener('pagehide', logDistance);
   const element = html(`
     <main class="race" data-phase="line">
       <div class="race__view" data-id="view"></div>
@@ -198,9 +214,15 @@ export function raceScreen(
       level: race.level,
       laps: race.laps,
     };
+    logDistance();
     save(result);
+    let awards: Awards | null = null;
+    if (statsBefore) {
+      const now = stats();
+      awards = { badges: award(now), records: recordsBroken(statsBefore, now) };
+    }
     if (simulated) simulated.effort = 0;
-    timer = window.setTimeout(() => finished(result, race.finishField(), before), FINISH_MOMENT_MS);
+    timer = window.setTimeout(() => finished(result, race.finishField(), before, awards), FINISH_MOMENT_MS);
   };
 
   /** Moves the race to now and reacts to what happened. Runs on every frame and every band message. */
@@ -286,6 +308,12 @@ export function raceScreen(
       beep(784, 0.25);
     }
 
+    if (!goalMet && you.distance >= goalAt) {
+      goalMet = true;
+      news('Daily goal met. Well done!', 'is-good');
+      beep(1046, 0.5);
+    }
+
     if (before && race.splits.length !== splits) {
       splits = race.splits.length;
       const gap = race.splits[splits - 1] - before.splits[splits - 1];
@@ -298,6 +326,7 @@ export function raceScreen(
   const stopListening = band.onMessage(() => {
     advance(performance.now());
     if (race.phase !== 'racing') return;
+    if (race.you.distance - logged >= 100) logDistance();
     const { heartRate } = band.read();
     if (heartRate !== null) hearts.push(heartRate);
     topSpeed = Math.max(topSpeed, race.you.speed);
@@ -328,6 +357,9 @@ export function raceScreen(
     element,
     leave() {
       gone = true;
+      removeEventListener('pagehide', logDistance);
+      logDistance();
+      if (counts) award();
       band.racing = false;
       cancelAnimationFrame(frame);
       clearTimeout(timer);

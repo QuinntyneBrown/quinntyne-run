@@ -1,9 +1,12 @@
 import type { Course } from '../course/course';
 import { clock, kmh, ordinal, pace, signed } from '../format';
+import type { Awards } from '../progress/awards';
 import { results, type Result } from '../progress/history';
 import { lapsWords } from '../race/laps';
 import { lapTimes, type Runner } from '../race/race';
+import { goalCard } from './goal-card';
 import { leaderboard } from './leaderboard';
+import { medal } from './medal';
 import { html, part, type Screen } from './screen';
 
 /** The race is over: your place, whether you got better, and who to chase next time. */
@@ -12,8 +15,10 @@ export function resultScreen(
   result: Result,
   standings: Runner[],
   before: Result | null,
+  awards: Awards | null,
   again: () => void,
   courses: () => void,
+  settings: () => void,
 ): Screen {
   const laps = result.laps ?? 1;
   const gain = before ? result.time - before.time : null;
@@ -38,6 +43,10 @@ export function resultScreen(
       <h1 class="finish"><b>${ordinal(result.rank)}</b> ${clock(result.time, true)}</h1>
       <p class="lead ${gain === null || gain < 0 ? 'is-good' : ''}">${verdict}<br>${target}</p>
       <div class="actions"><button class="main" data-id="again">Race again</button><button class="quiet" data-id="courses">Choose a course</button></div>
+      ${awards && (awards.badges.length || awards.records.length) ? `<section class="card won"><h2>${awards.badges.length ? `You earned ${awards.badges.length === 1 ? 'a badge' : `${awards.badges.length} badges`}!` : 'New records!'}</h2>
+        ${awards.records.length ? `<p>${awards.badges.length ? 'New records: ' : ''}${awards.records.join(', ')}.</p>` : ''}
+        ${awards.badges.length ? `<ul class="badges">${awards.badges.map((b) => `<li class="is-won">${medal(b, true)}<div><strong>${b.name}</strong><p>${b.how}</p></div></li>`).join('')}</ul>` : ''}</section>` : ''}
+      ${awards ? '<div data-id="goal"></div>' : '<p class="private">Races with the simulated band do not count towards your goal and badges.</p>'}
       <div class="columns">
         <section class="card"><h2>Result</h2><ol class="table">${standings
           .map((r, i) => `<li class="${r.you ? 'is-you' : ''}"><span>${i + 1}</span><i style="background:${r.color}"></i><span>${r.name}</span><b>${clock(r.time!, true)}</b><small>${r.you ? '' : signed(r.time! - result.time)}</small></li>`)
@@ -60,6 +69,7 @@ export function resultScreen(
       </div>
     </main>`);
   element.querySelector('.columns')!.append(leaderboard(course, laps, result.simulated, result.date));
+  if (awards) part(element, 'goal').replaceWith(goalCard(settings));
   part(element, 'again').onclick = again;
   part(element, 'courses').onclick = courses;
   return { element, leave: () => undefined };

@@ -4,12 +4,22 @@ export interface Body {
   heightCm: number | null;
   /** One for each day, the oldest first. */
   weights: Weight[];
+  goal: WeightGoal | null;
 }
 
 export interface Weight {
   /** The day in the wearer's own time, as 2027-01-31. */
   day: string;
   kg: number;
+}
+
+/** A weight to get down to by a day. */
+export interface WeightGoal {
+  kg: number;
+  by: string;
+  /** The weight and the day it was set at, which progress is measured from. */
+  fromKg: number;
+  fromDay: string;
 }
 
 const KEY = 'quinntyne-run.body';
@@ -33,6 +43,7 @@ export function keptBody(): Body {
     units: kept?.units === 'imperial' ? 'imperial' : 'metric',
     heightCm: typeof kept?.heightCm === 'number' ? kept.heightCm : null,
     weights: weights.filter((w) => typeof w?.kg === 'number' && typeof w.day === 'string'),
+    goal: kept?.goal && typeof kept.goal.kg === 'number' && kept.goal.kg < kept.goal.fromKg ? kept.goal : null,
   };
 }
 
@@ -50,6 +61,8 @@ export function today(now = new Date()): string {
   const two = (n: number) => String(n).padStart(2, '0');
   return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
 }
+
+export const isDay = (text: string): boolean => /^\d{4}-\d{2}-\d{2}$/.test(text);
 
 /** Adds the weight of a day. A second one on the same day replaces the first. */
 export const weighed = (weights: Weight[], weight: Weight): Weight[] =>

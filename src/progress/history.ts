@@ -20,7 +20,7 @@ export interface Result {
 }
 
 const KEY = 'quinntyne-run.results';
-const MOST_KEPT = 200;
+const MOST_KEPT = 1000;
 /** How many times a leaderboard has. */
 const PLACES = 10;
 
@@ -29,6 +29,15 @@ export function results(courseId: string, laps: number, simulated: boolean): Res
   try {
     const all = JSON.parse(localStorage.getItem(KEY) ?? '[]') as Result[];
     return all.filter((r) => r.courseId === courseId && (r.laps ?? 1) === laps && r.simulated === simulated);
+  } catch {
+    return [];
+  }
+}
+
+/** Every race with the real band, the oldest first. */
+export function realResults(): Result[] {
+  try {
+    return (JSON.parse(localStorage.getItem(KEY) ?? '[]') as Result[]).filter((r) => !r.simulated);
   } catch {
     return [];
   }
