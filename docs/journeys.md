@@ -3,7 +3,7 @@
 | Code | Name | Description | Effort (days) | Complete |
 | --- | --- | --- | --- | --- |
 | J01 | Run a race | Start, count down, race seven rivals, and finish timed. | 8 | 90% |
-| J02 | Connect the band | Pair the band and run at your real speed. | 8 | 90% |
+| J02 | Connect the band | Pair the band and run at your real speed. | 8 | 95% |
 | J03 | Watch the race | See runners and course in 3D, with cameras and map. | 15 | 95% |
 | J04 | Recover a lost band | Keep racing and reconnect when the band's signal drops. | 3 | 90% |
 | J05 | Choose the race | Pick a course and the number of laps. | 4 | 75% |
@@ -19,3 +19,5 @@
 | J15 | Open the app | Visit run.local and get the latest version automatically. | 4 | 100% |
 | J16 | Start a prototype | Turn a game idea into a playable prototype quickly. | 4 | 100% |
 | J17 | Browse the issues | Read and track project issues in a local viewer. | 2 | 100% |
+
+J02 and J04 stay at 95% until someone has raced with the real band: pairing, live readings and a real loss of signal were checked only with a stand-in for its Bluetooth.

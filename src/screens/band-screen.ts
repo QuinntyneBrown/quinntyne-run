@@ -3,6 +3,7 @@ import type { FitProBand } from '../band/fitpro-band';
 import type { SimulatedBand } from '../band/simulated-band';
 import { whyNoBluetooth } from '../band/web-bluetooth';
 import { kmh } from '../format';
+import { backdrop } from './backdrop';
 import { html, part, type Screen } from './screen';
 
 const PHONE_APP = 'Disconnect it from the FitPro2 phone app first: a band talks to one device at a time.';
@@ -10,29 +11,34 @@ const PHONE_APP = 'Disconnect it from the FitPro2 phone app first: a band talks 
 /** Step 1: connect the band, and see it working before you race. */
 export function bandScreen(real: FitProBand, simulated: SimulatedBand, next: (band: Band) => void): Screen {
   const element = html(`
-    <main class="page">
-      <p class="step">1 of 3</p>
-      <h1>Connect your band</h1>
-      <p class="lead">Your band is how you race. The app works out your speed from your steps, and your runner moves at that speed.</p>
-      <section class="card band">
-        <div class="band__head">
-          <span class="band__light"></span>
-          <div><strong data-id="name"></strong><p data-id="state" role="status"></p></div>
-          <span class="band__battery" data-id="battery"></span>
+    <main class="split">
+      <div class="split__pane">
+        <p class="step">1 of 3</p>
+        <h1>Connect your band</h1>
+        <p class="lead">Your band is how you race. The app works out your speed from your steps, and your runner moves at that speed.</p>
+        <section class="band">
+          <div class="band__face">
+            <div class="band__head">
+              <span class="band__light"></span>
+              <div><strong data-id="name"></strong><p data-id="state" role="status"></p></div>
+              <span class="band__battery" data-id="battery"></span>
+            </div>
+            <dl class="numbers" data-id="numbers" hidden>
+              <div><dt>Speed</dt><dd><b data-id="speed"></b> km/h</dd></div>
+              <div><dt>Heart rate</dt><dd><b data-id="heart"></b> bpm</dd></div>
+              <div><dt>Step rate</dt><dd><b data-id="cadence"></b> /min</dd></div>
+              <div><dt>Steps today</dt><dd><b data-id="steps"></b></dd></div>
+            </dl>
+          </div>
+        </section>
+        <button class="main" data-id="go"></button>
+        <div class="actions">
+          <button class="quiet" data-id="all" hidden>Search every nearby device</button>
+          <button class="quiet" data-id="simulate">Use a simulated band</button>
+          <button class="quiet" data-id="off">Disconnect</button>
         </div>
-        <dl class="numbers" data-id="numbers" hidden>
-          <div><dt>Speed</dt><dd><b data-id="speed"></b> km/h</dd></div>
-          <div><dt>Heart rate</dt><dd><b data-id="heart"></b> bpm</dd></div>
-          <div><dt>Step rate</dt><dd><b data-id="cadence"></b> /min</dd></div>
-          <div><dt>Steps today</dt><dd><b data-id="steps"></b></dd></div>
-        </dl>
-      </section>
-      <button class="main" data-id="go"></button>
-      <div class="actions">
-        <button class="quiet" data-id="all" hidden>Search every nearby device</button>
-        <button class="quiet" data-id="simulate">Use a simulated band</button>
-        <button class="quiet" data-id="off">Disconnect</button>
       </div>
+      <div class="scene">${backdrop('line')}</div>
     </main>`);
   const $ = (id: string) => part<HTMLButtonElement>(element, id);
   let band: Band = simulated.connected ? simulated : real;
@@ -44,6 +50,7 @@ export function bandScreen(real: FitProBand, simulated: SimulatedBand, next: (ba
     const { state } = band;
     const idle = state === 'off' || state === 'failed';
     element.classList.toggle('is-connected', band.connected);
+    element.classList.toggle('is-busy', state === 'connecting' || state === 'reconnecting');
     $('name').textContent = band.name;
     const status = { off: message, failed: message, connecting: 'Connecting… This can take up to 45 seconds.', connected: 'Connected', reconnecting: 'Signal lost. Trying again…' }[state];
     if ($('state').textContent !== status) $('state').textContent = status;

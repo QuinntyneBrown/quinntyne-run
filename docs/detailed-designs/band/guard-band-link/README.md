@@ -21,7 +21,7 @@ A **frame** is one FitPro message: a header byte, a length, a group, a command a
 
 ### Differences from the built app
 
-- The name shown matches. The layout around it differs as described in [connect-band](../connect-band/README.md).
+- None.
 
 ## Requirements
 

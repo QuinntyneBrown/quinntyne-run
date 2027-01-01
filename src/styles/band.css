@@ -1,0 +1,49 @@
+/* --- the page beside the place: band --- */
+.split { min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 41rem) minmax(0, 1fr); background: #fff; }
+.split__pane { display: flex; flex-direction: column; gap: 1.5rem; padding: clamp(1.5rem, 5vh, 3.5rem) 3rem 2rem; }
+.split__pane > .step { margin-bottom: auto; }
+.split__pane > .actions { margin: -0.5rem -1rem auto; }
+.scene { position: sticky; top: 0; height: 100dvh; }
+/* The band, lying on its strap. The strap runs off both sides of the pane. */
+.band { position: relative; margin: 0.5rem 0; }
+.band::before {
+  content: ''; position: absolute; z-index: 0; inset: 1.5rem -3rem;
+  background: radial-gradient(circle at 50% 50%, #c9c6e6 0 0.25rem, transparent 0.28rem) 0 50% / 1.5rem 1.5rem repeat-x, linear-gradient(#e3e1f3, #d5d2ec);
+}
+.band__face { position: relative; background: var(--night); color: #fff; border-radius: 2rem; padding: 1.75rem; box-shadow: 0 1.5rem 2.5rem -1rem rgb(23 21 59 / 0.45), inset 0 0 0 0.375rem #0d0b27, inset 0 0 0 0.4375rem #37337a; }
+.band__head { display: flex; align-items: center; gap: 1rem; min-height: 3rem; }
+.band__light { flex: none; width: 1rem; height: 1rem; border-radius: 50%; background: #5d5992; }
+.is-connected .band__light { background: #3ff0a8; box-shadow: 0 0 0 0.375rem rgb(63 240 168 / 0.18); animation: pulse 1s infinite alternate; }
+.is-busy .band__light { background: var(--sun); box-shadow: 0 0 0 0.375rem rgb(255 198 61 / 0.18); animation: pulse 0.5s infinite alternate; }
+.band__head div { min-width: 0; overflow-wrap: anywhere; }
+.band__head strong { font: 900 1.75rem/1 var(--face); letter-spacing: 0.01em; }
+.band__head p { color: #cfcdec; line-height: 1.4; margin-top: 0.2rem; }
+.band__battery { margin-left: auto; white-space: nowrap; color: #cfcdec; font-weight: 600; }
+.band__battery:empty { display: none; }
+.band .numbers { margin-top: 1.25rem; grid-template-columns: 1.1fr 1fr 1fr; grid-template-rows: auto auto; gap: 0.875rem 1.25rem; align-items: end; animation: wake 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+.band .numbers > div:first-child { grid-row: 1 / 3; }
+.band .numbers > div:first-child b { display: block; font-size: 8.25rem; line-height: 0.74; letter-spacing: -0.03em; margin-bottom: 0.5rem; }
+.band .numbers > div:last-child { grid-column: 2 / 4; }
+.band .numbers > div:first-child dt { margin-bottom: 0.75rem; }
+.band .numbers dt, .band .numbers dd { color: #cfcdec; }
+.band .numbers b { color: #fff; }
+/* Upright tablets and below: the place sits above the page, which slides up over it. */
+@media (max-width: 900px), (max-aspect-ratio: 4/5) {
+  .split { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+  .scene { position: relative; height: 36dvh; flex: none; }
+  .split__pane { border-radius: 1.75rem 1.75rem 0 0; background: #fff; position: relative; z-index: 1; margin-top: -1.75rem; padding: 1.75rem 2.5rem 2rem; flex: 1; }
+  .band::before { inset-inline: -2.5rem; }
+  .split { overflow-x: clip; }
+  .split__pane > .step { margin-bottom: -0.75rem; }
+}
+/* Phones, upright: numbers at the top and bottom edges, so that the middle is free for the race. */
+@media (max-width: 760px) and (min-height: 561px), (max-width: 760px) and (orientation: portrait) {
+  .split__pane { padding: 1.5rem 1.25rem 1.5rem; gap: 1.25rem; }
+  .scene { height: 30dvh; }
+  .band::before { inset-inline: -1.25rem; }
+  .band__face { padding: 1.25rem; border-radius: 1.625rem; }
+  .band .numbers { grid-template-columns: 1fr 1fr; }
+  .band .numbers > div:first-child { grid-row: auto; grid-column: 1 / -1; }
+  .band .numbers > div:first-child b { display: inline-block; font-size: 7rem; margin: 0; }
+  .band .numbers > div:last-child { grid-column: auto; }
+}

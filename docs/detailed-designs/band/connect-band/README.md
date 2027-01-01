@@ -23,9 +23,7 @@ On connection `FitProBand.ready` turns live heart rate on and asks for the steps
 
 ### Differences from the built app
 
-- The mocks split the screen into a text pane and a scene picture. The app has one centred column with no picture.
-- The mocks set the readings on a styled band face, in the Sofia Sans typeface and a golden-hour palette. The app has a plain card.
-- The words and states match the app.
+- None in layout, words or states. The picture is of the app's own place, which [watch the race](../../world/watch-race/README.md) describes.
 
 The app opens on this screen, and `main.ts` sends the racer back to it when a race is asked for while the band is `off` or `failed`.
 
