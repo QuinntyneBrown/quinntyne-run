@@ -25,7 +25,7 @@ Everything is in `%LOCALAPPDATA%\Quinntyne Run`. It needs PowerShell 7. Windows 
 - **The build:** `wwwroot`, with the commit in `version.txt`.
 - **The name:** a line in the hosts file points `run.local` at `127.0.0.2`, which is also this computer.
 - **The certificate:** `tls\run.local.pem`, signed by Tutti's local authority, which this computer already trusts.
-- **The server:** the scheduled task `Quinntyne Run` runs `serve-windows.mjs` from sign-in. Tutti's gateway keeps `127.0.0.1` and is not changed.
+- **The server:** the scheduled task `Quinntyne Run` runs `serve-windows.mjs` from sign-in. A deploy replaces it when its files change, or when it does not serve a file of each kind in the build. Tutti's gateway keeps `127.0.0.1` and is not changed.
 
 ## Results
 

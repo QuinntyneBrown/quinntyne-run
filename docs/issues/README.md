@@ -58,3 +58,4 @@ The first line containing `**Status:**`, with fields separated by `·`:
 - [023 — Race over in the new look](023-race-over-screen.md): Completed
 - [024 — Settings in the new look](024-settings-screen.md): Completed
 - [025 — Trophy case in the new look](025-trophy-case.md): Completed
+- [026 — A deploy on Windows replaces the running server](026-restart-the-server-on-windows.md): Completed

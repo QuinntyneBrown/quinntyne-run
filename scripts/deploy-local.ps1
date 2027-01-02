@@ -21,6 +21,21 @@ $entry = "$address $site # Added by Quinntyne Run"
 
 function Say($text) { Write-Host "deploy-local: $text" }
 function Get-Deployed { try { "$(Invoke-RestMethod "https://$site/version.txt" -TimeoutSec 5)".Trim() } catch { '' } }
+# The installed build is served whole: a file of each kind, for an old server may not know a new kind.
+function Test-Served {
+    foreach ($kind in Get-ChildItem "$dest\wwwroot" -Recurse -File | Group-Object Extension) {
+        $path = [IO.Path]::GetRelativePath("$dest\wwwroot", $kind.Group[0].FullName).Replace('\', '/')
+        try { [void](Invoke-WebRequest "https://$site/$path" -Method Head -TimeoutSec 5) } catch { return $false }
+    }
+    return $true
+}
+# Stopping the task ends only its console window's process, and the server itself would go on with its old files.
+function Stop-Server {
+    Stop-ScheduledTask $task
+    Get-CimInstance Win32_Process -Filter "Name='node.exe'" |
+        Where-Object { $_.CommandLine -and $_.CommandLine.Contains("$dest\serve-windows.mjs") } |
+        ForEach-Object { Stop-Process -Id $_.ProcessId -Force -Confirm:$false }
+}
 function Test-Entry { (Get-Content $hosts) -contains $entry }
 # Runs as administrator, after Windows has asked.
 function Invoke-Elevated($script) {
@@ -69,7 +84,7 @@ function Update-Certificate {
 
 if ($Remove) {
     if (Test-Entry) { Invoke-Elevated "Set-Content '$hosts' @(Get-Content '$hosts' | Where-Object { `$_ -ne '$entry' })" }
-    if (Get-ScheduledTask $task -ErrorAction Ignore) { Stop-ScheduledTask $task; Unregister-ScheduledTask $task -Confirm:$false }
+    if (Get-ScheduledTask $task -ErrorAction Ignore) { Stop-Server; Unregister-ScheduledTask $task -Confirm:$false }
     if (Test-Path $dest) { Remove-Item $dest -Recurse -Force }
     Say "https://$site is removed"
     exit 0
@@ -82,7 +97,7 @@ $lock = [Threading.Mutex]::new($false, 'Local\QuinntyneRunDeploy')
 try { [void]$lock.WaitOne() } catch [Threading.AbandonedMutexException] { }
 Set-Location $repo
 $commit = git rev-parse HEAD
-if (-not $Force -and (Get-Deployed) -eq $commit) { Say "$commit is already deployed"; exit 0 }
+if (-not $Force -and (Get-Deployed) -eq $commit -and (Test-Served)) { Say "$commit is already deployed"; exit 0 }
 
 # Build exactly what is committed, away from the working tree.
 $stage = Join-Path $dest 'build'
@@ -124,7 +139,8 @@ if (-not (Get-ScheduledTask $task -ErrorAction Ignore)) {
         -Principal (New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited) `
         -Settings (New-ScheduledTaskSettingsSet -ExecutionTimeLimit 0 -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1)) | Out-Null
 }
-if ($restart) { Stop-ScheduledTask $task }
+# An old server answers too, but not for every file.
+if ($restart -or ((Get-Deployed) -and -not (Test-Served))) { Stop-Server }
 if ((Get-ScheduledTask $task).State -ne 'Running') { Start-ScheduledTask $task }
 
 # The name: run.local is this computer, and only this computer.
@@ -137,7 +153,7 @@ if (-not (Test-Entry)) {
 git config core.hooksPath .githooks
 
 foreach ($i in 1..30) {
-    if ((Get-Deployed) -eq $commit) { Say "https://$site is up ($commit)"; exit 0 }
+    if ((Get-Deployed) -eq $commit -and (Test-Served)) { Say "https://$site is up ($commit)"; exit 0 }
     Start-Sleep 1
 }
-throw "https://$site did not answer with $commit"
+throw "https://$site did not answer with all of $commit"
