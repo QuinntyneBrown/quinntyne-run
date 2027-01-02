@@ -21,9 +21,9 @@ note right of race : slices of at most 0.1 s (L2-038)
 screen -> world : draw(seconds)
 world -> race : course, runners, you
 loop each runner
-  world -> world : place the Figure and animate
+  world -> world : place the Figure at drawn(distance, yours)\nand animate its legs: 5 times as fast (L2-021)
 end
-world -> rig : follow(course, distance, position)
+world -> rig : follow(course, drawn distance, position)
 world -> world : place the names, render,\nand judge how long it took (L2-038)
 screen -> map : draw(standings)
 note right of map : racer drawn last, on top (L2-023)

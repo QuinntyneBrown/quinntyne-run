@@ -60,3 +60,4 @@ The first line containing `**Status:**`, with fields separated by `·`:
 - [025 — Trophy case in the new look](025-trophy-case.md): Completed
 - [026 — A deploy on Windows replaces the running server](026-restart-the-server-on-windows.md): Completed
 - [027 — Keep running through a flaky band](027-keep-running-through-a-flaky-band.md): Completed
+- [028 — The picture runs five times as fast](028-the-picture-runs-five-times-as-fast.md): Completed

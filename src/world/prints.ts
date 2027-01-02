@@ -52,18 +52,20 @@ export function boardPrint(course: Course): CanvasTexture {
   return map;
 }
 
+/** The signs beside the road. They give no distances: the place goes by faster than the race is run. */
+const SIGNS = ['FASTER', 'EYES UP', 'PUSH', 'STRONG', 'CHASE', 'BREATHE', 'FLY', 'DIG IN', 'GO GO'];
 const SHOUTS = [['GO GO', 'GO!', '#ffc63d', NIGHT], ['YOU GOT', 'THIS', '#ffffff', '#ff4a2e'], ['RUN!', '', '#ff5a3c', '#ffffff'], ['ALMOST', 'THERE', '#16a6ab', '#ffffff'], ['FLY!', '', '#7c5cff', '#ffffff']];
 
 /**
  * One sheet for everything else that is printed. From its top: the signs, three in a row, take half of it; the crowd's
  * placards take the next fifth; and the name on the gate takes the rest. `build_world.py` has the same places.
  */
-export function sheetPrint(course: Course): CanvasTexture {
+export function sheetPrint(): CanvasTexture {
   const [w, h] = [2048, 2048];
   return print(w, h, (g) => {
     g.textAlign = 'center';
     const [sw, sh] = [w / 3, h / 6];
-    for (let k = 0; k < 9 && (k + 1) * 100 < course.length; k++) {
+    SIGNS.forEach((words, k) => {
       const [x, y] = [(k % 3) * sw, Math.floor(k / 3) * sh];
       g.fillStyle = '#ffffff';
       g.fillRect(x, y, sw, sh);
@@ -71,8 +73,8 @@ export function sheetPrint(course: Course): CanvasTexture {
       g.fillRect(x + 20, y + 20, sw - 40, sh - 40);
       g.fillStyle = '#ffffff';
       g.font = `900 250px ${FACE}`;
-      g.fillText(`${(k + 1) * 100} m`, x + sw / 2, y + sh / 2 + 16, sw - 70);
-    }
+      g.fillText(words, x + sw / 2, y + sh / 2 + 16, sw - 70);
+    });
     SHOUTS.forEach(([first, second, back, ink], k) => {
       const [pw, ph] = [w / 3, h / 10];
       const [x, y] = [(k % 3) * pw, h / 2 + Math.floor(k / 3) * ph];

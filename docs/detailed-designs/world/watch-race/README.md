@@ -8,7 +8,8 @@ The view reads the race and never changes it, so a change of camera or a slow pi
 
 ## Description
 
-- [`World`](../../../../src/world/world.ts) is loaded on its own when a race opens, by `World.open(host, race, gone)`. The race starts without waiting for it, and runs on without it where a browser has no 3D. It draws through Three.js's WebGPU renderer, which falls back to WebGL 2. `draw(seconds)` places each figure at `course.at(distance)`, offset by its lane, and moves the camera and the sun's shadow with the racer. `dispose` frees the graphics memory.
+- [`World`](../../../../src/world/world.ts) is loaded on its own when a race opens, by `World.open(host, race, gone)`. The race starts without waiting for it, and runs on without it where a browser has no 3D. It draws through Three.js's WebGPU renderer, which falls back to WebGL 2. `draw(seconds)` places each figure at `course.at(drawn(distance, yours))`, offset by its lane, and moves the camera and the sun's shadow with the racer. `dispose` frees the graphics memory.
+- [`rush.ts`](../../../../src/world/rush.ts) makes the picture 5 times as fast as the racer (`RUSH`), and nothing else. `drawn` multiplies the racer's distance and leaves every gap to them as it is, so the picture agrees with the running order. `legs` follows the ground up to a sprint of 8 m/s, and quickens only a little beyond it. The place goes round 5 times in a lap, so `atTheLine` shows the gate and the checkered line only for the true crossings. `still` takes its pictures without any of this.
 - **The place** is built in Blender by [`tools/blender`](../../../../tools/blender/README.md) from the same course the race runs on: island, track, clubs, palms, lamps, signs, gate and crowd. [`assets.ts`](../../../../src/world/assets.ts) reads it. [`openScenery`](../../../../src/world/scenery.ts) stands each thing in its places with one drawing for every 50 m square, and hides squares too far off to matter.
 - **Light and surfaces** are in [`light.ts`](../../../../src/world/light.ts) and [`materials.ts`](../../../../src/world/materials.ts). One picture of the sky lights the place, and is seen in the sea and the wet track. [`prints.ts`](../../../../src/world/prints.ts) draws the lettering in the app's own font.
 - [`Figure`](../../../../src/world/figure.ts) is a runner on 18 joints, sculpted once in Blender in three finishes. [`kit.ts`](../../../../src/world/kit.ts) prints their vest, number and face. [`stride.ts`](../../../../src/world/stride.ts) works out where each foot is, so that one on the ground stays where it landed at any speed.
@@ -35,7 +36,7 @@ The mock scenes and maps are still pictures.
 ### Differences from the built app
 
 - The app's place is a new one in the same style, built for this course. Clubs, palms and clouds are not where the mocks have them.
-- The sign every 100 m, which L2-021 requires, stands beside the track. No mock picture happens to show one.
+- The signs beside the track cheer the racer on and give no distance, since the place goes by faster than the race is run. No mock picture happens to show one.
 
 ## Requirements
 

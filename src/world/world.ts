@@ -7,6 +7,7 @@ import { CameraRig } from './cameras';
 import { Figure } from './figure';
 import { HAZE, SUN } from './light';
 import { DRY } from './materials';
+import { atTheLine, drawn, legs, RUSH } from './rush';
 import { openScenery, type Scenery, skyMaterial } from './scenery';
 import { Tags } from './tags';
 import type { View } from './views';
@@ -38,6 +39,7 @@ export class World {
   private frames = 0;
   private slow = 0;
   private last = 0;
+  private rush = RUSH;
 
   /** Loads the world and gets it ready to draw. Fails where the browser has no 3D. */
   static async open(host: HTMLElement, race: Race, gone: () => boolean): Promise<World | null> {
@@ -160,6 +162,7 @@ export class World {
 
   /** One still picture, from a place of its own. The tool in tools/backdrops takes the pictures behind the other screens with it. */
   still(aim: (camera: PerspectiveCamera) => Vector3, wide: number): HTMLCanvasElement {
+    this.rush = 1; // a still picture has everyone where its maker put them
     this.place(0.001);
     this.tags.element.hidden = true;
     const at = aim(this.camera);
@@ -183,15 +186,17 @@ export class World {
   private place(seconds: number): void {
     const { course, runners, you } = this.race;
     runners.forEach((runner, i) => {
-      const { x, z, dx, dz } = course.at(runner.distance);
+      const { x, z, dx, dz } = course.at(drawn(runner.distance, you.distance, this.rush));
       const { group } = this.figures[i];
       group.position.set(x - dz * runner.lane, 0.02, z + dx * runner.lane);
       group.rotation.y = Math.atan2(dx, dz);
-      this.figures[i].animate(seconds, runner.speed);
+      this.figures[i].animate(seconds, legs(runner.speed, you.speed, this.rush));
     });
     const at = this.figures[runners.indexOf(you)].group.position;
-    this.rig.follow(course, you.distance, at, seconds);
-    const { dx, dz } = course.at(you.distance);
+    const yours = drawn(you.distance, you.distance, this.rush);
+    this.scenery.line.visible = atTheLine(you.distance, course.length);
+    this.rig.follow(course, yours, at, seconds);
+    const { dx, dz } = course.at(yours);
     const [x, z] = [at.x + dx * 14, at.z + dz * 14];
     this.light(x, z);
     this.scenery.around(x, z);

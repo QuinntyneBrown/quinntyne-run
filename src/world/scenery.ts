@@ -26,6 +26,8 @@ export interface Scenery {
   /** What stands between the road and a camera beside it. */
   outer: Group;
   paper: Object3D;
+  /** The gate and the checkered line. */
+  line: Group;
   /** Moves the water, the crowd and the paper on, and draws only what is near. */
   tick: (seconds: number, camera: Camera) => void;
   /** Hides what is too far off to matter. */
@@ -43,10 +45,10 @@ function dice(seed: number): () => number {
 
 export async function openScenery(course: Course): Promise<Scenery> {
   const [parts, sky] = await Promise.all([loadParts(), loadSky(), lettering()]);
-  const pictures = { sky, detail: unevenness(), boards: boardPrint(course), sheet: sheetPrint(course) };
+  const pictures = { sky, detail: unevenness(), boards: boardPrint(course), sheet: sheetPrint() };
   const materials = makeMaterials(pictures);
   const group = new Group();
-  const [inner, outer] = [new Group(), new Group()];
+  const [inner, outer, line] = [new Group(), new Group(), new Group()];
   const near: { object: Object3D; x: number; z: number; r: number; reach: number }[] = [];
   const random = dice(311);
 
@@ -56,7 +58,7 @@ export async function openScenery(course: Course): Promise<Scenery> {
     mesh.receiveShadow = part.material !== 'glow' && part.material !== 'beams';
     if (part.material === 'crowd' || /^Placard/.test(part.thing)) mesh.layers.set(DRY);
     if (part.material === 'beams') mesh.renderOrder = 5;
-    (out ? outer : inner).add(mesh);
+    (/^(Gate|Line)$/.test(part.thing) ? line : out ? outer : inner).add(mesh);
     if (!reach) return;
     const ball = mesh instanceof InstancedMesh ? mesh.boundingSphere! : mesh.geometry.boundingSphere!;
     near.push({ object: mesh, x: ball.center.x, z: ball.center.z, r: ball.radius, reach });
@@ -84,7 +86,7 @@ export async function openScenery(course: Course): Promise<Scenery> {
   const dome = new Mesh(new SphereGeometry(2600, 32, 24), skyMaterial(sky, true));
   dome.frustumCulled = false;
   dome.renderOrder = -1;
-  group.add(dome, surface, inner, outer, paper, materials.plane);
+  group.add(dome, surface, inner, outer, line, paper, materials.plane);
 
   let frames = 0;
   const cull = (camera: Camera) => {
@@ -92,7 +94,7 @@ export async function openScenery(course: Course): Promise<Scenery> {
   };
   return {
     cull,
-    group, sky, materials, outer, paper,
+    group, sky, materials, outer, line, paper,
     tick(seconds, camera) {
       time.value += seconds;
       if (frames++ % 10 === 0) cull(camera);

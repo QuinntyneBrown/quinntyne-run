@@ -1,4 +1,4 @@
-/** How a runner's feet go round. A foot stays where it lands until it pushes off, at any speed the band gives. */
+/** How a runner's feet go round. A foot stays where it lands until it pushes off, up to a sprint. */
 export const THIGH = 0.42;
 export const SHIN = 0.417;
 const HEEL = { y: 0.088, z: -0.163 };
@@ -12,7 +12,7 @@ export const smooth = (t: number) => {
 };
 
 /** Strides a second, where a stride is two steps. */
-export const cadence = (speed: number, quick = 1) => ((1.9 + Math.min(speed, 6) * 0.25) / 2) * quick;
+export const cadence = (speed: number, quick = 1) => ((1.9 + Math.min(speed, 10) * 0.25) / 2) * quick;
 /** How much of its stride a foot spends on the ground. */
 export const grounded = (speed: number) => Math.min(0.62, Math.max(0.24, 0.6 - speed * 0.105));
 
