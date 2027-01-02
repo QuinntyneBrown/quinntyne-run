@@ -11,9 +11,17 @@ const KEEP_TRYING_MS = 45_000;
 const SILENCE_MS = 30_000;
 /** Steps move the racer, so they are asked for whenever the band has not told them for this long. */
 const STEPS_MS = 4000;
-/** The waits before each attempt to get a lost band back. The last one repeats. */
+/** A band that tells nothing of a runner on the move for this long, though connected, is connected again. */
+const DEAF_MS = 8000;
+/** The band hangs up every few seconds. Only when it has told nothing for this long is its loss shown. */
+const QUIET_MS = 10_000;
+/** The waits before the second and later attempts to get a lost band back. The last one repeats. */
 const RETRY_MS = [1000, 2000, 4000, 8000, 15_000];
+/** During a race every second counts, and the band can be found only part of the time. */
+const RACE_RETRY_MS = [250, 500, 1000];
 const GIVE_UP_MS = 120_000;
+/** A write that gets no answer would hold up all later ones. */
+const WRITE_MS = 3000;
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
@@ -31,10 +39,11 @@ export class FitProBand extends Band {
   private askedAt = 0;
   private countedAt = 0;
   private startUpSent = false;
-  /** This connection has given data, so a drop is the band's own habit and not a fault. */
-  private sending = false;
-  /** An attempt is under way. It reports its own failure, so a drop during it is not a second one. */
-  private opening = false;
+  /** When the band last sent anything. */
+  private dataAt = 0;
+  private openedAt = 0;
+  /** The link is down and is being taken up again, also while that is not shown yet. */
+  private away = false;
   /** Changes on each connect or disconnect, so a late answer from an old attempt is ignored. */
   private session = 0;
 
@@ -54,13 +63,13 @@ export class FitProBand extends Band {
     }
     this.reset();
     this.link = link;
+    this.away = false;
     this.timer = window.setInterval(() => this.second(), 1000);
     const startedAt = performance.now();
     while (performance.now() - startedAt < KEEP_TRYING_MS) {
       const opened = await this.open(session);
       if (session !== this.session) return 'cancelled';
       if (opened) return 'connected';
-      link.close();
       await wait(1000);
       if (session !== this.session) return 'cancelled';
     }
@@ -90,13 +99,13 @@ export class FitProBand extends Band {
     const link = this.link;
     if (!link) return false;
     let expired = false;
-    this.opening = true;
     const attempt = async () => {
-      const battery = await link.connect(
+      await link.connect(
         (data) => this.received(data),
-        () => this.lost(session),
+        () => void this.lost(session),
       );
-      if (expired || session !== this.session) return false;
+      const battery = this.state === 'connecting' ? await link.battery() : undefined;
+      if (expired || session !== this.session || !link.open) return false;
       this.ready(battery);
       return true;
     };
@@ -105,23 +114,36 @@ export class FitProBand extends Band {
       return false;
     });
     const ready = await Promise.race([attempt().catch(() => false), late]);
-    if (session === this.session) this.opening = false;
+    if (!ready && session === this.session) link.close();
     return ready;
   }
 
-  private ready(battery: number | null): void {
+  /** `battery` is asked for only the first time, because a band that came back should count steps at once. */
+  private ready(battery?: number | null): void {
     this.assembler = new FitProAssembler();
     this.startUpSent = false;
-    this.sending = false;
-    this.heardAt = this.askedAt = this.countedAt = performance.now();
-    this.gotBattery(battery);
+    this.writing = Promise.resolve();
+    this.openedAt = this.heardAt = this.askedAt = this.countedAt = performance.now();
+    if (battery !== undefined) {
+      this.dataAt = this.heardAt;
+      this.gotBattery(battery);
+    }
+    this.away = false;
+    this.signalBack();
     this.become('connected');
     void this.send(heartRateCommand(true));
     void this.send(stepsCommand());
   }
 
   private second(): void {
-    if (this.connected) this.askAgain(performance.now());
+    const now = performance.now();
+    const silence = now - this.dataAt;
+    if (this.away) {
+      if (this.connected && silence >= QUIET_MS) this.become('reconnecting');
+    } else if (this.connected) {
+      if (Math.min(silence, now - this.openedAt) >= DEAF_MS && this.read(now).cadence > 0) void this.lost(this.session);
+      else this.askAgain(now);
+    }
     this.announce();
   }
 
@@ -140,7 +162,7 @@ export class FitProBand extends Band {
   }
 
   private received(data: Uint8Array): void {
-    this.sending = true;
+    this.dataAt = performance.now();
     for (const frame of this.assembler.push(data)) {
       const message = decode(frame);
       if (message?.kind === 'heartRate') {
@@ -156,37 +178,35 @@ export class FitProBand extends Band {
     }
   }
 
+  /**
+   * Takes the band up again at once, then again and again: as long as a race lasts, or 2 minutes outside one.
+   * The state stays `connected` until the band has been silent for a while, because it hangs up every few seconds.
+   */
   private async lost(session: number): Promise<void> {
-    if (session !== this.session || this.opening || !this.connected) return;
-    // The owner's band hangs up every few seconds. It is taken up again at once, and only a failure shows.
-    const habit = this.sending;
-    this.sending = false;
-    if (habit && (await this.open(session))) return;
-    if (session === this.session) await this.retry(session);
-  }
-
-  /** Tries again after 1, 2, 4, 8 and then every 15 seconds: as long as a race lasts, or 2 minutes outside one. */
-  private async retry(session: number): Promise<void> {
-    this.become('reconnecting');
+    if (session !== this.session || this.away || !this.connected) return;
+    this.away = true;
+    this.signalLost();
+    this.link?.close();
     const droppedAt = performance.now();
     for (let attempt = 0; ; attempt++) {
-      const pause = RETRY_MS[Math.min(attempt, RETRY_MS.length - 1)];
+      if (await this.open(session)) return;
+      if (session !== this.session) return;
+      const waits = this.racing ? RACE_RETRY_MS : RETRY_MS;
+      const pause = waits[Math.min(attempt, waits.length - 1)];
       if (!this.racing && performance.now() + pause - droppedAt > GIVE_UP_MS) return this.fail();
       await wait(pause);
       if (session !== this.session) return;
-      if (await this.open(session)) return;
-      if (session !== this.session) return;
-      this.link?.close();
     }
   }
 
   /** Writes are cut into pieces and sent one at a time. A refused or failed write keeps the band connected. */
   private send(frame: Uint8Array): Promise<void> {
     const link = this.link;
-    if (!link || gate(FITPRO_FACTS.writeCharacteristic, frame) === 'refused') return this.writing;
+    if (!link || this.away || gate(FITPRO_FACTS.writeCharacteristic, frame) === 'refused') return this.writing;
     this.writing = this.writing
       .then(async () => {
-        for (const piece of pieces(frame)) await link.write(piece);
+        for (const piece of pieces(frame))
+          await Promise.race([link.write(piece), wait(WRITE_MS).then(() => Promise.reject(new Error('No answer.')))]);
       })
       .catch(() => undefined);
     return this.writing;

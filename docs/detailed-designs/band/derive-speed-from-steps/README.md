@@ -8,7 +8,7 @@ The estimate lags a few seconds behind the runner's legs, so during a race the s
 
 ## Description
 
-- **`StepTracker`** ([step-tracker.ts](../../../../src/band/step-tracker.ts)) — turns the running step count into step rate, speed and metres. It uses the counts of about the last 20 seconds (`LOOK_BACK_MS`). It uses `runCm` from 140 steps a minute (`RUNNING_STEPS`) and `walkCm` below. With no new step for 12 seconds (`STILL_AFTER_MS`) the speed is 0. After standing, the first steps are taken as 115 a minute, so the pause does not lower their rate. A falling count, or a leap above 5 steps a second with 4 seconds of grace, adds no distance.
+- **`StepTracker`** ([step-tracker.ts](../../../../src/band/step-tracker.ts)) — turns the running step count into step rate, speed and metres. It uses the counts of about the last 20 seconds (`LOOK_BACK_MS`). It uses `runCm` from 140 steps a minute (`RUNNING_STEPS`) and `walkCm` below. With no new step for 12 seconds (`STILL_AFTER_MS`) the speed is 0. Time in which the band was away is left out of the 12 seconds, as [keep-band-connected](../keep-band-connected/README.md) describes. After standing, the first steps are taken as 115 a minute, so the pause does not lower their rate. A falling count, or a leap above 5 steps a second with 4 seconds of grace, adds no distance.
 - **`strideFor`** — scales the default `Stride` (75 cm walking, 105 cm running at 175 cm) in proportion to the height.
 - **`main.ts`** — sets `stride` on both bands each time a screen is shown, so a changed height counts on the next screen.
 - **`Band.read`** ([band.ts](../../../../src/band/band.ts)) — gives `speed`, `metres` and `cadence` from the tracker. There is no other source of speed and no control that enters one.

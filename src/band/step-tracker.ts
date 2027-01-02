@@ -24,6 +24,8 @@ const RUNNING_STEPS = 140;
 /** A band reports every few seconds, and not evenly, so a shorter look would jump about. */
 const LOOK_BACK_MS = 20_000;
 const STILL_AFTER_MS = 12_000;
+/** While the signal is away nothing is known, so the last pace holds, but for no longer than this. */
+const HOLD_MS = 30_000;
 /** What the first steps after standing are taken as, in steps a millisecond: 115 a minute. */
 const FIRST_STEPS = 115 / 60_000;
 /** No legs take more: 5 steps a second, with room for a late report. */
@@ -36,8 +38,22 @@ export class StepTracker {
   metres = 0;
   private samples: Sample[] = [];
   private movedAt = Number.NEGATIVE_INFINITY;
+  /** Since when the signal is away, or null. */
+  private awayAt: number | null = null;
+  /** How long it was away since the last step, in gaps that are over. */
+  private away = 0;
 
   constructor(public stride: Stride = DEFAULT_STRIDE) {}
+
+  /** The signal is gone. Silence from now on is not the runner standing still. */
+  signalLost(at: number): void {
+    this.awayAt ??= at;
+  }
+
+  signalBack(at: number): void {
+    if (this.awayAt !== null) this.away += at - this.awayAt;
+    this.awayAt = null;
+  }
 
   /** The band's count at this moment. It may be the same as the last one. */
   add(at: number, steps: number): void {
@@ -50,9 +66,11 @@ export class StepTracker {
     }
     if (taken === 0) return;
     // The time spent standing is not part of the pace of the first steps.
-    if (at - this.movedAt > STILL_AFTER_MS)
+    if (this.listened(at) > STILL_AFTER_MS)
       this.samples = [{ at: Math.max(last.at, at - taken / FIRST_STEPS), steps: last.steps }];
     this.movedAt = at;
+    this.away = 0;
+    if (this.awayAt !== null) this.awayAt = at;
     this.samples.push({ at, steps });
     while ((this.samples[1]?.at ?? at) <= at - LOOK_BACK_MS) this.samples.shift();
     this.metres += taken * this.stepMetres();
@@ -65,7 +83,18 @@ export class StepTracker {
 
   /** Steps a minute. 0 when the runner stands still. */
   stepRate(now: number): number {
-    return now - this.movedAt >= STILL_AFTER_MS ? 0 : this.cadence();
+    const still = this.listened(now) >= STILL_AFTER_MS || this.awayFor(now) >= HOLD_MS;
+    return still ? 0 : this.cadence();
+  }
+
+  /** How long the band was away since the last step. */
+  private awayFor(now: number): number {
+    return this.away + (this.awayAt === null ? 0 : now - this.awayAt);
+  }
+
+  /** How long the band was there to tell of a step, and told of none. */
+  private listened(now: number): number {
+    return now - this.movedAt - this.awayFor(now);
   }
 
   private cadence(): number {

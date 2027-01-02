@@ -4,18 +4,20 @@
 
 The owner's band has two habits: it goes quiet unless it is asked for data, and it drops the Bluetooth connection every few seconds. This feature keeps a connected band useful despite both, during a race in particular.
 
-A **real loss** is a drop that an immediate reconnection does not repair. Only a real loss is shown to the racer. The first connection is covered by [connect-band](../connect-band/README.md).
+A **real loss** is a drop after which the band has sent nothing for 10 seconds. Only a real loss is shown to the racer. The first connection is covered by [connect-band](../connect-band/README.md).
 
 ## Description
 
 All of it is in `FitProBand` ([fitpro-band.ts](../../../../src/band/fitpro-band.ts)).
 
-- **`second`** and **`askAgain`** — a 1 second timer. Steps are asked for when none came for `STEPS_MS` (4 seconds). Heart rate is asked for when none came for `SILENCE_MS` (30 seconds); the first time, the documented start-up requests from `startUpCommands` go too.
+- **`second`** and **`askAgain`** — a 1 second timer. Steps are asked for when none came for `STEPS_MS` (4 seconds). Heart rate is asked for when none came for `SILENCE_MS` (30 seconds); the first time, the documented start-up requests from `startUpCommands` go too. A connected band that sends nothing for `DEAF_MS` (8 seconds) while the racer is moving is connected again.
 - **`received`** — reads each frame. A reply to a measurement request asks for the next one at once. An activity frame is answered with `acknowledgement`.
-- **`lost`** — runs when the link drops. A band that had sent data is reopened at once and nothing is shown if that works.
-- **`retry`** — the state becomes `reconnecting`. It waits 1, 2, 4, 8 and then 15 seconds (`RETRY_MS`). While `Band.racing` is set it keeps trying; otherwise it gives up after `GIVE_UP_MS` (2 minutes).
+- **`lost`** — runs when the link drops. It reopens the band at once, and then again and again. While `Band.racing` is set it waits 0.25, 0.5 and then 1 second between attempts (`RACE_RETRY_MS`) and never gives up. Otherwise it waits 1, 2, 4, 8 and then 15 seconds (`RETRY_MS`), and gives up after `GIVE_UP_MS` (2 minutes).
+- **`second`** also shows a real loss: the state stays `connected` while the band is taken up again, and becomes `reconnecting` once the band has sent nothing for `QUIET_MS` (10 seconds).
+- **`BandLink`** ([web-bluetooth.ts](../../../../src/band/web-bluetooth.ts)) — an attempt that was given up cannot disturb the next one. The battery level is read only on the first connection, so that a band that came back counts steps at once.
+- **`send`** — a write without an answer is given up after `WRITE_MS` (3 seconds), so that it cannot hold up the later ones.
 - **`raceScreen`** ([race-screen.ts](../../../../src/screens/race-screen.ts)) — sets `racing`, shows “Band lost. Reconnecting…” during the countdown and race, and disables the start button with “Looking for your band…”.
-- **`StepTracker`** ([step-tracker.ts](../../../../src/band/step-tracker.ts)) — kept across a reconnection, so steps taken while away count if a runner could have taken that many.
+- **`StepTracker`** ([step-tracker.ts](../../../../src/band/step-tracker.ts)) — kept across a reconnection, so steps taken while away count if a runner could have taken that many. `signalLost` and `signalBack` tell it when the band is away. That time is not taken for standing still: the speed holds, for at most `HOLD_MS` (30 seconds) away since the last step.
 
 ### Mocks
 
@@ -33,7 +35,7 @@ The feature realizes these level-2 requirements. Each identifier links to its ac
 | L2 ID | Refines (L1) | Requirement |
 |-------|--------------|-------------|
 | [`L2-005`](../../../specs/L2.md#l2-005-keep-the-band-talking) | `L1-001` | The owner's band goes quiet unless it is asked, so the app keeps asking. |
-| [`L2-006`](../../../specs/L2.md#l2-006-get-a-lost-band-back) | `L1-001` | The owner's band hangs up every few seconds. Only a real loss is shown. |
+| [`L2-006`](../../../specs/L2.md#l2-006-get-a-lost-band-back) | `L1-001` | The owner's band hangs up every few seconds. Only a real loss is shown, and the runner keeps running. |
 
 ## Diagrams
 
@@ -69,6 +71,6 @@ A timer and the incoming frames keep requests going.
 
 ### Behaviour — get it back
 
-A silent reconnection comes first; the message appears only after it fails.
+Reconnection is silent at first; the message appears only after 10 seconds without a word from the band.
 
 ![Sequence: reconnect a lost band](diagrams/sequence-reconnect.png)

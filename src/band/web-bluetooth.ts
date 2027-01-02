@@ -39,6 +39,8 @@ export async function chooseBand(all: boolean): Promise<BandLink | null> {
 export class BandLink {
   private writing: BluetoothRemoteGATTCharacteristic | null = null;
   private release: () => void = () => undefined;
+  /** Changes on each connect and close, so that an attempt which was given up cannot disturb the next one. */
+  private attempt = 0;
 
   constructor(private readonly device: BluetoothDevice) {}
 
@@ -48,19 +50,29 @@ export class BandLink {
     return clean.slice(0, 40) || 'Unnamed band';
   }
 
-  /** Opens the service and subscribes. `onLost` reports a drop that the app did not ask for. Gives the battery level. */
-  async connect(onData: (data: Uint8Array) => void, onLost: () => void): Promise<number | null> {
+  get open(): boolean {
+    return this.device.gatt?.connected ?? false;
+  }
+
+  /** Opens the service and subscribes. `onLost` reports a drop that the app did not ask for. */
+  async connect(onData: (data: Uint8Array) => void, onLost: () => void): Promise<void> {
     const gatt = this.device.gatt;
     if (!gatt) throw new Error('The device has no GATT server.');
     this.release();
+    const attempt = ++this.attempt;
+    const current = () => {
+      if (attempt !== this.attempt) throw new Error('This attempt was given up.');
+    };
     const server = await gatt.connect();
+    current();
     const service = await server.getPrimaryService(FITPRO_FACTS.service);
-    this.writing = await service.getCharacteristic(FITPRO_FACTS.writeCharacteristic);
+    const writing = await service.getCharacteristic(FITPRO_FACTS.writeCharacteristic);
     const notify = await service.getCharacteristic(FITPRO_FACTS.notifyCharacteristic);
     const value = (event: Event) => {
       const data = (event.target as BluetoothRemoteGATTCharacteristic).value;
       if (data) onData(new Uint8Array(data.buffer, data.byteOffset, data.byteLength));
     };
+    current();
     // The same listeners are removed and added on every connection, so a reading never doubles.
     this.release();
     notify.addEventListener('characteristicvaluechanged', value);
@@ -70,9 +82,20 @@ export class BandLink {
       this.device.removeEventListener('gattserverdisconnected', onLost);
     };
     await notify.startNotifications();
-    const battery = await readBattery(server);
+    current();
     if (!server.connected) throw new Error('The band hung up.');
-    return battery;
+    this.writing = writing;
+  }
+
+  /** The battery level in percent, or null if the band does not tell. */
+  async battery(): Promise<number | null> {
+    try {
+      const service = await this.device.gatt!.getPrimaryService(BATTERY);
+      const level = await service.getCharacteristic('battery_level');
+      return (await level.readValue()).getUint8(0);
+    } catch {
+      return null;
+    }
   }
 
   /** Writes one piece of at most 20 bytes. */
@@ -84,17 +107,9 @@ export class BandLink {
   }
 
   close(): void {
+    this.attempt++;
+    this.writing = null;
     this.release();
     this.device.gatt?.disconnect();
-  }
-}
-
-async function readBattery(server: BluetoothRemoteGATTServer): Promise<number | null> {
-  try {
-    const service = await server.getPrimaryService(BATTERY);
-    const level = await service.getCharacteristic('battery_level');
-    return (await level.readValue()).getUint8(0);
-  } catch {
-    return null;
   }
 }

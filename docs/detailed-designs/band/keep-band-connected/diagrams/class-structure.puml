@@ -15,15 +15,20 @@ class FitProBand {
   -askedAt: number
   -countedAt: number
   -startUpSent: boolean
-  -sending: boolean
+  -dataAt: number
+  -openedAt: number
+  -away: boolean
   -second(): void
   -askAgain(now): void
   -received(data): void
   -lost(session): Promise<void>
-  -retry(session): Promise<void>
 }
 class BandLink
-class StepTracker
+class StepTracker {
+  +signalLost(at): void
+  +signalBack(at): void
+  +add(at, steps): void
+}
 Band <|-- FitProBand
 FitProBand o-- BandLink
 Band *-- StepTracker

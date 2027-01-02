@@ -86,6 +86,15 @@ export abstract class Band {
     this.battery = null;
   }
 
+  /** The signal dropped. The runner keeps their pace for a while, since nobody knows that they stopped. */
+  protected signalLost(): void {
+    this.tracker.signalLost(performance.now());
+  }
+
+  protected signalBack(): void {
+    this.tracker.signalBack(performance.now());
+  }
+
   protected gotTotals(steps: number, calories: number, at = performance.now()): void {
     this.steps = steps;
     this.calories = calories;

@@ -16,23 +16,20 @@ end box
 participant "Smart band" as d
 
 d -> b : hangs up
-alt the band had sent data
-  b -> d : open() at once (L2-006)
+b -> t : signalLost(now): the speed holds for up to 30 s (L2-006)
+loop at once, then after 0.25, 0.5 and 1 s in a race, 1 to 15 s outside one
+  b -> d : open() (L2-006)
+  opt nothing heard for 10 s
+    b --> s : state "reconnecting"
+    s --> s : “Band lost. Reconnecting…” (L2-006)
+  end
 end
-alt that works
-  d --> b : ready, nothing is shown
-else it fails
-  b --> s : state "reconnecting"
-  s --> s : “Band lost. Reconnecting…” (L2-006)
-  loop wait 1, 2, 4, 8, then 15 s
-    b -> d : open()
-  end
-  alt band is back
-    d -> b : step count
-    b -> t : add(count): missed steps count if plausible (L2-006)
-    b --> s : state "connected"
-  else no race and 2 minutes pass
-    b --> s : state "failed" (L2-006)
-  end
+alt band is back
+  b -> t : signalBack(now)
+  b --> s : state "connected"
+  d -> b : step count
+  b -> t : add(count): missed steps count if plausible (L2-006)
+else no race and 2 minutes pass
+  b --> s : state "failed" (L2-006)
 end
 @enduml
