@@ -13,7 +13,8 @@
         "L2-004",
         "L2-005",
         "L2-006",
-        "L2-007"
+        "L2-007",
+        "L2-056"
       ],
       "states": [
         "default",
@@ -27,7 +28,10 @@
         "no-bluetooth",
         "iphone",
         "not-secure",
-        "unnamed"
+        "unnamed",
+        "watch",
+        "watch-connected",
+        "watch-no-speed"
       ],
       "not_applicable": {
         "empty": "No collection; the default state is the screen before a band exists.",

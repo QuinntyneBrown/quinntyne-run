@@ -21,7 +21,7 @@ def reqs(*numbers):
 
 # id: (kind, title, route or page it opens from, L2 requirements, {state: description}, not applicable)
 SCREENS = {
-    "connect-band": ("page", "Connect your band", "/", reqs(1, 2, 3, 4, 5, 6, 7), {
+    "connect-band": ("page", "Connect your band", "/", reqs(1, 2, 3, 4, 5, 6, 7, 56), {
         "default": "Step 1, before a band is chosen.",
         "connecting": "Waiting for the band to answer, with a way to cancel.",
         "connected": "The band is connected and its numbers show it working.",
@@ -34,6 +34,9 @@ SCREENS = {
         "iphone": "An iPhone or iPad, which cannot connect from the browser.",
         "not-secure": "The page is not served over HTTPS or localhost.",
         "unnamed": "Connected to a band with no name.",
+        "watch": "A Garmin watch in place of the band, before it is chosen.",
+        "watch-connected": "The watch is connected and its numbers show it working.",
+        "watch-no-speed": "The chosen device sends heart rate only.",
     }, {"empty": "No collection; the default state is the screen before a band exists.",
         "loading": "Covered by the connecting state.", "error": "Covered by the states that say why a band cannot connect."}),
     "choose-course": ("page", "Choose your course", "/courses", reqs(12, 13, 26, 52), {

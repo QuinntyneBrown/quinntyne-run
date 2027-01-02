@@ -1,0 +1,23 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Use a Garmin watch
+
+Container_Boundary(web, "Web app") {
+  Component(screen, "bandScreen", "Screen", "Offers the band or the watch")
+  Component(race, "raceScreen", "Screen", "Runs the race on any Band")
+  Component(garmin, "GarminWatch", "Band", "Reads the watch")
+  Component(base, "BluetoothBand", "Band", "Connects, and takes a lost device up again")
+  Component(pace, "PaceTracker", "Motion", "Speed, distance and steps")
+  Component(read, "running-sensor", "Functions", "Read the messages")
+  Component(link, "WatchLink / chooseWatch", "Web Bluetooth", "Chooser and services")
+}
+System_Ext(watch, "Garmin Forerunner 165", "Virtual Run")
+Rel(screen, garmin, "connect, disconnect, read")
+Rel(race, garmin, "read")
+Rel(garmin, base, "Extends")
+Rel(garmin, pace, "Adds each speed to")
+Rel(garmin, read, "Uses")
+Rel(garmin, link, "Chooses and listens")
+Rel(link, watch, "GATT", "Web Bluetooth")
+@enduml

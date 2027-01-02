@@ -1,14 +1,14 @@
 import { StepTracker, type Stride } from './step-tracker';
 
-/** What the band says right now. Speed is in metres a second. */
+/** What the band or the watch says right now. Speed is in metres a second. */
 export interface BandReading {
   speed: number;
-  /** Distance of every step since the band was connected. */
+  /** Distance since it was connected. */
   metres: number;
   /** Steps a minute. */
   cadence: number;
   heartRate: number | null;
-  /** The band's own running totals. */
+  /** Running totals: the band's own for today, or a watch's since it was connected. */
   steps: number;
   calories: number;
   battery: number | null;
@@ -16,17 +16,31 @@ export interface BandReading {
 
 /** `reconnecting` is a lost signal that the band is trying to get back by itself. */
 export type BandState = 'off' | 'connecting' | 'connected' | 'reconnecting' | 'failed';
-export type ConnectResult = 'connected' | 'cancelled' | 'noAnswer';
+/** `noSpeed` is a device that answers, but does not tell how fast the racer runs. */
+export type ConnectResult = 'connected' | 'cancelled' | 'noAnswer' | 'noSpeed';
+
+/** Where the racer's speed comes from: the steps that a band counts, or the speed that a watch tells. */
+export interface Motion {
+  /** Metres a second. */
+  speed(now: number): number;
+  metres(now: number): number;
+  /** Steps a minute. */
+  stepRate(now: number): number;
+  signalLost(at: number): void;
+  signalBack(at: number): void;
+}
 
 const HEART_STALE_MS = 30_000;
 
 /**
- * A smart band. A band reports a step count, heart rate and a few extras; the racer's speed is
- * always derived here, from the steps.
+ * What the racer wears: a smart band, or a watch in its place. A band reports a step count, heart rate and a few
+ * extras, and the racer's speed is derived here, from the steps. A watch brings its own `Motion`.
  */
 export abstract class Band {
   abstract readonly name: string;
   abstract readonly simulated: boolean;
+  /** What to call it on screen. */
+  abstract readonly kind: 'band' | 'watch';
   /** Set during a race: a lost band is then looked for until the race is left. */
   racing = false;
 
@@ -34,8 +48,8 @@ export abstract class Band {
   private tracker = new StepTracker();
   private readonly listeners = new Set<() => void>();
   private pulse = { bpm: 0, at: Number.NEGATIVE_INFINITY };
-  private steps = 0;
-  private calories = 0;
+  protected steps = 0;
+  protected calories = 0;
   private battery: number | null = null;
 
   /** Call it from the racer's own press: the browser may ask them to choose the band. */
@@ -51,15 +65,19 @@ export abstract class Band {
     this.tracker.stride = stride;
   }
 
+  protected get motion(): Motion {
+    return this.tracker;
+  }
+
   get connected(): boolean {
     return this.now === 'connected';
   }
 
   read(now = performance.now()): BandReading {
     return {
-      speed: this.tracker.speed(now),
-      metres: this.tracker.metres,
-      cadence: this.tracker.stepRate(now),
+      speed: this.motion.speed(now),
+      metres: this.motion.metres(now),
+      cadence: this.motion.stepRate(now),
       heartRate: this.connected && now - this.pulse.at <= HEART_STALE_MS ? this.pulse.bpm : null,
       steps: this.steps,
       calories: this.calories,
@@ -88,11 +106,11 @@ export abstract class Band {
 
   /** The signal dropped. The runner keeps their pace for a while, since nobody knows that they stopped. */
   protected signalLost(): void {
-    this.tracker.signalLost(performance.now());
+    this.motion.signalLost(performance.now());
   }
 
   protected signalBack(): void {
-    this.tracker.signalBack(performance.now());
+    this.motion.signalBack(performance.now());
   }
 
   protected gotTotals(steps: number, calories: number, at = performance.now()): void {

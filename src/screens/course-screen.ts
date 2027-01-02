@@ -1,3 +1,4 @@
+import type { Band } from '../band/band';
 import type { Course } from '../course/course';
 import { COURSES } from '../course/courses';
 import { clock } from '../format';
@@ -11,7 +12,7 @@ import { leaderboard } from './leaderboard';
 import { html, part, type Screen } from './screen';
 
 /** Step 2: pick the laps and the course. */
-export function courseScreen(simulated: boolean, back: () => void, pick: (course: Course) => void, settings: () => void): Screen {
+export function courseScreen({ simulated, kind }: Pick<Band, 'simulated' | 'kind'>, back: () => void, pick: (course: Course) => void, settings: () => void): Screen {
   const element = html(`
     <main class="courses-page">
       <p class="step">2 of 3</p>
@@ -21,7 +22,7 @@ export function courseScreen(simulated: boolean, back: () => void, pick: (course
         (n) => `<label><input type="radio" name="laps" value="${n}" aria-label="${lapsWords(n)}" ${n === keptLaps() ? 'checked' : ''}><span>${n}</span></label>`,
       ).join('')}</div></fieldset>
       <div class="courses" data-id="list"></div>
-      <button class="quiet" data-id="back">Back to your band</button>
+      <button class="quiet" data-id="back">Back to your ${kind}</button>
     </main>`);
   const updates: (() => void)[] = [];
   for (const course of COURSES) {

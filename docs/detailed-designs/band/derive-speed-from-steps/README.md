@@ -2,7 +2,7 @@
 
 ## Overview
 
-A smart band measures no distance and no speed. It counts steps. This feature turns the step count into a speed: **step rate** (steps a minute) multiplied by **stride** (the length of one step). It is the only way the racer's runner gets a speed.
+A smart band measures no distance and no speed. It counts steps. This feature turns the step count into a speed: **step rate** (steps a minute) multiplied by **stride** (the length of one step). With a band, it is the only way the racer's runner gets a speed. A [Garmin watch](../use-garmin-watch/README.md) in its place tells a speed of its own.
 
 The estimate lags a few seconds behind the runner's legs, so during a race the speed is gently corrected until the distance run agrees with the steps taken. Stride is longer when running than when walking, and scales with the racer's height.
 

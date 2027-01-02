@@ -1,12 +1,13 @@
 # Detailed designs
 
-Each design covers one vertical feature of Quinntyne Run. Together the 28 designs cover all 55 [level-2 requirements](../specs/L2.md), each in exactly one place. Behaviour comes from the requirements and the code. The [mocks](../mocks/README.md) are the target look, and each design with a screen lists what differs from the built app.
+Each design covers one vertical feature of Quinntyne Run. Together the 29 designs cover all 57 [level-2 requirements](../specs/L2.md), each in exactly one place. Behaviour comes from the requirements and the code. The [mocks](../mocks/README.md) are the target look, and each design with a screen lists what differs from the built app.
 
 | Subsystem | Feature | Requirements | Mocks |
 |---|---|---|---|
 | band | [Connect a band](band/connect-band/README.md) | `L2-001`, `L2-002`, `L2-003`, `L2-004` | [connect-band](../mocks/pages/connect-band/default.html) |
 | band | [Keep the band connected](band/keep-band-connected/README.md) | `L2-005`, `L2-006` | [connect-band](../mocks/pages/connect-band/default.html), [race](../mocks/pages/race/default.html) |
 | band | [Use a simulated band](band/use-simulated-band/README.md) | `L2-007` | [connect-band](../mocks/pages/connect-band/default.html), [choose-course](../mocks/pages/choose-course/default.html), [race](../mocks/pages/race/default.html), [race-over](../mocks/pages/race-over/default.html) |
+| band | [Use a Garmin watch](band/use-garmin-watch/README.md) | `L2-056`, `L2-057` | [connect-band](../mocks/pages/connect-band/watch.html) |
 | band | [Derive speed from steps](band/derive-speed-from-steps/README.md) | `L2-008`, `L2-009`, `L2-010` | [settings](../mocks/pages/settings/default.html) |
 | band | [Guard the band link](band/guard-band-link/README.md) | `L2-042` | [connect-band](../mocks/pages/connect-band/default.html) |
 | course | [Choose a course](course/choose-course/README.md) | `L2-011`, `L2-012`, `L2-013` | [choose-course](../mocks/pages/choose-course/default.html) |

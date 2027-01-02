@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System Context — Use a Garmin watch
+
+Person(racer, "Racer", "Runs with the watch on")
+System(app, "Quinntyne Run", "Browser app with no backend")
+System_Ext(watch, "Garmin Forerunner 165", "In its Virtual Run activity")
+Rel(racer, app, "Races in")
+Rel(racer, watch, "Opens Virtual Run on")
+Rel(app, watch, "Reads speed, step rate and heart rate", "Web Bluetooth")
+@enduml

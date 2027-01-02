@@ -61,3 +61,4 @@ The first line containing `**Status:**`, with fields separated by `·`:
 - [026 — A deploy on Windows replaces the running server](026-restart-the-server-on-windows.md): Completed
 - [027 — Keep running through a flaky band](027-keep-running-through-a-flaky-band.md): Completed
 - [028 — The picture runs five times as fast](028-the-picture-runs-five-times-as-fast.md): Completed
+- [029 — Race with a Garmin watch](029-race-with-a-garmin-watch.md): Completed

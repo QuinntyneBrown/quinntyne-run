@@ -10,18 +10,20 @@ abstract class Band {
   +racing: boolean
   +state: BandState
 }
+abstract class BluetoothBand {
+  -dataAt: number
+  -openedAt: number
+  #away: boolean
+  -second(): void
+  -lost(session): Promise<void>
+}
 class FitProBand {
   -heardAt: number
   -askedAt: number
   -countedAt: number
   -startUpSent: boolean
-  -dataAt: number
-  -openedAt: number
-  -away: boolean
-  -second(): void
-  -askAgain(now): void
+  #tick(now): void
   -received(data): void
-  -lost(session): Promise<void>
 }
 class BandLink
 class StepTracker {
@@ -29,7 +31,8 @@ class StepTracker {
   +signalBack(at): void
   +add(at, steps): void
 }
-Band <|-- FitProBand
-FitProBand o-- BandLink
+Band <|-- BluetoothBand
+BluetoothBand <|-- FitProBand
+BluetoothBand o-- BandLink
 Band *-- StepTracker
 @enduml

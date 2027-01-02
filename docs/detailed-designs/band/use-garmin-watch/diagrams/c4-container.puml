@@ -1,0 +1,15 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Use a Garmin watch
+
+Person(racer, "Racer", "Runs with the watch on")
+System_Boundary(q, "Quinntyne Run") {
+  Container(web, "Web app", "TypeScript, Vite, Three.js", "Screens, race and watch")
+  ContainerDb(store, "Local storage", "Browser", "Weight, for the calories")
+}
+System_Ext(watch, "Garmin Forerunner 165", "Running and heart rate services")
+Rel(racer, web, "Uses")
+Rel(web, store, "Reads")
+Rel(web, watch, "Connects and reads", "Web Bluetooth")
+@enduml

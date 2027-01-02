@@ -10,11 +10,12 @@ This feature is the first step of the app: connect the band, say why when that f
 
 - **`bandScreen`** ([band-screen.ts](../../../../src/screens/band-screen.ts)) — the first screen, step “1 of 3”. It offers “Connect band”, “Use a simulated band”, “Disconnect” or “Cancel”, and “Search every nearby device”. It redraws on every band message.
 - **`Band`** ([band.ts](../../../../src/band/band.ts)) — abstract base of every band. It holds the `BandState` (`off`, `connecting`, `connected`, `reconnecting`, `failed`) and gives a `BandReading` from `read`.
-- **`FitProBand`** ([fitpro-band.ts](../../../../src/band/fitpro-band.ts)) — the real band. `connect` opens the chooser once, then calls `open` until the band answers or `KEEP_TRYING_MS` (45 seconds) pass. Each attempt is limited to `NO_ANSWER_MS` (15 seconds), with 1 second between attempts. The `session` counter makes a late answer from a cancelled attempt harmless.
+- **`BluetoothBand`** ([bluetooth-band.ts](../../../../src/band/bluetooth-band.ts)) — what the real band and a [Garmin watch](../use-garmin-watch/README.md) share. `connect` opens the chooser once, then calls `open` until the band answers or `KEEP_TRYING_MS` (45 seconds) pass. Each attempt is limited to `NO_ANSWER_MS` (15 seconds), with 1 second between attempts. The `session` counter makes a late answer from a cancelled attempt harmless.
+- **`FitProBand`** ([fitpro-band.ts](../../../../src/band/fitpro-band.ts)) — the real band: its requests and its messages.
 - **`chooseBand`** and **`BandLink`** ([web-bluetooth.ts](../../../../src/band/web-bluetooth.ts)) — the Web Bluetooth wrapper. `chooseBand` filters on the FitPro service, the name `BROOKSTONE` and maker id `0xAA01`, or lists every device. `BandLink.connect` subscribes to notifications and reads the battery level.
 - **`whyNoBluetooth`** — gives the reason a browser cannot connect: no secure page, no Web Bluetooth (with its own text on an iPhone or iPad), or Bluetooth off. `bandScreen` shows “No band was chosen…” or “The band did not answer…” when it gives none.
 
-On connection `FitProBand.ready` turns live heart rate on and asks for the steps. `disconnect` turns heart rate off before the link closes. A heart rate older than 30 seconds reads as “–”.
+On connection `FitProBand.opened` turns live heart rate on and asks for the steps. `release` turns heart rate off before the link closes. A heart rate older than 30 seconds reads as “–”.
 
 ### Mocks
 
@@ -60,7 +61,7 @@ The band screen drives `FitProBand`, which uses `BandLink` for Web Bluetooth.
 
 ### Class structure
 
-`FitProBand` extends `Band` and holds at most one `BandLink`.
+`FitProBand` extends `Band`, through `BluetoothBand`, and holds at most one `BandLink`.
 
 ![Class diagram: Connect a band](diagrams/class-structure.png)
 

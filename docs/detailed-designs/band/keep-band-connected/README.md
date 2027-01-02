@@ -8,9 +8,9 @@ A **real loss** is a drop after which the band has sent nothing for 10 seconds. 
 
 ## Description
 
-All of it is in `FitProBand` ([fitpro-band.ts](../../../../src/band/fitpro-band.ts)).
+Connecting again is in `BluetoothBand` ([bluetooth-band.ts](../../../../src/band/bluetooth-band.ts)), which a [Garmin watch](../use-garmin-watch/README.md) shares. Asking the band is in `FitProBand` ([fitpro-band.ts](../../../../src/band/fitpro-band.ts)).
 
-- **`second`** and **`askAgain`** — a 1 second timer. Steps are asked for when none came for `STEPS_MS` (4 seconds). Heart rate is asked for when none came for `SILENCE_MS` (30 seconds); the first time, the documented start-up requests from `startUpCommands` go too. A connected band that sends nothing for `DEAF_MS` (8 seconds) while the racer is moving is connected again.
+- **`second`** and **`tick`** — a 1 second timer. Steps are asked for when none came for `STEPS_MS` (4 seconds). Heart rate is asked for when none came for `SILENCE_MS` (30 seconds); the first time, the documented start-up requests from `startUpCommands` go too. A connected band that sends nothing for `DEAF_MS` (8 seconds) while the racer is moving is connected again.
 - **`received`** — reads each frame. A reply to a measurement request asks for the next one at once. An activity frame is answered with `acknowledgement`.
 - **`lost`** — runs when the link drops. It reopens the band at once, and then again and again. While `Band.racing` is set it waits 0.25, 0.5 and then 1 second between attempts (`RACE_RETRY_MS`) and never gives up. Otherwise it waits 1, 2, 4, 8 and then 15 seconds (`RETRY_MS`), and gives up after `GIVE_UP_MS` (2 minutes).
 - **`second`** also shows a real loss: the state stays `connected` while the band is taken up again, and becomes `reconnecting` once the band has sent nothing for `QUIET_MS` (10 seconds).

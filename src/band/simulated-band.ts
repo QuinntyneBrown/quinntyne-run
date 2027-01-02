@@ -10,6 +10,7 @@ const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 export class SimulatedBand extends Band {
   readonly name = 'Simulated band';
   readonly simulated = true;
+  readonly kind = 'band';
 
   /** The steps a minute that the made-up wearer is aiming for. */
   effort = 0;

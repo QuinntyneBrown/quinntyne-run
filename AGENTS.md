@@ -8,7 +8,7 @@
 
 ## The racing app: what matters
 
-- **Speed comes from the band, and nowhere else.** Telo Run derives speed from the band, and this app uses the same band.
+- **Speed comes from the band, and nowhere else.** Telo Run derives speed from the band, and this app uses the same band. The one exception is a Garmin watch that the racer connects in place of the band: then speed comes from the watch.
 - **The treadmill does not matter.** It is only what the human is doing. Don't design for it, mention it, or ask for a speed set by hand.
 - **Care about the band and getting the race experience right.**
 
@@ -25,7 +25,7 @@ Frontend only: TypeScript, Vite and Three.js, with no backend. The flow is band 
 | Path | Role |
 | --- | --- |
 | `src/main.ts` | The flow between screens, and which band is in use |
-| `src/band/` | `Band`, which derives speed from steps (`step-tracker.ts`), the real FitPro band over Web Bluetooth, and the simulated one. Ported from Telo Run |
+| `src/band/` | `Band`, which derives speed from steps (`step-tracker.ts`), the real FitPro band over Web Bluetooth, and the simulated one. Ported from Telo Run. `garmin-watch.ts` is a Garmin Forerunner 165 in place of the band |
 | `src/course/` | Route geometry and the list of courses |
 | `src/race/` | The race itself: countdown, movement, ranking, finish, rivals and difficulty. Knows nothing of screens, 3D or the band |
 | `src/world/` | The 3D view, its three cameras and the map. Reads the race and never changes it. Loaded on its own when a race opens, and the race goes on without it. `assets/` is made by `npm run world` |

@@ -15,15 +15,20 @@ abstract class Band {
   +read(now): BandReading
   +onMessage(listener): () => void
 }
-class FitProBand {
+abstract class BluetoothBand {
   +searchAll: boolean
   -session: number
-  -open(session): Promise<boolean>
-  -ready(battery): void
+  -open(session): Promise<"open"|"noSpeed"|"failed">
+  -ready(first): void
+}
+class FitProBand {
+  #opened(): void
+  #release(link): void
 }
 class BandLink {
   +name: string
-  +connect(onData, onLost): Promise<number|null>
+  +connect(onData, onLost): Promise<void>
+  +battery(): Promise<number|null>
   +write(data): Promise<void>
   +close(): void
 }
@@ -35,7 +40,8 @@ class BandReading {
   calories
   battery
 }
-Band <|-- FitProBand
-FitProBand o-- "0..1" BandLink
+Band <|-- BluetoothBand
+BluetoothBand <|-- FitProBand
+BluetoothBand o-- "0..1" BandLink
 Band ..> BandReading : gives
 @enduml

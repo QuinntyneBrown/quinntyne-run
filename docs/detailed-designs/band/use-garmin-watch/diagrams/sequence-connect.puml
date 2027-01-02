@@ -1,0 +1,40 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Sequence — Connect the watch
+
+actor "Racer" as r
+box "Frontend — Screens" #E0F2FE
+  participant "bandScreen" as s
+end box
+box "Frontend — Band" #D1FADF
+  participant "GarminWatch" as g
+  participant "WatchLink" as l
+end box
+participant "Forerunner 165" as w
+
+r -> s : Press “Use a Garmin watch”
+s --> r : Open Virtual Run on the watch (L2-056)
+r -> w : START, Virtual Run
+r -> s : Press “Connect watch”
+s -> g : connect()
+g -> l : chooseWatch(searchAll), then connect
+l -> w : GATT connect, find the running service
+alt not there after a second look
+  l --> g : NoSpeed
+  g --> s : "noSpeed"
+  s --> r : Open Virtual Run, not Broadcast Heart Rate (L2-056)
+else there
+  l -> w : subscribe to running and heart rate
+  g --> s : "connected"
+  s --> r : Press START on the watch, then run
+  r -> w : START
+  loop about once a second
+    w -> g : speed, step rate, heart rate
+    g --> s : live readings
+  end
+end
+@enduml

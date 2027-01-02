@@ -1,0 +1,32 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Sequence — Speed from the watch
+
+actor "Racer" as r
+box "Frontend — Screens" #E0F2FE
+  participant "bandScreen" as s
+end box
+box "Frontend — Band" #D1FADF
+  participant "GarminWatch" as g
+  participant "PaceTracker" as l
+end box
+participant "Forerunner 165" as w
+
+w -> g : running message
+g -> g : readRunning: drop a broken one, both legs (L2-057)
+g -> l : add(now, speed, cadence)
+l -> l : add up metres and steps since the last one
+s -> g : read(now)
+g -> l : speed(now), metres(now)
+alt a message in the last 10 s
+  l --> g : the last speed
+else the signal is away, for less than 30 s
+  l --> g : the last speed, held
+else
+  l --> g : 0
+end
+@enduml

@@ -1,3 +1,5 @@
+import type { Motion } from './band';
+
 /** The length of one step, in centimetres. It is longer when running. */
 export interface Stride {
   walkCm: number;
@@ -33,9 +35,8 @@ const MOST_STEPS = 5 / 1000;
 const LATE_MS = 4000;
 
 /** Turns the running step count of a band into speed and distance. Both are estimates: a band measures no distance. */
-export class StepTracker {
-  /** Distance of every step so far. */
-  metres = 0;
+export class StepTracker implements Motion {
+  private walked = 0;
   private samples: Sample[] = [];
   private movedAt = Number.NEGATIVE_INFINITY;
   /** Since when the signal is away, or null. */
@@ -73,7 +74,12 @@ export class StepTracker {
     if (this.awayAt !== null) this.awayAt = at;
     this.samples.push({ at, steps });
     while ((this.samples[1]?.at ?? at) <= at - LOOK_BACK_MS) this.samples.shift();
-    this.metres += taken * this.stepMetres();
+    this.walked += taken * this.stepMetres();
+  }
+
+  /** Distance of every step so far. */
+  metres(): number {
+    return this.walked;
   }
 
   /** Metres a second. 0 when the runner stands still. */

@@ -1,0 +1,51 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+title Class structure — Use a Garmin watch
+
+abstract class Band {
+  +kind: "band" | "watch"
+  +read(now): BandReading
+  #motion: Motion
+}
+interface Motion {
+  speed(now): number
+  metres(now): number
+  stepRate(now): number
+  signalLost(at): void
+  signalBack(at): void
+}
+abstract class BluetoothBand {
+  +searchAll: boolean
+  #choose(all): Promise<Link|null>
+  #listen(link, onLost): Promise<void>
+  #opened(): void
+  #tick(now): void
+}
+class GarminWatch {
+  +weightKg: number
+}
+class FitProBand
+class PaceTracker {
+  +add(at, speed, cadence): void
+  +steps(now): number
+  +kcal(now, weightKg): number
+}
+class StepTracker
+abstract class DeviceLink
+class WatchLink
+class BandLink
+Band <|-- BluetoothBand
+BluetoothBand <|-- GarminWatch
+BluetoothBand <|-- FitProBand
+BluetoothBand o-- "0..1" DeviceLink
+DeviceLink <|-- WatchLink
+DeviceLink <|-- BandLink
+Motion <|.. PaceTracker
+Motion <|.. StepTracker
+GarminWatch *-- PaceTracker
+Band *-- StepTracker
+@enduml

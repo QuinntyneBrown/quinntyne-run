@@ -1,5 +1,6 @@
 import type { Band } from './band/band';
 import { FitProBand } from './band/fitpro-band';
+import { DEFAULT_WEIGHT_KG, GarminWatch } from './band/garmin-watch';
 import { SimulatedBand } from './band/simulated-band';
 import { strideFor } from './band/step-tracker';
 import type { Course } from './course/course';
@@ -15,8 +16,10 @@ import { settingsScreen } from './screens/settings-screen';
 import { trophyScreen } from './screens/trophy-screen';
 
 // The whole app: band → course → race → result → race again.
-// Every race gets its speed from the connected band: the real one, or a simulated one to try the app without it.
+// Every race gets its speed from what is connected: the real band, a Garmin watch in its place, or a simulated band
+// to try the app without either.
 const real = new FitProBand();
+const watch = new GarminWatch();
 const simulated = new SimulatedBand();
 let band: Band = real;
 const app = document.getElementById('app')!;
@@ -34,7 +37,9 @@ let shown: () => Screen;
 
 function show(screen: () => Screen): void {
   current?.leave();
-  real.stride = simulated.stride = strideFor(keptBody().heightCm); // the settings may have changed it
+  const body = keptBody(); // the settings may have changed it
+  real.stride = simulated.stride = strideFor(body.heightCm);
+  watch.weightKg = body.weights.at(-1)?.kg ?? DEFAULT_WEIGHT_KG;
   current = screen();
   shown = screen;
   settings.hidden = current.element.matches('.settings');
@@ -65,12 +70,12 @@ trophies.onclick = () => {
 
 const toBand = () =>
   show(() =>
-    bandScreen(real, simulated, (connected) => {
+    bandScreen(real, watch, simulated, band, (connected) => {
       band = connected;
       toCourses();
     }),
   );
-const toCourses = () => show(() => courseScreen(band.simulated, toBand, toRace, toSettings));
+const toCourses = () => show(() => courseScreen(band, toBand, toRace, toSettings));
 const toRace = (course: Course): void => {
   if (band.state === 'off' || band.state === 'failed') return toBand(); // no band, no race
   show(() =>
