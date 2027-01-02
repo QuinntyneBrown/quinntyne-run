@@ -45,7 +45,7 @@ export abstract class Band {
   racing = false;
 
   private now: BandState = 'off';
-  private tracker = new StepTracker();
+  protected tracker = new StepTracker();
   private readonly listeners = new Set<() => void>();
   private pulse = { bpm: 0, at: Number.NEGATIVE_INFINITY };
   protected steps = 0;

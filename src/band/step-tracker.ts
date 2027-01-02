@@ -16,6 +16,10 @@ export function strideFor(heightCm: number | null): Stride {
   return { walkCm: DEFAULT_STRIDE.walkCm * scale, runCm: DEFAULT_STRIDE.runCm * scale };
 }
 
+/** The length of a step at this many steps a minute, in metres. */
+export const stepMetres = (cadence: number, { walkCm, runCm }: Stride): number =>
+  (cadence >= RUNNING_STEPS ? runCm : walkCm) / 100;
+
 interface Sample {
   at: number;
   steps: number;
@@ -111,7 +115,6 @@ export class StepTracker implements Motion {
   }
 
   private stepMetres(): number {
-    const { walkCm, runCm } = this.stride;
-    return (this.cadence() >= RUNNING_STEPS ? runCm : walkCm) / 100;
+    return stepMetres(this.cadence(), this.stride);
   }
 }

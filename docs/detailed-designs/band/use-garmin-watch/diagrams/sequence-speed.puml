@@ -17,7 +17,8 @@ end box
 participant "Forerunner 165" as w
 
 w -> g : running message
-g -> g : readRunning: drop a broken one, both legs (L2-057)
+g -> g : readRunning: drop a broken one (L2-057)
+g -> g : both legs; no speed but steps: steps × stride (L2-057)
 g -> l : add(now, speed, cadence)
 l -> l : add up metres and steps since the last one
 s -> g : read(now)

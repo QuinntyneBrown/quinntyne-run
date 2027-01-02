@@ -38,7 +38,7 @@ let shown: () => Screen;
 function show(screen: () => Screen): void {
   current?.leave();
   const body = keptBody(); // the settings may have changed it
-  real.stride = simulated.stride = strideFor(body.heightCm);
+  real.stride = watch.stride = simulated.stride = strideFor(body.heightCm);
   watch.weightKg = body.weights.at(-1)?.kg ?? DEFAULT_WEIGHT_KG;
   current = screen();
   shown = screen;
