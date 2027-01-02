@@ -78,10 +78,16 @@
 .news.is-bad { background: var(--bad); }
 .news.is-lap { background: #fff; color: var(--night); }
 .news.is-lost { background: var(--bad); opacity: 1; animation: none; }
-.race .line { left: 50%; top: 1rem; translate: -50% 0; width: min(33rem, calc(100% - 2rem)); padding: 1.75rem 2rem 1.75rem; text-align: center; display: grid; gap: 1rem; justify-items: center; border-radius: 1.5rem; background: var(--night); }
+.race .line { left: 50%; top: 1rem; translate: -50% 0; width: min(33rem, calc(100% - 2rem)); padding: 1.75rem 2rem 1.75rem; text-align: center; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; justify-items: center; border-radius: 1.5rem; background: var(--night); }
 .line h1 { font-size: 4.75rem; }
 .line p { color: #e4e2f6; text-wrap: balance; }
-.line .main { min-width: 16rem; }
+.line .main { min-width: min(16rem, 100%); }
+/* What the countdown waits for. */
+.checks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; width: 100%; }
+.checks li { padding: 0.625rem 0.375rem 0.75rem; border-radius: 1rem; background: var(--night-2); color: #cfcdec; font-weight: 600; }
+.checks b { display: block; font: 900 1.875rem/1.1 var(--face); color: #cfcdec; white-space: nowrap; }
+.checks .is-good b { color: #3ff0a8; }
+.checks .is-good span::after { content: ' ✓'; }
 /* Your numbers and the map leave no room between them, so the gaps go above your numbers. */
 @media (min-width: 761px) and (max-width: 1279px) and (min-height: 561px) and (min-aspect-ratio: 4/5) {
   .gaps { left: 1rem; bottom: 9rem; flex-direction: column; padding: 0.375rem 0; }

@@ -11,13 +11,14 @@ This feature covers the start line, the countdown, the running of the racer to t
 - [`Race`](../../../../src/race/race.ts) owns the clock, each runner's distance and the ranking. Its `Phase` is `line`, `countdown`, `racing` or `over`. `startCountdown(now)` sets GO 3 s ahead. `advance(now, yourSpeed)` moves nobody before GO, then steps in slices of at most 0.1 s.
 - A runner's speed eases towards the target with a time constant of 0.6 s for the racer. A finish time is interpolated within the slice in which the line is crossed. `finishField` runs the other rivals home.
 - [`raceScreen`](../../../../src/screens/race-screen.ts) places eight runners on the line, shows the panel with course, laps, distance and field, and reacts to phase changes: `call` shows 3, 2, 1, GO and “Finish!”, and `beep` from [`sounds.ts`](../../../../src/race/sounds.ts) gives the tones.
+- [`WarmUp`](../../../../src/band/warm-up.ts) — made when “I'm ready” is pressed, and asked on every frame and band message. It is `ready` after a speed for `STEADY_MS` (3 s) without a stop, and a heart rate. Then `raceScreen` calls `startCountdown`. After `NO_HEART_MS` (15 s) at a steady speed with no heart rate, “Race without heart rate” shows.
 - `finish` builds the `Result`, stores it with `save`, and hands over to the result screen after `FINISH_MOMENT_MS` (4,000).
 - The start button is disabled and reads “Looking for your band…” while the band is not connected.
 - “Leave race” calls `quit` at once. The screen's `leave` cancels the frame loop and timer, stops the music, releases the wake lock and disposes the 3D world. No result is saved before the finish.
 
 ### Mocks
 
-- Before GO: [line](../../../mocks/pages/race/line.html), [looking](../../../mocks/pages/race/looking.html), [countdown](../../../mocks/pages/race/countdown.html).
+- Before GO: [line](../../../mocks/pages/race/line.html), [looking](../../../mocks/pages/race/looking.html), [warming up](../../../mocks/pages/race/warming-up.html), [no heart rate](../../../mocks/pages/race/no-heart.html), [countdown](../../../mocks/pages/race/countdown.html).
 - Running and finishing: [default](../../../mocks/pages/race/default.html), [finish](../../../mocks/pages/race/finish.html), [band-lost](../../../mocks/pages/race/band-lost.html).
 
 ### Differences from the built app
@@ -32,6 +33,7 @@ The feature realizes these level-2 requirements. Each identifier links to its ac
 |-------|--------------|-------------|
 | [`L2-015`](../../../specs/L2.md#l2-015-start-line-and-countdown) | `L1-004` | Everybody starts together, from a standstill, when the racer is ready. |
 | [`L2-016`](../../../specs/L2.md#l2-016-run-and-finish) | `L1-004` | The race is over when the racer crosses the finish line. |
+| [`L2-058`](../../../specs/L2.md#l2-058-the-countdown-waits-for-speed-and-heart-rate) | `L1-004` | The racer is already running, and seen to be, before the countdown. |
 | [`L2-020`](../../../specs/L2.md#l2-020-leave-a-race) | `L1-004` | The racer can stop at any time. |
 
 ## Diagrams
@@ -62,7 +64,7 @@ Results are stored in the browser at the line.
 
 ### Behaviour — count down to go
 
-The racer starts the countdown; the band may already report steps, and nobody moves.
+The countdown starts by itself once the racer is running with a heart rate, and nobody moves before GO.
 
 ![Sequence diagram of count down to go for start and finish a race](diagrams/sequence-count-down-to-go.png)
 

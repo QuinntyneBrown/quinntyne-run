@@ -1,6 +1,6 @@
 # Detailed designs
 
-Each design covers one vertical feature of Quinntyne Run. Together the 29 designs cover all 57 [level-2 requirements](../specs/L2.md), each in exactly one place. Behaviour comes from the requirements and the code. The [mocks](../mocks/README.md) are the target look, and each design with a screen lists what differs from the built app.
+Each design covers one vertical feature of Quinntyne Run. Together the 29 designs cover all 58 [level-2 requirements](../specs/L2.md), each in exactly one place. Behaviour comes from the requirements and the code. The [mocks](../mocks/README.md) are the target look, and each design with a screen lists what differs from the built app.
 
 | Subsystem | Feature | Requirements | Mocks |
 |---|---|---|---|
@@ -12,7 +12,7 @@ Each design covers one vertical feature of Quinntyne Run. Together the 29 design
 | band | [Guard the band link](band/guard-band-link/README.md) | `L2-042` | [connect-band](../mocks/pages/connect-band/default.html) |
 | course | [Choose a course](course/choose-course/README.md) | `L2-011`, `L2-012`, `L2-013` | [choose-course](../mocks/pages/choose-course/default.html) |
 | course | [Set the difficulty](course/set-difficulty/README.md) | `L2-014` | [settings](../mocks/pages/settings/default.html), [choose-course](../mocks/pages/choose-course/default.html), [race-over](../mocks/pages/race-over/default.html) |
-| race | [Start and finish a race](race/start-and-finish-race/README.md) | `L2-015`, `L2-016`, `L2-020` | [race](../mocks/pages/race/default.html) |
+| race | [Start and finish a race](race/start-and-finish-race/README.md) | `L2-015`, `L2-016`, `L2-020`, `L2-058` | [race](../mocks/pages/race/default.html) |
 | race | [Race the field](race/race-the-field/README.md) | `L2-017`, `L2-018`, `L2-019` | [race](../mocks/pages/race/default.html) |
 | race | [Keep the race going](race/keep-race-going/README.md) | `L2-039` | [race](../mocks/pages/race/default.html) |
 | world | [Watch the race](world/watch-race/README.md) | `L2-021`, `L2-022`, `L2-023`, `L2-038` | [race](../mocks/pages/race/default.html) |

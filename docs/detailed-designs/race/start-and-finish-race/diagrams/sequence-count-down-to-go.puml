@@ -24,6 +24,13 @@ else
 end
 racer -> screen : press "I'm ready"
 screen -> sound : wakeSound()
+loop until speed has held for 3 s and there is a heart rate (L2-058)
+  screen -> band : read(now)
+  screen -> racer : "Start running", what is coming in
+  opt 15 s at a steady speed and no heart rate
+    screen -> racer : "Race without heart rate"
+  end
+end
 screen -> race : startCountdown(now)
 loop 3, 2, 1
   screen -> race : advance(now, speed)

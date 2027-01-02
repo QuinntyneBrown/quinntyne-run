@@ -47,10 +47,12 @@ SCREENS = {
         "goal-met": "Today's goal is already met.",
         "no-goal": "No daily goal set.",
     }, {"empty": "Covered by the not-raced state.", "loading": NO_FETCH, "error": NO_FAILURE}),
-    "race": ("page", "Race", "/race", reqs(15, 16, 17, 18, 19, 20, 21, 22, 23, 25, 29, 39), {
+    "race": ("page", "Race", "/race", reqs(15, 16, 17, 18, 19, 20, 21, 22, 23, 25, 29, 39, 58), {
         "default": "Mid-race, chase camera.",
         "line": "On the start line.",
         "looking": "On the start line, waiting for the band.",
+        "warming-up": "The countdown waits for speed and heart rate.",
+        "no-heart": "Speed is coming in and heart rate is not.",
         "countdown": "The countdown.",
         "side": "Side camera.",
         "sky": "Sky camera.",

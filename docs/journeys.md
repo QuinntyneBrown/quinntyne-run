@@ -19,6 +19,6 @@
 | J15 | Open the app | Visit run.local and get the latest version automatically. | 4 | 100% |
 | J16 | Start a prototype | Turn a game idea into a playable prototype quickly. | 4 | 100% |
 | J17 | Browse the issues | Read and track project issues in a local viewer. | 2 | 100% |
-| J18 | Race with a Garmin watch | Use a Forerunner 165 in place of the band. | 1 | 95% |
+| J18 | Race with a Garmin watch | Use a Forerunner 165 in place of the band. | 1 | 100% |
 
-J18 stays at 95% until someone has raced with the real watch. J02 and J04 stay at 95% until someone has raced with the real band: pairing, live readings and a real loss of signal were checked only with a stand-in for its Bluetooth.
+J02 and J04 stay at 95% until someone has raced with the real band: pairing, live readings and a real loss of signal were checked only with a stand-in for its Bluetooth.

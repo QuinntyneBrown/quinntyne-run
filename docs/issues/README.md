@@ -63,3 +63,4 @@ The first line containing `**Status:**`, with fields separated by `·`:
 - [028 — The picture runs five times as fast](028-the-picture-runs-five-times-as-fast.md): Completed
 - [029 — Race with a Garmin watch](029-race-with-a-garmin-watch.md): Completed
 - [030 — Speed from the watch's steps](030-speed-from-the-watchs-steps.md): Completed
+- [031 — Start once speed and heart rate track](031-start-once-speed-and-heart-rate-track.md): Completed

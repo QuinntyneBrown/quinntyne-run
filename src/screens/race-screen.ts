@@ -1,6 +1,7 @@
-import type { Band } from '../band/band';
+import type { Band, BandReading } from '../band/band';
 import { SimulatedBand } from '../band/simulated-band';
 import { StepFollower } from '../band/step-follower';
+import { WarmUp } from '../band/warm-up';
 import type { Course } from '../course/course';
 import { clock, kmh, ordinal, pace, signed } from '../format';
 import { award, recordsBroken, stats, type Awards } from '../progress/awards';
@@ -91,9 +92,14 @@ export function raceScreen(
       <div class="call" data-id="call" aria-live="assertive"></div>
       <div class="news" data-id="news" role="status"></div>
       <section class="line" data-id="line">
-        <h1>On the start line</h1>
-        <p>${course.name}, ${lapsWords(race.laps)}, ${race.length / 1000} km, ${race.runners.length} runners. ${band.kind === 'watch' && !band.read().steps ? 'Press START on your watch now. ' : ''}Get moving on the countdown. Your speed counts from GO.</p>
+        <h1 data-id="line-title">On the start line</h1>
+        <p data-id="line-words" role="status">${course.name}, ${lapsWords(race.laps)}, ${race.length / 1000} km, ${race.runners.length} runners. Press the button, then start running. The countdown waits until your speed and heart rate are coming in.</p>
+        <ul class="checks" data-id="checks" hidden>
+          <li data-id="speed-check"><span>Speed</span><b></b></li>
+          <li data-id="heart-check"><span>Heart rate</span><b></b></li>
+        </ul>
         <button class="main" data-id="start">I’m ready</button>
+        <button class="main" data-id="no-heart" hidden>Race without heart rate</button>
       </section>
     </main>`);
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => part<T>(element, id);
@@ -153,6 +159,8 @@ export function raceScreen(
   let count = 0;
   let splits = 0;
   let lap = 1;
+  /** From "I'm ready" on. */
+  let warmUp: WarmUp | null = null;
   let wake: WakeLockSentinel | null = null;
   let timer = 0;
 
@@ -190,8 +198,12 @@ export function raceScreen(
       (lock) => (gone ? void lock.release() : (wake = lock)),
       () => undefined,
     );
-    race.startCountdown(performance.now());
+    warmUp = new WarmUp();
+    $('start').hidden = true;
+    $('checks').hidden = false;
+    text('line-title', 'Start running');
   };
+  $('no-heart').onclick = () => race.startCountdown(performance.now());
   $('quit').onclick = quit;
 
   const go = () => {
@@ -238,7 +250,12 @@ export function raceScreen(
   /** Moves the race to now and reacts to what happened. Runs on every frame and every band message. */
   const advance = (now: number) => {
     const was = race.phase;
-    race.advance(now, follower.speed(band.read(now), race.phase === 'racing' ? race.you.distance : null));
+    const reading = band.read(now);
+    if (warmUp && race.phase === 'line') {
+      warmUp.check(reading, band.connected, now);
+      if (warmUp.ready) race.startCountdown(now);
+    }
+    race.advance(now, follower.speed(reading, race.phase === 'racing' ? race.you.distance : null));
     if (race.phase === 'countdown' && race.count(now) !== count) {
       count = race.count(now);
       call(String(count));
@@ -264,9 +281,34 @@ export function raceScreen(
     news(lost ? `${band.kind === 'watch' ? 'Watch' : 'Band'} lost. Reconnecting…` : '', lost ? 'is-lost' : '');
   };
 
+  /** What the countdown is waiting for. */
+  const showWarmUp = ({ speed, heartRate, steps }: BandReading, { speed: moving, heart, heartIsLate }: WarmUp) => {
+    const checks = [
+      ['speed-check', moving, speed ? `${kmh(speed)} km/h` : 'Waiting…'],
+      ['heart-check', heart, heart ? `${heartRate} bpm` : 'Waiting…'],
+    ] as const;
+    for (const [id, good, words] of checks) {
+      $(id).classList.toggle('is-good', good);
+      const value = $(id).lastElementChild!;
+      if (value.textContent !== words) value.textContent = words;
+    }
+    $('no-heart').hidden = !heartIsLate;
+    const start = band.kind === 'watch' && !steps ? 'Press START on your watch and run. ' : 'Keep running. ';
+    text(
+      'line-words',
+      !band.connected
+        ? `Looking for your ${band.kind}…`
+        : heartIsLate
+          ? 'Your speed is coming in, but your heart rate is not. Keep running, or race without it.'
+          : `${start}The countdown starts by itself once your speed and heart rate are coming in.`,
+    );
+  };
+
   const paint = (now: number) => {
     showSignal();
-    const { speed, cadence, heartRate } = band.read(now);
+    const reading = band.read(now);
+    const { speed, cadence, heartRate } = reading;
+    if (warmUp && race.phase === 'line') showWarmUp(reading, warmUp);
     const { you } = race;
     const order = race.standings();
     const started = race.phase === 'racing' || race.phase === 'over';
